@@ -93,6 +93,14 @@ const F = {
     stats: stats([32, 0, 0, 0, 32, 2], [167, 70, 170, 70, 192, 81]),
     moves: [mv('shadowball', 'Shadow Ball', '섀도볼', 'Ghost', '고스트', 80, 'Special'), mv('kingsshield', "King's Shield", '킹실드', 'Steel', '강철', 0, 'Status'), EMPTY_MV, EMPTY_MV],
   }),
+  // 사이트는 종을 바꿔도 first_type 만 갱신 — 옛 second_type 이 남은 칸 (2026-11-18 실측: 갸라도스 → 킬가르도). 섀도볼 자속 = 도감 행 types 로.
+  aegislashStale: slot(3, {
+    name: { id: 'aegislash', db_en: 'aegislash-shield', smogon_id: 'aegislash', name: 'Aegislash', kr: '킬가르도', types: ['Steel', 'Ghost'] },
+    name_kr: '킬가르도', sprite: '/upload/sprite/681.png', first_type: 'steel', second_type: 'flying',
+    ability: '배틀스위치', personality: { name: '조심', up: '특방', down: '특공', display: '조심' },
+    stats: stats([32, 0, 0, 0, 32, 2], [167, 70, 170, 70, 192, 81]),
+    moves: [mv('shadowball', 'Shadow Ball', '섀도볼', 'Ghost', '고스트', 80, 'Special'), EMPTY_MV, EMPTY_MV, EMPTY_MV],
+  }),
   // 단일 타입 + 번들 조회 경로, 조건부 특성(멀티스케일), 테라
   dragonite: slot(4, {
     _sn: '망나뇽 샘플',

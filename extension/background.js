@@ -279,11 +279,10 @@ importScripts('showdownPaste.js');
       }));
   }
 
-  function collectTypesFromSlotPokemon(poke) {
-    if (!poke) return [];
+  /** 슬롯 타입 = SL.types (도감 행 우선 — 사이트가 종을 바꿔도 옛 second_type 을 남김, 2026-11-18 실측). */
+  function collectTypesFromSlot(slotData) {
     var out = [];
-    [poke.first_type, poke.second_type].forEach(function (t) {
-      if (t == null || t === '') return;
+    SL.types(slotData).forEach(function (t) {
       var e = SMP.normalizeTypeToEn(t);
       if (e && out.indexOf(e) < 0) out.push(e);
     });
@@ -300,12 +299,12 @@ importScripts('showdownPaste.js');
 
   /**
    * F20: 슬롯 → 종 타입 [type1, type2?] (영문 slug).
-   * 우선순위: (1) 슬롯의 firstType/secondType (2) 번들 pokemonTypeMap.bySlug
+   * 우선순위: (1) 슬롯 타입 (SL.types — 도감 행 name.types → first/second_type) (2) 번들 pokemonTypeMap.bySlug
    *          (3) 마지막 수단으로 PokéAPI fetch — 신규 폼이 번들에 없을 때만.
    * CLAUDE §4 트래픽 보호: (3)은 평소 발동되지 않아야 한다.
    */
   function resolveSpeciesTypesForSlot(slotData) {
-    var local = collectTypesFromSlotPokemon(SL.mon(slotData));
+    var local = collectTypesFromSlot(slotData);
     if (local.length >= 2) return Promise.resolve(local);
     var slug = SL.speciesSlug(slotData);
     if (!slug) return Promise.resolve(local);
