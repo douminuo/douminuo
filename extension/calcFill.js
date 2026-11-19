@@ -134,9 +134,100 @@
     var role = side === 'defender' ? 'defender' : 'attacker';
     return getCalcPayloadsFromSlot(slot, role).then(function (pl) {
       if (!pl) throw new Error(mapErr('no_valid_payload'));
-      return applyPayload(role, pl);
+      return applyPayload(role, pl).then(function (r) {
+        // F3 결과 한 줄의 성격 이름 — 사이트 칸엔 배율만 있어 넣은 슬롯의 성격을 기억 (탭 메모리만).
+        // shortcut: 킬가르도 공격측은 bridge 가 블레이드폼으로 바꿔 넣어 종이 안 맞음 → 추정 표기로 떨어짐. 문제 되면 bridge 가 넣은 종 이름을 돌려받기.
+        natureMemo[role] = { speciesKo: pl.speciesKo, natureKo: globalThis.nuoSlotRead.nature(slot), mul: pl.nature };
+        return r;
+      });
     });
   }
+
+  /* ===== F3 계산 결과 한 줄 복사 — 수비 패널 맨 아래 인라인 결과 첫 줄 끝 아이콘 ===== */
+
+  var natureMemo = { attacker: null, defender: null };
+
+  /** 사이트 계산기 칸 값 (bridge NUO_READ_CALC_V1). */
+  function readCalcSides() {
+    var requestId = String(Date.now()) + '-' + Math.random().toString(16).slice(2);
+    return injectBridgeFromBackground().then(function () {
+      return new Promise(function (resolve, reject) {
+        var to = setTimeout(function () {
+          window.removeEventListener('message', onMsg);
+          reject(new Error('bridge_timeout'));
+        }, 5000);
+        function onMsg(ev) {
+          var d = ev.data;
+          if (ev.source !== window || !d || d.source !== 'nuo-calc-page' || d.type !== 'NUO_CALC_READ_RESULT') return;
+          if (String(d.requestId) !== requestId) return;
+          clearTimeout(to);
+          window.removeEventListener('message', onMsg);
+          if (d.ok) resolve(d);
+          else reject(new Error(d.error || 'vue_calc_not_found'));
+        }
+        window.addEventListener('message', onMsg);
+        window.postMessage({ source: 'nuo-calc-ext', type: 'NUO_READ_CALC_V1', requestId: requestId }, '*');
+      });
+    });
+  }
+
+  var RESULT_RE = /^\d+ ~ \d+ \(/;
+  // 사이트 파티 페이지 "파티 리스트" 초록 그룹 첫 아이콘(텍스트 복사)과 같은 그림 — 페이지에 data URI 로 박혀 있음 (2026-11-18 실측, 30×30 #808080).
+  var COPY_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAABDUlEQVR4AeyVMQ7CMAxFCaeAjZUbwImYmWBLssHGyI3gCGyMcIvwEwmE5KR8uwMgtYpbqc3zS1yrHY++dPy+OISwiDF6RWzATFoFpXaMBFckOKWUgiJ2YG5Y6ApXMSgxqBnCNLDQYw1kxYXFzh0bzrlQoMZJJW7kMN0WYryT0kCmbApIiPFOSgMpcpimCrEpiwEaxIai2ZCh1La6Gaih1Iai2ZD/KDV+iYmN/M3vqgW740tXkg/P1rXnlBi7nANe5p+7IrZgpmAPuIpBiTOFBGfvfVTEHsw9s7WgxTW4z72mGKulG+l9LruYmrhPI7HekRBj9ZZGCs+mY81CnEHItY30arrMM1EVM2DfOQ8AAAD//4r06ewAAAAGSURBVAMACOz9PSpUuaQAAAAASUVORK5CYII=';
+
+  /** 인라인 결과 첫 줄 `<p>` (결과창 다이얼로그 안 같은 글자는 제외). */
+  function findInlineResultLine() {
+    var leaves = CS.findTextLeaves(RESULT_RE);
+    for (var i = 0; i < leaves.length; i++) {
+      if (leaves[i].tagName === 'P' && !leaves[i].closest('[role=dialog]')) return leaves[i];
+    }
+    return null;
+  }
+
+  function buildResultCopy(root, host) {
+    root.innerHTML = '<style>' + (globalThis.nuoTokensCss || '') + (globalThis.nuoTeamCopyIconsCss || '') +
+      '.ic.res { width: 14px; height: 14px; } .ic.res img { width: 100%; height: 100%; display: block; }</style>' +
+      '<button type="button" class="ic res" aria-label="계산 결과 한 줄 복사"><img alt="" src="' + COPY_ICON + '"></button>' +
+      '<span class="tip" hidden></span>';
+    var btn = root.querySelector('.ic');
+    var tip = root.querySelector('.tip');
+    var timer = null;
+    var line = host.parentNode;
+
+    // 사이트가 결과를 다시 그리면 <p> 글자를 통째로 바꿔 host 가 빠짐 — 같은 틱에 다시 끼워 깜빡임 없음 (400ms 폴링 대신).
+    var mo = new MutationObserver(function () { if (!host.isConnected) resultCopyInj.refresh(); });
+    mo.observe(line, { childList: true });
+
+    btn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (btn.classList.contains('busy')) return;
+      btn.classList.add('busy');
+      clearTimeout(timer);
+      tip.hidden = true;
+      var p = findInlineResultLine();
+      var dmg = [];
+      for (var el = p; el && dmg.length < 3; el = el.nextElementSibling) dmg.push(el.textContent.trim());
+      readCalcSides().then(function (sides) {
+        var text = globalThis.nuoCalcResultLine.format(sides.attacker, sides.defender, natureMemo, dmg);
+        return navigator.clipboard.writeText(text).catch(function () { throw new Error('clipboard_failed'); });
+      }).then(function () {
+        btn.classList.remove('busy');
+        tip.textContent = '결과 복사 완료';
+        tip.hidden = false;
+        timer = setTimeout(function () { tip.hidden = true; }, 1500);
+      }).catch(function (err) {
+        btn.classList.remove('busy');
+        window.alert(mapErr(err && err.message));
+      });
+    });
+    return function teardown() {
+      mo.disconnect();
+      clearTimeout(timer);
+    };
+  }
+
+  var resultCopyInj = null;
 
   /**
    * 슬롯 데이터 출처 (우선순위, T-1):
@@ -318,6 +409,16 @@
     if (typeof CS.keepInjected !== 'function') return;
     CS.keepInjected(rowSpec('attacker', 0));
     CS.keepInjected(rowSpec('defender', 1));
+    resultCopyInj = CS.keepInjected({
+      key: 'calc-result-copy',
+      enabled: CS.isCalculatorRoute,
+      hostStyle: 'margin-left:6px;top:-1px',
+      find: function () {
+        var p = findInlineResultLine();
+        return p ? { parent: p, before: null } : null;
+      },
+      build: buildResultCopy
+    });
     if (CS.onLocalPrefChange) {
       CS.onLocalPrefChange(['nuo_fmt_teamSlotsCache'], function () {
         if (renderers.length) refreshSnapshot();

@@ -154,6 +154,7 @@
     calc_payload_unavailable: '계산기용 스크립트를 불러오지 못했습니다. 확장 프로그램을 다시 로드해 주세요.',
     bridge_timeout: '사이트 정보를 읽지 못했습니다. 새로고침 후 다시 시도해 주세요.',
     bridge_state_missing: '사이트 정보를 읽지 못했습니다. 새로고침 후 다시 시도해 주세요.',
+    clipboard_failed: '클립보드에 복사하지 못했습니다. 다시 시도해 주세요.',
     storage_failed: '샘플을 저장하지 못했습니다.',
     storage_read_failed: '저장한 샘플을 불러오지 못했습니다.',
     storage_delete_failed: '샘플을 삭제하지 못했습니다.',

@@ -43,6 +43,7 @@
         "slotRead.js",
         "teamBuilderShared.js",
         "sampleLibrary.js",
+        "calcResultLine.js",
         "calcFill.js",
         "teamBuilderFill.js",
         "teamBuilderInlineAnnot.js",

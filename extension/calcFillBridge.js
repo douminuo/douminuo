@@ -14,10 +14,11 @@
  * 포톤가이저: 사이트 계산기는 특례 없이 항상 특공 기준 (실측 2026-11-10: 한카리아스 실수치 132 = 사이코키네시스와 같음)
  * → 페이로드 분류(special) 그대로 특공 칸. 결정력 표시(높은 쪽)는 simpleMovePower 의 별도 결정.
  * 메시지 타입 V31: 확장 새로고침 후 페이지에 남은 옛 bridge(V30 수신)가 새 모양을 먼저 해석하지 않게.
+ * 읽기 NUO_READ_CALC_V1 → NUO_CALC_READ_RESULT { attacker, defender } (F3 결과 한 줄 복사): 계산기 칸 값만, 쓰기 없음.
  */
 (function () {
-  if (window.__NUO_CALC_BRIDGE_V45__) return;
-  window.__NUO_CALC_BRIDGE_V45__ = true;
+  if (window.__NUO_CALC_BRIDGE_V46__) return;
+  window.__NUO_CALC_BRIDGE_V46__ = true;
 
   var KEY_POKE_LIST = '$spokemon_list';
   var KEY_ATT = '$scalculator.attacker';
@@ -485,6 +486,47 @@
       finish({ ok: false, error: String((e && e.message) || e) });
     }
   }
+
+  /** `{en, kr}` 칸 → 한글 ('' 이면 ''). */
+  function krOf(v) {
+    return v && typeof v === 'object' ? String(v.kr || '').trim() : '';
+  }
+
+  /** F3 결과 한 줄 재료 — calcResultLine.format 의 att/def 모양. 칸 문자 A/C·B/D 는 cellIndex 와 같은 규칙. */
+  function readCalcSides(state) {
+    var a = state[KEY_ATT];
+    var d = state[KEY_DEF];
+    var mn = a.move && a.move.name;
+    var physIn = inferIncomingPhysicalFromAttacker(a);
+    return {
+      ok: true,
+      attacker: {
+        nameKo: krOf(a.name), moveKo: krOf(mn) || (typeof mn === 'string' ? mn : ''),
+        cat: String((a.move && a.move.damage_class) || '').toLowerCase() === 'special' ? 'C' : 'A',
+        sp: a.effort, pers: a.personality, itemKo: krOf(a.equipment), abilityKo: krOf(a.ability), rank: a.rankup,
+        weatherKo: krOf(a.weather), fieldKo: krOf(a.field),
+      },
+      defender: {
+        nameKo: krOf(d.name), hpSp: d.hp_effort, cat: physIn === false ? 'D' : 'B',
+        sp: d.effort, pers: d.personality, itemKo: krOf(d.equipment), abilityKo: krOf(d.ability), rank: d.rankup,
+      },
+    };
+  }
+
+  window.addEventListener('message', function (ev) {
+    if (ev.source !== window) return;
+    var d = ev.data;
+    if (!d || d.source !== 'nuo-calc-ext' || d.type !== 'NUO_READ_CALC_V1') return;
+    var r;
+    try {
+      var state = getNuxtState();
+      r = state && calcShellReady(state, 'calc') ? readCalcSides(state) : { ok: false, error: 'vue_calc_not_found' };
+    } catch (e) {
+      r = { ok: false, error: String((e && e.message) || e) };
+    }
+    window.postMessage({ source: 'nuo-calc-page', type: 'NUO_CALC_READ_RESULT', requestId: d.requestId,
+      ok: r.ok, error: r.error, attacker: r.attacker, defender: r.defender }, '*');
+  });
 
   window.addEventListener('message', function (ev) {
     // 같은 window(우리 콘텐츠 스크립트)에서 온 것만 — 사이트 안 다른 출처 iframe 이 계산기 칸을 쓰지 못하게 (teamBuilderBridge 와 같은 가드).

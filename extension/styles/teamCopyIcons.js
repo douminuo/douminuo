@@ -3,6 +3,7 @@
  * `파티 리스트` 초록 그룹 14px 흰 아이콘 줄에 합류. teamBuilderFill.js 앞 로드.
  * 말풍선 = 사이트 아이콘 줄 "복사 완료" 말풍선 실측 복제 (2026-09-23): #333 bg, 흰 11px/400,
  * padding 4px 8px, radius 4, 아이콘 중앙 위 4px, 그림자·모션 없음.
+ * 계산기 결과 한 줄 복사 아이콘(calcFill.js `.ic.res`)도 이 말풍선·버튼 규칙을 씀.
  */
 (function (g) {
   'use strict';
