@@ -81,6 +81,24 @@
     return /^[a-z0-9-]+$/.test(s) ? s : '';
   }
 
+  /**
+   * 방어 타입 (소문자 영문, 중복 없음). 도감 행 name.types 우선 — 종을 바꾸면 사이트는 first_type 만 갱신하고
+   * 예전에 써 둔 second_type 이 남음 (2026-11-18 실측: 갸라도스 → 킬가르도 = steel/flying). 행이 없을 때만 first/second_type.
+   */
+  function types(slot) {
+    var p = mon(slot);
+    if (!p) return [];
+    var src = p.name && typeof p.name === 'object' && Array.isArray(p.name.types) && p.name.types.length
+      ? p.name.types : [p.first_type, p.second_type];
+    var out = [];
+    var i;
+    for (i = 0; i < src.length; i++) {
+      var k = String(src[i] || '').trim().toLowerCase();
+      if (k && out.indexOf(k) < 0) out.push(k);
+    }
+    return out;
+  }
+
   /** 종 Showdown 이름 (name.name — 'Indeedee-F', 'Tauros-Paldea-Combat'). 없으면 ''. db_en 을 대문자화하면 29종이 Showdown 에서 안 풀림 (2026-11-10 전수 대조). */
   function speciesShowdown(slot) {
     var p = mon(slot);
@@ -200,6 +218,7 @@
     speciesKo: speciesKo,
     speciesSlug: speciesSlug,
     speciesShowdown: speciesShowdown,
+    types: types,
     item: function (slot) { return field(slot, 'equipment'); },
     ability: function (slot) { return field(slot, 'ability'); },
     nature: function (slot) { return field(slot, 'personality'); },

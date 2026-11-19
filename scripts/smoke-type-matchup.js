@@ -1,0 +1,95 @@
+'use strict';
+
+/**
+ * extension/typeMatchup.js smoke — 방어 상성·특성·판정·집계 (스펙 2026-11-18 party-type-matchup).
+ *   node scripts/smoke-type-matchup.js
+ */
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const EXT = path.join(__dirname, '..', 'extension');
+const ctx = { console, URL };
+ctx.globalThis = ctx.self = ctx;
+vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(EXT, 'slotRead.js'), 'utf8'), ctx);
+vm.runInContext(fs.readFileSync(path.join(EXT, 'typeMatchup.js'), 'utf8'), ctx);
+const TM = ctx.nuoTypeMatchup;
+
+function assert(cond, msg) { if (!cond) throw new Error(msg); }
+const eq = (got, want, msg) => assert(JSON.stringify(got) === JSON.stringify(want), msg + ': got ' + JSON.stringify(got) + ' want ' + JSON.stringify(want));
+const at = (rows, t) => rows[TM.TYPES.indexOf(t)];
+
+eq(TM.TYPES.length, 18, '18 타입');
+
+// 타입만 (2026-11-18 포케챔스 표와 같음)
+const gyara = TM.defense(['water', 'flying'], '');
+eq(at(gyara, 'electric'), { mult: 4, ability: '' }, '갸라도스 전기');
+eq(at(gyara, 'ground').mult, 0, '갸라도스 땅');
+eq(at(gyara, 'ice').mult, 1, '갸라도스 얼음');
+eq(at(TM.defense(['steel', 'psychic'], ''), 'poison').mult, 0, '메타그로스 독');
+eq(at(TM.defense(['steel', 'dragon'], ''), 'grass').mult, 0.25, '브리두라스 풀');
+eq(at(TM.defense(['normal'], ''), 'ghost').mult, 0, '고스트→노말');
+eq(at(TM.defense(['ghost'], ''), 'normal').mult, 0, '노말→고스트');
+eq(at(TM.defense(['ground'], ''), 'flying').mult, 1, '비행→땅');
+
+// 특성
+eq(at(TM.defense(['dragon'], '부유'), 'ground'), { mult: 0, ability: '부유' }, '부유');
+const marill = TM.defense(['water', 'fairy'], '두꺼운지방');
+eq(at(marill, 'fire'), { mult: 0.25, ability: '두꺼운지방' }, '두꺼운지방 불꽃 (불꽃→페어리 = 1)');
+eq(at(TM.defense(['water', 'dragon'], '두꺼운지방'), 'fire').mult, 0.125, '두꺼운지방 0.125');
+eq(at(marill, 'ice'), { mult: 0.25, ability: '두꺼운지방' }, '두꺼운지방 얼음');
+eq(at(marill, 'grass'), { mult: 2, ability: '' }, '두꺼운지방 무관 타입');
+const filt = TM.defense(['grass', 'flying'], '필터');
+eq(at(filt, 'ice'), { mult: 3, ability: '필터' }, '필터 4→3');
+eq(at(filt, 'fire'), { mult: 1.5, ability: '필터' }, '필터 2→1.5');
+eq(at(filt, 'ground'), { mult: 0, ability: '' }, '필터 0 그대로');
+eq(at(TM.defense(['grass'], '두꺼운지방'), 'fire'), { mult: 1, ability: '두꺼운지방' }, '두꺼운지방 2→1');
+const dry = TM.defense(['water'], '건조피부');
+eq(at(dry, 'water'), { mult: 0, ability: '건조피부' }, '건조피부 물');
+eq(at(dry, 'fire'), { mult: 0.625, ability: '건조피부' }, '건조피부 불꽃');
+eq(at(TM.defense(['water', 'dragon'], '건조피부'), 'fire').mult, 0.3125, '건조피부 0.3125');
+eq(at(TM.defense(['normal'], '복슬복슬'), 'fire').mult, 2, '복슬복슬');
+const wg = TM.defense(['bug', 'ghost'], '불가사의부적');
+eq(at(wg, 'water'), { mult: 0, ability: '불가사의부적' }, '원더가드 등배→0');
+eq(at(wg, 'fire'), { mult: 2, ability: '' }, '원더가드 약점 그대로');
+eq(at(wg, 'normal'), { mult: 0, ability: '' }, '원더가드 원래 0');
+eq(TM.defense(['water'], '없는특성'), TM.defense(['water'], ''), '모르는 특성 = 타입만');
+
+// 판정 (스펙 §3.4 — 1 에서 먼 쪽)
+eq([0, 0.125, 0.3125, 0.25, 0.5, 0.625, 1, 1.25, 1.5, 2, 2.5, 3, 4].map(TM.grade),
+  ['immune', 'quarter', 'quarter', 'quarter', 'half', 'half', 'neutral', 'double', 'double', 'double', 'quad', 'quad', 'quad'], 'grade');
+
+// fromSlot
+const SL = ctx.nuoSlotRead;
+const mk = (t1, t2, ab) => ({ pokemon: { name: { kr: 'x' }, first_type: t1, second_type: t2, ability: ab } });
+eq(TM.fromSlot({}), null, '빈 슬롯');
+eq(TM.fromSlot({ pokemon: { name: '' } }), null, '이름 없는 슬롯');
+eq(TM.fromSlot(mk('', '', '')), null, '타입 없음');
+eq(TM.fromSlot(mk('Water', 'flying', '')), TM.defense(['water', 'flying'], ''), '대문자 타입');
+eq(TM.fromSlot(mk('dragon', '', { kr: '부유', en: 'Levitate' })), TM.defense(['dragon'], '부유'), '특성 객체');
+eq(TM.fromSlot(mk('dragon', 'dragon', ' 부유 ')), TM.defense(['dragon'], '부유'), '중복 타입·공백 특성');
+// 종을 바꾸면 사이트는 first_type 만 갱신 — 옛 second_type 이 남음 (2026-11-18 실측: 갸라도스 → 킬가르도 = steel/flying). 도감 행 name.types 우선.
+const aegi = { pokemon: { name: { kr: '킬가르도', types: ['Steel', 'Ghost'] }, first_type: 'steel', second_type: 'flying', ability: '' } };
+eq(TM.fromSlot(aegi), TM.defense(['steel', 'ghost'], ''), '도감 행 types 우선');
+eq(SL.types(aegi), ['steel', 'ghost'], 'slotRead.types');
+eq(SL.types({ pokemon: { name: { kr: 'x', types: [] }, first_type: 'Ground' } }), ['ground'], 'types 비면 first_type');
+eq(SL.types({}), [], '빈 슬롯 types');
+assert(SL, 'slotRead 로드');
+
+// 집계 (0 은 반감에 셈, hot = 약점 − 반감 ≥ 2)
+const water = TM.defense(['water'], '');
+const ground = TM.defense(['ground'], '');
+const grass = TM.defense(['grass'], '');
+const e = TM.TYPES.indexOf('electric');
+eq(TM.summarize([water, water, water, ground])[e], { weak: 3, resist: 1, hot: true }, '약점3 반감1');
+eq(TM.summarize([water, water, water, ground, grass])[e], { weak: 3, resist: 2, hot: false }, '약점3 반감2');
+eq(TM.summarize([filt, filt])[TM.TYPES.indexOf('fire')], { weak: 2, resist: 0, hot: true }, '필터 1.5 도 약점');
+eq(TM.summarize([TM.defense(['grass'], '두꺼운지방')])[TM.TYPES.indexOf('fire')], { weak: 0, resist: 0, hot: false }, '1배는 집계 안 함');
+eq(TM.summarize([]).length, 18, '빈 파티 집계');
+
+// 특성 한글 키 ↔ 사이트 이름 맵 (표기가 바뀌면 여기서 걸림)
+const byKo = Object.assign({}, require(path.join(EXT, 'abilityKoFallback.json')).byKo, require(path.join(EXT, 'abilityKoMap.json')).byKo);
+Object.keys(TM._slugOf).forEach((ko) => eq(byKo[ko], TM._slugOf[ko], '특성 이름 ' + ko));
+
+console.log('smoke-type-matchup OK');
