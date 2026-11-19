@@ -36,6 +36,8 @@
     '  background: var(--nuo-neutral-btn); color: #fff; cursor: pointer;',
     '  font: 300 14px var(--nuo-font);',
     '}',
+    '.entry + .entry { margin-top: 8px; }', // 사이트 중앙 열 gap 8px (2026-11-18 실측) — 우리 host 는 한 칸이라 안에서 띄움
+    '.entry[hidden] { display: none; }', // .entry 의 display:block 이 hidden 속성을 이김
     '@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }'
   ].join('\n');
 })(typeof globalThis !== 'undefined' ? globalThis : self);

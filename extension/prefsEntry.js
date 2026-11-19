@@ -1,5 +1,5 @@
 /**
- * 중앙 버튼 열 `박스` 버튼 (옛 `도우미`, PARTY_PRESET_PLAN §5.6) + 환경설정 모달(popup.html?embed=1 iframe).
+ * 중앙 버튼 열 `박스` 버튼 (옛 `도우미`, PARTY_PRESET_PLAN §5.6) + `상성` 버튼 (파티 페이지만, partyMatchup.js) + 환경설정 모달(popup.html?embed=1 iframe).
  * 박스 클릭 = 라우트별 nuoBoxHandlers.team (sampleParty.js) / .calc (calcFill.js). 환경설정은 박스 헤더 톱니가 nuoPrefsModal.open().
  */
 (function () {
@@ -98,12 +98,22 @@
     find: findCenterColumn,
     build: function (root) {
       root.innerHTML = '<style>:host{all:initial;display:block}\n' + css + '</style>' +
-        '<button type="button" class="entry" aria-label="박스 — 저장한 샘플·파티">박스</button>';
-      root.querySelector('.entry').addEventListener('click', function () {
+        '<button type="button" class="entry" data-a="box" aria-label="박스 — 저장한 샘플·파티">박스</button>' +
+        '<button type="button" class="entry" data-a="matchup" aria-label="상성 — 파티 방어 상성표">상성</button>';
+      root.querySelector('[data-a="box"]').addEventListener('click', function () {
         var h = globalThis.nuoBoxHandlers || {};
         var fn = CS.getRoute && CS.getRoute() === 'team' ? h.team : h.calc;
         if (typeof fn === 'function') fn();
       });
+      // 상성 = 파티 페이지만 (계산기·스피드엔 파티 편집 맥락 없음 — 사용자 결정 2026-11-18)
+      var mBtn = root.querySelector('[data-a="matchup"]');
+      function syncRoute() { mBtn.hidden = !(CS.getRoute && CS.getRoute() === 'team'); }
+      syncRoute();
+      var offRoute = CS.onRouteChange ? CS.onRouteChange(syncRoute) : null;
+      mBtn.addEventListener('click', function () {
+        if (typeof globalThis.nuoMatchupOpen === 'function') globalThis.nuoMatchupOpen();
+      });
+      return function () { if (typeof offRoute === 'function') offRoute(); };
     }
   });
 
