@@ -24,13 +24,15 @@
     '.mt tbody th, .mt td { height: 22px; position: relative; font-weight: 400; }',
     '.sp { display: block; width: 30px; height: 30px; margin: 0 auto; object-fit: contain; }',
     'span.sp { border-radius: 50%; background: #f4f4f4; }',
+    // 칩 = 사이트 /docs 칩 그대로 (흰 글자 대비는 밝은 타입에서 4.5 미달 — 사이트와 같게 두기로, 사용자 2026-11-18 디자인 리뷰 #4)
     '.chip { display: inline-block; width: 32px; height: 16px; line-height: 16px; color: #fff; vertical-align: middle; }',
-    // 셀 — 진한 바탕(흰 글자)은 시선을 다 뺏어서 안 씀 (사용자 2026-11-18)
-    '.g-quad { background: #F9CDE4; color: #E4007F; font-weight: 500; }',
-    '.g-double { background: #FDEEF6; color: #E4007F; }',
+    // 셀 — 진한 바탕(흰 글자)은 시선을 다 뺏어서 안 씀 (사용자 2026-11-18). 글자 = 사이트 핑크 #E4007F·파랑 #4184F3 를
+    // 바탕 위 대비 4.5 가 되는 만큼만 진하게 (디자인 리뷰 #1, 사용자 2026-11-18) — 총계 1·2단계도 같은 짝
+    '.g-quad { background: #F9CDE4; color: #B90067; font-weight: 500; }',
+    '.g-double { background: #FDEEF6; color: #D60077; }',
     '.g-immune { background: #ececec; color: #272727; }',
-    '.g-quarter { background: #D3E2FC; color: #4184F3; font-weight: 500; }',
-    '.g-half { background: #EEF4FE; color: #4184F3; }',
+    '.g-quarter { background: #D3E2FC; color: #3062B4; font-weight: 500; }',
+    '.g-half { background: #EEF4FE; color: #356CC7; }',
     '.dot { position: absolute; top: 3px; right: 3px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }',
     '.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }',
     // 총계 두 열 = 회색 머리 + 닫힌 회색 상자 (D안, 사용자 2026-11-18)
@@ -38,12 +40,13 @@
     '.mt .t1 { border-left: 1.5px solid #707070; }',
     '.mt .t2 { border-right: 1.5px solid #707070; }',
     '.mt tbody tr:last-child:not(.hot) .t1, .mt tbody tr:last-child:not(.hot) .t2 { border-bottom: 1.5px solid #707070; }',
-    '.w1 { background: #FDEEF6; color: #E4007F; }',
-    '.w2 { background: #F9CDE4; color: #E4007F; }',
-    '.w3 { background: #F29AC9; color: #fff; font-weight: 500; }',
-    '.r1 { background: #EEF4FE; color: #4184F3; }',
-    '.r2 { background: #D3E2FC; color: #4184F3; }',
-    '.r3 { background: #A9C7F9; color: #fff; font-weight: 500; }',
+    '.w1 { background: #FDEEF6; color: #D60077; }',
+    '.w2 { background: #F9CDE4; color: #B90067; }',
+    // 3단계 = 옅은 바탕 계열 유지 + 같은 색 진한 글자 (진한 바탕은 1·2단계와 차이가 너무 큼 — 리뷰 #2 M1, 사용자 2026-11-18)
+    '.w3 { background: #F29AC9; color: #8D004F; font-weight: 500; }',
+    '.r1 { background: #EEF4FE; color: #356CC7; }',
+    '.r2 { background: #D3E2FC; color: #3062B4; }',
+    '.r3 { background: #A9C7F9; color: #285194; font-weight: 500; }',
     // 약점 우세 행 = 행 전체(칩~총계) 핑크 테두리, 회색 상자 위
     '.mt tbody tr.hot > * { border-top: 1.5px solid #E4007F; border-bottom: 1.5px solid #E4007F; }',
     '.mt tbody tr.hot > :first-child { border-left: 1.5px solid #E4007F; }',
