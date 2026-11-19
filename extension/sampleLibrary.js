@@ -474,17 +474,29 @@
   var MASK_DISMISS = false; // 2026-09-24 실측: 사이트 Dialog 는 마스크 클릭으로 안 닫힘
   var X_SVG = '<svg width="18" height="18" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><line x1="2" y1="2" x2="10" y2="10"/><line x1="10" y1="2" x2="2" y2="10"/></svg>';
   var shells = [];
+  var FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-  /** 겹쳐 뜰 수 있음 (목록 위 확인창). Esc·마스크 = 맨 위 것만 닫힘. */
-  function openShell(boxClass, html, onDismiss) {
+  /** Shadow 경계를 따라 내려간 실제 포커스 요소 (우리 버튼은 Shadow 안에 있음). */
+  function deepActive() {
+    var a = document.activeElement;
+    while (a && a.shadowRoot && a.shadowRoot.activeElement) a = a.shadowRoot.activeElement;
+    return a;
+  }
+
+  /** 겹쳐 뜰 수 있음 (목록 위 확인창). Esc·마스크 = 맨 위 것만 닫힘. extraCss = 다른 기능 창의 추가 CSS (상성표). */
+  function openShell(boxClass, html, onDismiss, extraCss) {
+    var opener = deepActive(); // 닫을 때 포커스를 돌려줄 곳 (디자인 리뷰 #8, 2026-11-18)
     var host = document.createElement('div');
     host.setAttribute('data-nuo-inject', 'sample-dialog');
     document.body.appendChild(host);
     var root = host.attachShadow({ mode: 'open' });
     var selfClick = CS.trustedOnly(root); // 페이지 JS 의 합성 클릭으로 삭제·덮어쓰기 확인을 못 넘기게
-    root.innerHTML = '<style>' + DIALOG_CSS + '</style>' +
+    root.innerHTML = '<style>' + DIALOG_CSS + (extraCss || '') + '</style>' +
       '<div class="backdrop" role="dialog" aria-modal="true"><div class="box ' + boxClass + '" tabindex="-1">' + html + '</div></div>';
     var bd = root.querySelector('.backdrop');
+    // 창 이름 = 제목 글자 — 없으면 화면 낭독기가 "대화상자" 라고만 읽음 (리뷰 #6). 제목 없는 확인창은 그대로.
+    var ttl = root.querySelector('.ttl');
+    if (ttl && ttl.textContent.trim()) bd.setAttribute('aria-label', ttl.textContent.trim());
     // 포커스를 창 안으로 — 페이지 버튼(`박스`·아이콘)에 남으면 Enter/Space 가 같은 창을 또 엶. 입력칸 있는 창은 호출자가 다시 focus.
     root.querySelector('.box').focus({ preventScroll: true });
     var sh = { root: root, selfClick: selfClick, closed: false, onDismiss: onDismiss || null, teardown: null };
@@ -494,6 +506,11 @@
       var ix = shells.indexOf(sh);
       if (ix >= 0) shells.splice(ix, 1);
       if (sh.teardown) { try { sh.teardown(); } catch (eT) {} }
+      // 포커스가 이 창 안(또는 갈 곳 없음)일 때만 연 버튼으로 복원 — 사용자가 이미 다른 곳을 눌렀으면 뺏지 않음
+      var a = deepActive();
+      if (opener && opener.isConnected && (!a || a === document.body || a === host || root.contains(a))) {
+        try { opener.focus({ preventScroll: true }); } catch (eF) {}
+      }
       bd.classList.remove('on');
       setTimeout(function () { if (host.parentNode) host.parentNode.removeChild(host); }, LEAVE_MS);
     };
@@ -507,6 +524,22 @@
     return sh;
   }
 
+  /** Tab 이 맨 위 창 밖(뒤 페이지)으로 나가지 않게 처음↔끝 순환 (리뷰 #7). 중간 이동은 브라우저에 맡김. */
+  function trapTab(sh, e) {
+    var list = Array.prototype.filter.call(sh.root.querySelectorAll(FOCUSABLE), function (el) {
+      return el.getClientRects().length > 0;
+    });
+    var cur = sh.root.activeElement;
+    var ix = list.indexOf(cur);
+    var next = null;
+    if (!list.length) next = sh.root.querySelector('.box');
+    else if (e.shiftKey && ix <= 0) next = list[list.length - 1];
+    else if (!e.shiftKey && (ix < 0 || ix === list.length - 1)) next = list[0];
+    if (!next) return;
+    e.preventDefault();
+    next.focus();
+  }
+
   function dismiss(sh) {
     var cb = sh.onDismiss;
     sh.close();
@@ -517,6 +550,7 @@
     // 사이트 Dialog 는 Esc 무반응이지만 키보드 접근성 위해 우리 창은 Esc = 닫기(취소) 유지
     document.addEventListener('keydown', function (e) {
       if (!shells.length) return;
+      if (e.key === 'Tab') { trapTab(shells[shells.length - 1], e); return; }
       if (e.key !== 'Escape' && e.keyCode !== 27) return;
       e.stopPropagation(); // 뒤의 사이트 다이얼로그까지 같이 닫히지 않게
       dismiss(shells[shells.length - 1]);
@@ -670,6 +704,7 @@
     openBox: function (o) { return openBox(o); },
     nameDialog: function (t, l) { return nameDialog(t, l); },
     sideDialog: function (q, i) { return sideDialog(q, i); },
+    shell: { open: openShell, title: titleHtml, X_SVG: X_SVG },
     _pure: {
       normName: normName, findByName: findByName, withSaved: withSaved, withoutId: withoutId,
       isLoadable: isLoadable, isPartyLoadable: isPartyLoadable, spColor: spColor, natureDot: natureDot, typeBg: typeBg,

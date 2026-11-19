@@ -1,0 +1,52 @@
+/**
+ * 파티 방어 상성 다이얼로그 표 (F4). 값 = 사이트 도감 상성표 실측(2026-11-18) + 사용자 결정.
+ * sampleLibrary openShell 의 extraCss 로 들어감 (토큰·셸 CSS 뒤).
+ */
+(function (g) {
+  'use strict';
+  g.nuoPartyMatchupCss = [
+    // 낮은 화면(확대 등) = 사이트 Dialog 처럼 max-height 90% + 안에서 스크롤 (디자인 리뷰 #5, 2026-11-18 실측)
+    '.box.matchup-box { width: 450px; max-height: 90%; overflow-y: auto; overscroll-behavior: contain; padding-top: 20px; }',
+    '.empty { margin: 24px 0 4px; font-size: 12px; color: var(--nuo-text-muted); text-align: center; }',
+    // 바깥 모서리 = 표 overflow 대신 모서리 칸을 둥글게 — 마지막 행 핑크 테두리가 잘리지 않고 곡선을 따라감 (리뷰 #9)
+    '.mt { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font: 400 10px var(--nuo-font); color: #000; box-shadow: 0 0 0 1px #d9d9d9; border-radius: 8px; }',
+    '.mt thead tr > :first-child { border-top-left-radius: 8px; }',
+    '.mt thead tr > :last-child { border-top-right-radius: 8px; }',
+    '.mt tbody tr:last-child > :first-child { border-bottom-left-radius: 8px; }',
+    '.mt tbody tr:last-child > :last-child { border-bottom-right-radius: 8px; }',
+    // 특성 이름 = 키보드 포커스·hover 둘 다 보이는 말풍선 (title 은 키보드로 못 봄 — 리뷰 #9). 모양 = teamCopyIcons .tip, 글자 10px
+    '.mt td[data-ab]:hover::after, .mt td[data-ab]:focus-visible::after { content: attr(data-ab); position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); z-index: 2; white-space: nowrap; pointer-events: none; padding: 2px 6px; border-radius: 4px; background: #333; color: #fff; font: 400 10px/1.5 var(--nuo-font); }',
+    '.mt td[data-ab]:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: -2px; }',
+    '.mt col.c-type { width: 44px; }',
+    '.mt col.c-sum { width: 34px; }',
+    '.mt th, .mt td { padding: 0; text-align: center; border-right: 0.6px solid #d9d9d9; border-bottom: 0.6px solid #d9d9d9; }',
+    '.mt thead th { height: 38px; background: #d9d9d9; font-weight: 500; }',
+    '.mt tbody th, .mt td { height: 22px; position: relative; font-weight: 400; }',
+    '.sp { display: block; width: 30px; height: 30px; margin: 0 auto; object-fit: contain; }',
+    'span.sp { border-radius: 50%; background: #f4f4f4; }',
+    '.chip { display: inline-block; width: 32px; height: 16px; line-height: 16px; color: #fff; vertical-align: middle; }',
+    // 셀 — 진한 바탕(흰 글자)은 시선을 다 뺏어서 안 씀 (사용자 2026-11-18)
+    '.g-quad { background: #F9CDE4; color: #E4007F; font-weight: 500; }',
+    '.g-double { background: #FDEEF6; color: #E4007F; }',
+    '.g-immune { background: #ececec; color: #272727; }',
+    '.g-quarter { background: #D3E2FC; color: #4184F3; font-weight: 500; }',
+    '.g-half { background: #EEF4FE; color: #4184F3; }',
+    '.dot { position: absolute; top: 3px; right: 3px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }',
+    '.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }',
+    // 총계 두 열 = 회색 머리 + 닫힌 회색 상자 (D안, 사용자 2026-11-18)
+    '.mt thead th.t1, .mt thead th.t2 { background: #707070; color: #fff; }',
+    '.mt .t1 { border-left: 1.5px solid #707070; }',
+    '.mt .t2 { border-right: 1.5px solid #707070; }',
+    '.mt tbody tr:last-child:not(.hot) .t1, .mt tbody tr:last-child:not(.hot) .t2 { border-bottom: 1.5px solid #707070; }',
+    '.w1 { background: #FDEEF6; color: #E4007F; }',
+    '.w2 { background: #F9CDE4; color: #E4007F; }',
+    '.w3 { background: #F29AC9; color: #fff; font-weight: 500; }',
+    '.r1 { background: #EEF4FE; color: #4184F3; }',
+    '.r2 { background: #D3E2FC; color: #4184F3; }',
+    '.r3 { background: #A9C7F9; color: #fff; font-weight: 500; }',
+    // 약점 우세 행 = 행 전체(칩~총계) 핑크 테두리, 회색 상자 위
+    '.mt tbody tr.hot > * { border-top: 1.5px solid #E4007F; border-bottom: 1.5px solid #E4007F; }',
+    '.mt tbody tr.hot > :first-child { border-left: 1.5px solid #E4007F; }',
+    '.mt tbody tr.hot > :last-child { border-right: 1.5px solid #E4007F; }'
+  ].join('\n');
+})(typeof globalThis !== 'undefined' ? globalThis : self);
