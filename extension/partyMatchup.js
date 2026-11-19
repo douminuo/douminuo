@@ -6,6 +6,7 @@
 (function (g) {
   'use strict';
 
+  var CS = g.nuoCsCommon || {};
   var TBS = g.nuoTeamBuilderShared || {};
   var LIB = g.nuoSampleLibrary;
   var SL = g.nuoSlotRead;
@@ -43,7 +44,8 @@
   }
 
   function bodyCell(x) {
-    var txt = x.mult === 1 ? '' : String(x.mult);
+    // 1배 = 빈칸, 단 특성이 만든 1배(풀+두꺼운지방 불꽃 등)는 1 을 적어 점과 함께 보임 (사용자 2026-11-18)
+    var txt = x.mult === 1 && !x.ability ? '' : String(x.mult);
     var ab = x.ability
       ? '<span class="dot" aria-hidden="true"></span><span class="sr">(' + esc(x.ability) + ')</span>'
       : '';
@@ -86,6 +88,8 @@
     busy = true;
     TBS.getSlotsFromBridge().then(function (r) {
       busy = false;
+      // 응답 기다리는 사이 계산기 등으로 옮겼으면 안 띄움 (셸의 라우트 정리는 이미 열린 창만 닫음)
+      if (typeof CS.getRoute === 'function' && CS.getRoute() !== 'team') return;
       if (!r || !r.ok || !Array.isArray(r.slots)) throw new Error('bridge_state_missing');
       var art = Array.isArray(r.slotArt) ? r.slotArt : [];
       var cols = [];
