@@ -89,7 +89,66 @@ eq(TM.summarize([TM.defense(['grass'], '두꺼운지방')])[TM.TYPES.indexOf('fi
 eq(TM.summarize([]).length, 18, '빈 파티 집계');
 
 // 특성 한글 키 ↔ 사이트 이름 맵 (표기가 바뀌면 여기서 걸림)
-const byKo = Object.assign({}, require(path.join(EXT, 'abilityKoFallback.json')).byKo, require(path.join(EXT, 'abilityKoMap.json')).byKo);
+// 메가솔라처럼 PokeAPI 맵에 없는 챔피언스 특성은 modifiers.json nameKo 에서 (2026-11-19)
+const modAb = require(path.join(EXT, 'modifiers.json')).abilities;
+const byMod = {};
+Object.keys(modAb).forEach((slug) => { if (modAb[slug].nameKo) byMod[modAb[slug].nameKo] = slug; });
+const byKo = Object.assign({}, byMod, require(path.join(EXT, 'abilityKoFallback.json')).byKo, require(path.join(EXT, 'abilityKoMap.json')).byKo);
 Object.keys(TM._slugOf).forEach((ko) => eq(byKo[ko], TM._slugOf[ko], '특성 이름 ' + ko));
+
+// ── 공격 커버리지 (스펙 2026-11-19 party-attack-coverage)
+const mv = (id, type, dc) => ({ name: { id: id, type: type }, damage_class: dc || 'Physical' });
+const mon = (ab, moves, types) => ({ pokemon: { name: { kr: 'x', types: types || ['Normal'] }, ability: ab, moves: moves } });
+const types = (list) => list.map((x) => x.type);
+const best = (slot, defs, terr) => Math.max(0, ...TM.attacks(slot, terr || []).map((x) => TM.hitMult(x, defs)));
+
+eq(Object.keys(TM.TYPE_KO || {}).length, 18, 'TYPE_KO 18');
+// 제외: 변화기·글자만 친 기술·고정 데미지·빈 칸
+eq(TM.attacks(mon('', [mv('protect', 'Normal', 'Status'), { name: '사이코쇼크', name_kr: '', type: '', power: 0, damage_class: '' },
+  mv('seismictoss', 'Fighting'), null]), []), [], '제외');
+eq(TM.attacks({}, []), [], '빈 슬롯');
+// 타입: 영문, 비면 한글
+eq(types(TM.attacks(mon('', [mv('earthquake', 'Ground'), { name: { id: 'surf' }, type: '물', damage_class: 'Special' }]), [])), ['ground', 'water'], '영문·한글 타입');
+// 웨더볼 = 자기 날씨 특성
+eq(types(TM.attacks(mon('가뭄', [mv('weatherball', 'Normal', 'Special')]), [])), ['fire'], '가뭄 웨더볼');
+eq(types(TM.attacks(mon('잔비', [mv('weatherball', 'Normal', 'Special')]), [])), ['water'], '잔비 웨더볼');
+eq(types(TM.attacks(mon('메가솔라', [mv('weatherball', 'Normal', 'Special')]), [])), ['fire'], '메가솔라 웨더볼');
+eq(types(TM.attacks(mon('', [mv('weatherball', 'Normal', 'Special')]), ['water'])), ['normal'], '날씨 없음 = 노말 (파티 필드 무관)');
+// 대지의파동 = 파티 필드 메이커
+const tp = mon('메가런처', [mv('terrainpulse', 'Normal', 'Special')]);
+eq(TM.partyTerrains([mon('사이코메이커', []), tp, mon('그래스메이커', []), mon('사이코메이커', []), {}]), ['psychic', 'grass'], 'partyTerrains');
+eq(types(TM.attacks(tp, ['psychic', 'grass'])), ['psychic', 'grass'], '대지의파동 둘');
+eq(types(TM.attacks(tp, [])), ['normal'], '필드 없음 = 노말');
+// 스킨·노말스킨
+eq(types(TM.attacks(mon('스카이스킨', [mv('return', 'Normal'), mv('earthquake', 'Ground')]), [])), ['flying', 'ground'], '스카이스킨');
+eq(types(TM.attacks(mon('페어리스킨', [mv('weatherball', 'Normal', 'Special')]), [])), ['fairy'], '날씨 없는 웨더볼 + 스킨');
+eq(types(TM.attacks(mon('노말스킨', [mv('thunderbolt', 'Electric', 'Special')]), [])), ['normal'], '노말스킨');
+// 배짱·심안
+eq(best(mon('배짱', [mv('closecombat', 'Fighting')]), ['ghost']), 1, '배짱 격투→고스트 1');
+eq(best(mon('심안', [mv('return', 'Normal')]), ['ghost', 'normal']), 1, '심안 노말→고스트/노말');
+eq(best(mon('', [mv('return', 'Normal')]), ['ghost']), 0, '특성 없음 노말→고스트 0');
+// 특수 상성 기술
+const fd = mon('', [mv('freezedry', 'Ice', 'Special')]);
+eq(best(fd, ['water', 'flying']), 4, '프리즈드라이 물/비행');
+eq(best(fd, ['water']), 2, '프리즈드라이 물');
+const fp = mon('', [mv('flyingpress', 'Fighting')]);
+eq(best(fp, ['grass', 'fighting']), 4, '플라잉프레스 풀/격투');
+eq(best(fp, ['steel']), 1, '플라잉프레스 강철');
+const ta = mon('', [mv('thousandarrows', 'Ground')]);
+eq(best(ta, ['flying']), 1, '사우전드애로 비행');
+eq(best(ta, ['flying', 'steel']), 2, '사우전드애로 비행/강철');
+// coverage
+const cov = TM.coverage([mon('', [mv('thunderbolt', 'Electric', 'Special')]), mon('', []), mon('', [mv('icebeam', 'Ice', 'Special'), mv('surf', 'Water', 'Special')])]);
+eq(cov.length, 171, '171칸');
+eq(cov.filter((c) => c.a === c.b).length, 18, '대각선 18');
+eq([cov[0].a, cov[0].b, cov[1].b, cov[18].a, cov[18].b], ['normal', 'normal', 'fire', 'fire', 'fire'], '칸 순서');
+const cell = (a, b) => cov.find((c) => c.a === a && c.b === b);
+eq(cell('water', 'flying').hits, [{ col: 0, mult: 4 }], '물/비행 (냉동빔 1·파도타기 0.5 = 안 셈)');
+eq(cell('water', 'grass').hits, [], '물/풀 0마리');
+eq(cell('flying', 'flying').hits.map((h) => h.col), [0, 2], '단일 비행 = 파티 순');
+eq(cell('ground', 'flying').hits, [{ col: 2, mult: 4 }], '땅/비행 (전기 0)');
+eq(cell('water', 'water').hits, [{ col: 0, mult: 2 }], '단일 물');
+eq(cell('steel', 'steel').hits, [], '강철 0마리');
+assert(cov.every((c) => c.hits.every((h) => h.col !== 1)), '기술 없는 슬롯(col 1)은 안 셈');
 
 console.log('smoke-type-matchup OK');

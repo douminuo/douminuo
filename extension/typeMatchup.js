@@ -1,8 +1,9 @@
 /**
- * 파티 방어 상성 계산 (F4). 순수 함수 — DOM·chrome 없음. 콘텐츠 스크립트(partyMatchup)와 smoke 가 같이 씀.
+ * 파티 방어 상성·공격 커버리지 계산 (F4). 순수 함수 — DOM·chrome 없음. 콘텐츠 스크립트(partyMatchup)와 smoke 가 같이 씀.
  * 상성표는 레귤레이션과 무관해 상수로 둠 (JSON·생성 스크립트 없음).
  * 특성 키 = 사이트 한글 이름 (콘텐츠 스크립트는 abilityKoMap.json 을 못 읽음) — smoke 가 slug 와 대조.
  * 도구·테라는 반영 안 함 (사용자 결정 2026-11-18: 풍선은 일회용, 테라는 상황 따라).
+ * 공격 = 기술 4칸 → 공격 타입 목록 (웨더볼 = 자기 날씨 특성, 대지의파동 = 파티 필드 메이커 — 사용자 2026-11-19), 171칸 = 2배 이상 마리 수.
  */
 (function (g) {
   'use strict';
@@ -46,13 +47,38 @@
   var SE_CUT = { 필터: 1, 하드록: 1, 프리즘아머: 1 };
   var WONDER = '불가사의부적'; // 원더가드 사이트 표기
 
+  /** 공격 쪽 (F4 b, 사용자 결정 2026-11-19). 키 = 사이트 한글 특성 이름. */
+  var TYPE_KO = {
+    normal: '노말', fire: '불꽃', water: '물', electric: '전기', grass: '풀', ice: '얼음', fighting: '격투',
+    poison: '독', ground: '땅', flying: '비행', psychic: '에스퍼', bug: '벌레', rock: '바위', ghost: '고스트',
+    dragon: '드래곤', dark: '악', steel: '강철', fairy: '페어리'
+  };
+  var TYPE_EN = {};
+  Object.keys(TYPE_KO).forEach(function (k) { TYPE_EN[TYPE_KO[k]] = k; });
+  /** 웨더볼 = 자기 특성 날씨만 (날씨 깔이는 본인이 웨더볼을 씀). */
+  var WEATHER = { 가뭄: 'fire', 끝의대지: 'fire', 메가솔라: 'fire', 진홍빛고동: 'fire', 잔비: 'water', 시작의바다: 'water', 모래날림: 'rock', 눈퍼뜨리기: 'ice' };
+  /** 대지의파동 = 파티 안 필드 메이커 전부 (메가거북왕 + 사이코메이커 애써르 같은 서포트가 흔함 — 사용자 2026-11-19). */
+  var TERRAIN = { 일렉트릭메이커: 'electric', 하드론엔진: 'electric', 그래스메이커: 'grass', 미스트메이커: 'fairy', 사이코메이커: 'psychic' };
+  var SKIN = { 스카이스킨: 'flying', 프리즈스킨: 'ice', 페어리스킨: 'fairy', 일렉트릭스킨: 'electric' };
+  var NORMALIZE = '노말스킨';
+  /** 노말·격투 기술이 고스트에 맞음. 색안경은 뺌 (반감×2 = 1 → "2배 이상" 판정에 영향 없음). */
+  var GHOST_HIT = { 배짱: 1, 심안: 1 };
+  var RULE_MOVE = { freezedry: 'freezedry', flyingpress: 'flyingpress', thousandarrows: 'thousandarrows' };
+  /** 고정 데미지 = 상성 무관이라 커버리지에서 뺌. */
+  var FIXED = { seismictoss: 1, nightshade: 1, counter: 1, mirrorcoat: 1, metalburst: 1, superfang: 1, ruination: 1, endeavor: 1, finalgambit: 1 };
+
   /** smoke 전용 — 한글 키가 사이트 이름 맵에서 이 slug 로 풀려야 함. */
   var SLUG_OF = {
     부유: 'levitate', 흙먹기: 'earth-eater', 저수: 'water-absorb', 마중물: 'storm-drain', 건조피부: 'dry-skin',
     축전: 'volt-absorb', 피뢰침: 'lightning-rod', 전기엔진: 'motor-drive', 타오르는불꽃: 'flash-fire',
     노릇노릇바디: 'well-baked-body', 초식: 'sap-sipper', 두꺼운지방: 'thick-fat', 내열: 'heatproof',
     수포: 'water-bubble', 정화의소금: 'purifying-salt', 복슬복슬: 'fluffy', 필터: 'filter', 하드록: 'solid-rock',
-    프리즘아머: 'prism-armor', 불가사의부적: 'wonder-guard'
+    프리즘아머: 'prism-armor', 불가사의부적: 'wonder-guard',
+    가뭄: 'drought', 끝의대지: 'desolate-land', 메가솔라: 'mega-sol', 진홍빛고동: 'orichalcum-pulse', 잔비: 'drizzle',
+    시작의바다: 'primordial-sea', 모래날림: 'sand-stream', 눈퍼뜨리기: 'snow-warning', 일렉트릭메이커: 'electric-surge',
+    하드론엔진: 'hadron-engine', 그래스메이커: 'grassy-surge', 미스트메이커: 'misty-surge', 사이코메이커: 'psychic-surge',
+    스카이스킨: 'aerilate', 프리즈스킨: 'refrigerate', 페어리스킨: 'pixilate', 일렉트릭스킨: 'galvanize', 노말스킨: 'normalize',
+    배짱: 'scrappy', 심안: 'minds-eye'
   };
 
   function typeMult(atk, defs) {
@@ -119,8 +145,90 @@
     });
   }
 
+  /** 파티 필드 타입 — 슬롯 특성의 필드 메이커 (자기 포함, 파티 순, 중복 없음). */
+  function partyTerrains(slots) {
+    var SL = g.nuoSlotRead;
+    var out = [];
+    (slots || []).forEach(function (s) {
+      var t = SL && !SL.isEmpty(s) ? TERRAIN[SL.ability(s)] : '';
+      if (t && out.indexOf(t) < 0) out.push(t);
+    });
+    return out;
+  }
+
+  /**
+   * 슬롯 → 공격 항목 (스펙 §4.1). 변화기·타입 모르는 기술·고정 데미지는 뺌.
+   * @param {string[]} terrains partyTerrains 결과
+   * @returns {{type:string, move:string, rule:string}[]}
+   */
+  function attacks(slot, terrains) {
+    var SL = g.nuoSlotRead;
+    if (!SL || SL.isEmpty(slot)) return [];
+    var ab = SL.ability(slot);
+    var out = [];
+    var i;
+    for (i = 0; i < 4; i++) {
+      var mv = SL.moveRow(slot, i);
+      if (!mv || (mv.dc !== 'physical' && mv.dc !== 'special') || FIXED[mv.id]) continue;
+      var list;
+      if (mv.id === 'weatherball' && WEATHER[ab]) list = [WEATHER[ab]];
+      else if (mv.id === 'terrainpulse' && terrains && terrains.length) list = terrains;
+      else list = [mv.typeEn || TYPE_EN[mv.typeKo] || ''];
+      list.forEach(function (t) {
+        if (!CHART[t]) return;
+        if (ab === NORMALIZE) t = 'normal';
+        else if (t === 'normal' && SKIN[ab]) t = SKIN[ab];
+        var rule = ab === NORMALIZE ? '' : RULE_MOVE[mv.id] || '';
+        if (!rule && GHOST_HIT[ab] && (t === 'normal' || t === 'fighting')) rule = 'ghosthit';
+        out.push({ type: t, move: mv.id, rule: rule });
+      });
+    }
+    return out;
+  }
+
+  /** 공격 항목 → 방어 타입들(1~2) 배율. 특수 상성 기술·고스트 무시 반영 (스펙 §4.2). */
+  function hitMult(atk, defs) {
+    var m = 1;
+    defs.forEach(function (d) {
+      if (atk.rule === 'freezedry' && d === 'water') m *= 2;
+      else if (atk.rule === 'flyingpress') m *= typeMult('fighting', [d]) * typeMult('flying', [d]);
+      else if ((atk.rule === 'thousandarrows' && d === 'flying') || (atk.rule === 'ghosthit' && d === 'ghost')) m *= 1;
+      else m *= typeMult(atk.type, [d]);
+    });
+    return m;
+  }
+
+  /**
+   * 171칸 공격 커버리지 — 칸마다 2배 이상 내는 포켓몬 (스펙 §4.2).
+   * @param {object[]} slots 화면 열 순서 그대로 (col = 이 배열 인덱스 — 방어표 열과 같게 호출자가 거름)
+   * @returns {{a:string, b:string, hits:{col:number, mult:number}[]}[]} a ≤ b (TYPES 순), a === b = 단일 타입
+   */
+  function coverage(slots) {
+    var terr = partyTerrains(slots);
+    var atks = (slots || []).map(function (s) { return attacks(s, terr); });
+    var out = [];
+    TYPES.forEach(function (a, i) {
+      TYPES.slice(i).forEach(function (b) {
+        var defs = a === b ? [a] : [a, b];
+        var hits = [];
+        atks.forEach(function (list, col) {
+          var top = 0;
+          list.forEach(function (x) { top = Math.max(top, hitMult(x, defs)); });
+          if (top >= 2) hits.push({ col: col, mult: top });
+        });
+        out.push({ a: a, b: b, hits: hits });
+      });
+    });
+    return out;
+  }
+
   g.nuoTypeMatchup = {
     TYPES: TYPES,
+    TYPE_KO: TYPE_KO,
+    partyTerrains: partyTerrains,
+    attacks: attacks,
+    hitMult: hitMult,
+    coverage: coverage,
     defense: defense,
     fromSlot: fromSlot,
     grade: grade,
