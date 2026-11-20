@@ -85,7 +85,7 @@
   /**
    * 공격 탭 — 18×18 위 삼각형 (아래 절반 = 중복이라 칸 없음, 사용자 2026-11-19). 칸 순서 = TM.coverage 순서.
    * 칸 이름 = 조합 + 마리 수 + 포켓몬 이름 (말풍선은 그림이라 화면 낭독기용으로 따로).
-   * dex 가 있으면 출전 가능 포켓몬이 없는 조합 = 빈 칸 (아래 삼각형과 같은 td.no — 18×18 격자를 지키려고 칸은 남김, 사용자 2026-11-19).
+   * dex 가 있으면 출전 가능 포켓몬이 없는 조합 = 빈 칸 (`td.gap` — 테두리만 남김, 18×18 격자를 지키려고 칸은 남김, 사용자 2026-11-19).
    * @param {object[]|null} dex TM.legalDex 결과 — null(로드 실패) = 전부 그림
    */
   function matrixHtml(cov, cols, dex) {
@@ -130,6 +130,8 @@
       var dex = r && r.ok ? TM.legalDex(r.rows, names) : [];
       if (dex.length) dexCache = dex;
       cb(dexCache);
+    }, function () {
+      cb(null); // bridge 주입 실패(reject) 도 "로드 실패 = 전부 그림" 으로 (리뷰 Important #1 — 안 받으면 탭이 방어표인 채 멈춤)
     });
   }
 
