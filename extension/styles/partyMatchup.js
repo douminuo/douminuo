@@ -50,6 +50,20 @@
     // 약점 우세 행 = 행 전체(칩~총계) 핑크 테두리, 회색 상자 위
     '.mt tbody tr.hot > * { border-top: 1.5px solid #E4007F; border-bottom: 1.5px solid #E4007F; }',
     '.mt tbody tr.hot > :first-child { border-left: 1.5px solid #E4007F; }',
-    '.mt tbody tr.hot > :last-child { border-right: 1.5px solid #E4007F; }'
+    '.mt tbody tr.hot > :last-child { border-right: 1.5px solid #E4007F; }',
+    // 공격 탭 (F4 b) — 폭은 행렬에 맞춰 넓힘 (탭 전환 시 폭 변화는 디자인 단계에서 판단, 사용자 2026-11-19). 색 = 임시
+    '.box.matchup-box.atk { width: 680px; }',
+    '.count { margin: 10px 0 8px; }',
+    '.cv { border-collapse: separate; border-spacing: 0; table-layout: fixed; margin: 0 auto; font: 400 10px var(--nuo-font); color: #000; }',
+    '.cv th, .cv td { width: 34px; height: 22px; padding: 0; text-align: center; }',
+    '.cv td[data-k] { border-right: 0.6px solid #d9d9d9; border-bottom: 0.6px solid #d9d9d9; cursor: default; }',
+    '.cv td[data-k]:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: -2px; }',
+    '.cv .c0 { background: #D3E2FC; color: #3062B4; font-weight: 500; }',
+    '.cv .c1 { background: #FDEEF6; color: #D60077; }',
+    '.cv .c2 { background: #F9CDE4; color: #B90067; }',
+    '.cv .c3 { background: #F29AC9; color: #8D004F; font-weight: 500; }',
+    '.ctip { position: absolute; z-index: 3; display: none; gap: 4px; padding: 4px 6px; border-radius: 4px; background: #333; color: #fff; pointer-events: none; font: 500 10px/1 var(--nuo-font); }',
+    '.ctip.on { display: flex; }',
+    '.ctip .tp { display: flex; flex-direction: column; align-items: center; gap: 2px; }'
   ].join('\n');
 })(typeof globalThis !== 'undefined' ? globalThis : self);

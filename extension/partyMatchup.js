@@ -1,5 +1,5 @@
 /**
- * 파티 방어 상성 다이얼로그 (F4). 중앙 열 `상성` 버튼(prefsEntry) → nuoMatchupOpen.
+ * 파티 상성 다이얼로그 (F4) — `방어 | 공격` 탭. 중앙 열 `상성` 버튼(prefsEntry) → nuoMatchupOpen.
  * 열 때 한 번 슬롯을 읽음 — 열린 동안 다이얼로그가 파티를 덮어 편집할 일이 없음 (사용자 결정 2026-11-18).
  * 계산 = typeMatchup.js, 셸 = sampleLibrary openShell (박스와 같은 창).
  */
@@ -14,11 +14,6 @@
   if (!LIB || !LIB.shell || !SL || !TM || typeof TBS.getSlotsFromBridge !== 'function') return;
 
   var esc = LIB._pure.esc;
-  var TYPE_KO = {
-    normal: '노말', fire: '불꽃', water: '물', electric: '전기', grass: '풀', ice: '얼음', fighting: '격투',
-    poison: '독', ground: '땅', flying: '비행', psychic: '에스퍼', bug: '벌레', rock: '바위', ghost: '고스트',
-    dragon: '드래곤', dark: '악', steel: '강철', fairy: '페어리'
-  };
   /** 사이트 도감 타입 칩 색 (2026-11-18 실측, /docs 상성표). sampleLibrary TYPE_BG 는 카드용 옅은 색이라 다름. */
   var CHIP = {
     normal: '#949495', fire: '#E56C3E', water: '#5185C5', electric: '#FBB917', grass: '#66A945', ice: '#6DC8EB',
@@ -52,6 +47,10 @@
     return '<td class="g-' + TM.grade(x.mult) + '"' + (x.ability ? ' data-ab="' + esc(x.ability) + '" tabindex="0"' : '') + '>' + txt + ab + '</td>';
   }
 
+  function chip(t) {
+    return '<span class="chip" style="background:' + CHIP[t] + '">' + TM.TYPE_KO[t] + '</span>';
+  }
+
   /** @param {{name:string, art:string, rows:Array<{mult:number, ability:string}>}[]} cols */
   function tableHtml(cols) {
     var sum = TM.summarize(cols.map(function (c) { return c.rows; }));
@@ -61,7 +60,7 @@
       '<th scope="col" class="t1">약점</th><th scope="col" class="t2">반감</th></tr></thead><tbody>';
     TM.TYPES.forEach(function (t, i) {
       var s = sum[i];
-      h += '<tr' + (s.hot ? ' class="hot"' : '') + '><th scope="row"><span class="chip" style="background:' + CHIP[t] + '">' + TYPE_KO[t] + '</span>' +
+      h += '<tr' + (s.hot ? ' class="hot"' : '') + '><th scope="row">' + chip(t) +
         (s.hot ? '<span class="sr">(약점 우세)</span>' : '') + '</th>' +
         cols.map(function (c) { return bodyCell(c.rows[i]); }).join('') +
         '<td class="t1 ' + lv('w', s.weak) + '">' + (s.weak || '') + '</td>' +
@@ -70,15 +69,123 @@
     return h + '</tbody></table>';
   }
 
+  /** 박스 headHtml 과 같은 마크업·자리 (목록 머리 가운데 텍스트 탭, 사용자 2026-11-19). */
+  function tabsHtml(cur) {
+    return '<div class="count"><span class="lbl tabs">' + [['def', '방어'], ['atk', '공격']].map(function (t) {
+      return '<button type="button" class="tab' + (t[0] === cur ? ' on' : '') + '" data-tab="' + t[0] + '" aria-pressed="' + (t[0] === cur) + '">' + t[1] + '</button>';
+    }).join('<i></i>') + '</span></div>';
+  }
+
+  /** 마리 수 색 단계 — 0 = 구멍(파랑 강조), 1·2·3+ = 핑크 (사용자 2026-11-19, 값은 디자인 단계에서 확정). */
+  function covLv(n) {
+    return 'c' + Math.min(n, 3);
+  }
+
+  /**
+   * 공격 탭 — 18×18 위 삼각형 (아래 절반 = 중복이라 칸 없음, 사용자 2026-11-19). 칸 순서 = TM.coverage 순서.
+   * 칸 이름 = 조합 + 마리 수 + 포켓몬 이름 (말풍선은 그림이라 화면 낭독기용으로 따로).
+   */
+  function matrixHtml(cov, cols) {
+    var h = '<table class="cv" role="grid" aria-label="상대 타입 조합별 약점 찌르는 포켓몬 수"><thead><tr><td></td>' +
+      TM.TYPES.map(function (t) { return '<th scope="col">' + chip(t) + '</th>'; }).join('') + '</tr></thead><tbody>';
+    var k = 0;
+    TM.TYPES.forEach(function (a, i) {
+      h += '<tr><th scope="row">' + chip(a) + '</th>';
+      TM.TYPES.forEach(function (b, j) {
+        if (j < i) { h += '<td class="no"></td>'; return; }
+        var c = cov[k];
+        var label = TM.TYPE_KO[a] + (a === b ? '' : '·' + TM.TYPE_KO[b]) + ' ' + c.hits.length + '마리' +
+          (c.hits.length ? ': ' + c.hits.map(function (x) { return cols[x.col].name; }).join(', ') : '');
+        h += '<td class="' + covLv(c.hits.length) + '" data-k="' + k + '" tabindex="' + (k ? -1 : 0) + '" aria-label="' + esc(label) + '">' + c.hits.length + '</td>';
+        k++;
+      });
+      h += '</tr>';
+    });
+    return h + '</tbody></table>';
+  }
+
   function show(cols) {
-    var body = cols.length ? tableHtml(cols) : '<p class="empty">포켓몬을 먼저 선택해주세요</p>';
+    var empty = '<p class="empty">포켓몬을 먼저 선택해주세요</p>';
+    var cov = null; // 공격 탭을 처음 열 때 계산
     var sh = LIB.shell.open('matchup-box',
-      '<div class="hd">' + LIB.shell.title('파티 방어 상성') +
-      '<button type="button" class="x" aria-label="닫기">' + LIB.shell.X_SVG + '</button></div>' + body,
+      '<div class="hd">' + LIB.shell.title('파티 상성') +
+      '<button type="button" class="x" aria-label="닫기">' + LIB.shell.X_SVG + '</button></div>' +
+      tabsHtml('def') + '<div class="pane">' + (cols.length ? tableHtml(cols) : empty) + '</div>',
       null, g.nuoPartyMatchupCss || '');
+    var box = sh.root.querySelector('.box');
+    var pane = sh.root.querySelector('.pane');
+    var bd = sh.root.querySelector('.backdrop');
     sh.root.querySelector('.x').addEventListener('click', sh.close);
-    // 스프라이트 404 → 깨진 이미지 대신 빈 자리 (박스 카드와 같은 처리)
-    sh.root.querySelector('.box').addEventListener('error', function (e) {
+
+    // 칸 hover·포커스 = 찌르는 포켓몬 스프라이트 + 배율 (그림이라 title 불가 — 사용자 2026-11-19, 배율은 목업 보고 확정).
+    // 말풍선 = .backdrop 자식 — .box 는 등장 모션 scale 때문에 안의 fixed 기준이 바뀌고 스크롤에 잘림.
+    var tip = document.createElement('div');
+    tip.className = 'ctip';
+    tip.setAttribute('aria-hidden', 'true'); // 같은 내용이 칸 aria-label 에 있음
+    bd.appendChild(tip);
+    function hideTip() {
+      tip.classList.remove('on');
+    }
+    function showTip(td) {
+      var c = cov && cov[+td.getAttribute('data-k')];
+      if (!c || !c.hits.length) { hideTip(); return; }
+      tip.innerHTML = c.hits.map(function (x) {
+        var col = cols[x.col];
+        var pic = col.art ? '<img class="sp" src="' + esc(col.art) + '" alt="">' : '<span class="sp"></span>';
+        return '<span class="tp">' + pic + '<b>' + x.mult + '</b></span>';
+      }).join('');
+      var r = td.getBoundingClientRect();
+      var o = bd.getBoundingClientRect();
+      tip.classList.add('on');
+      var left = r.left - o.left + r.width / 2 - tip.offsetWidth / 2;
+      tip.style.left = Math.max(4, Math.min(left, o.width - tip.offsetWidth - 4)) + 'px';
+      var top = r.top - o.top - tip.offsetHeight - 4;
+      tip.style.top = (top < 4 ? r.bottom - o.top + 4 : top) + 'px'; // 위가 모자라면 아래로
+    }
+
+    // 탭 전환 = 열 때 읽은 슬롯으로 다시 그리기만 (늘 방어로 엶, 기억 안 함 — 사용자 2026-11-19)
+    sh.root.querySelector('.tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('.tab');
+      if (!b || b.classList.contains('on')) return;
+      var atk = b.getAttribute('data-tab') === 'atk';
+      Array.prototype.forEach.call(sh.root.querySelectorAll('.tab'), function (t) {
+        var on = t === b;
+        t.classList.toggle('on', on);
+        t.setAttribute('aria-pressed', String(on));
+      });
+      box.classList.toggle('atk', atk);
+      if (!cols.length) return;
+      if (atk && !cov) cov = TM.coverage(cols.map(function (c) { return c.slot; }));
+      hideTip();
+      pane.innerHTML = atk ? matrixHtml(cov, cols) : tableHtml(cols);
+    });
+    pane.addEventListener('mouseover', function (e) {
+      var td = e.target.closest && e.target.closest('td[data-k]');
+      if (td) showTip(td);
+      else hideTip();
+    });
+    pane.addEventListener('mouseleave', hideTip);
+    pane.addEventListener('focusin', function (e) {
+      if (e.target.matches && e.target.matches('td[data-k]')) showTip(e.target);
+    });
+    pane.addEventListener('focusout', hideTip);
+    box.addEventListener('scroll', hideTip);
+    // 칸 171개를 Tab 으로 돌지 않게 방향키 이동 (사용자 2026-11-19). 아래 삼각형·표 끝에서는 멈춤.
+    pane.addEventListener('keydown', function (e) {
+      var d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+      var td = d && e.target.matches && e.target.matches('td[data-k]') ? e.target : null;
+      if (!td) return;
+      e.preventDefault();
+      var rows = td.parentNode.parentNode.rows;
+      var r = td.parentNode.sectionRowIndex + d[0];
+      var next = rows[r] && rows[r].cells[td.cellIndex + d[1]];
+      if (!next || !next.hasAttribute('data-k')) return;
+      td.tabIndex = -1;
+      next.tabIndex = 0;
+      next.focus();
+    });
+    // 스프라이트 404 → 깨진 이미지 대신 빈 자리 (박스 카드와 같은 처리). root 캡처 = 창 밖 말풍선 그림까지
+    sh.root.addEventListener('error', function (e) {
       if (e.target && e.target.tagName === 'IMG') e.target.style.visibility = 'hidden';
     }, true);
   }
@@ -99,7 +206,8 @@
         cols.push({
           name: SL.speciesKo(slot),
           art: SL.imageUrl(art[i]) || SL.sprite(slot),
-          rows: rows
+          rows: rows,
+          slot: slot
         });
       });
       show(cols);
