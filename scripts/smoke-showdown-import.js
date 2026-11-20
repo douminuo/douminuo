@@ -116,11 +116,41 @@ eq(out3.entries[0].slot.pokemon.name.id, 'charizard', '메가 행 없음 = 기�
 
 // ── SW 경유 (우리 복사 → 가져오기 왕복은 위 '우리 복사 형식' 파싱 + 크롬 실측이 맡음)
 const { loadSW } = require('./lib/swHarness');
+
+/** teamBuilderBridge.js 를 가짜 window 에 올림 — postMessage 는 posted 에 모으고, 메시지는 listeners 로 직접 보냄. */
+function mountTeamBridge(state, data) {
+  const posted = [];
+  const listeners = [];
+  const win = { console, Promise, setTimeout, clearTimeout, Date, JSON, Math, Object, Array, String, Number, Error };
+  win.addEventListener = (t, fn) => { if (t === 'message') listeners.push(fn); };
+  win.__NUXT__ = { state, data };
+  vm.createContext(win);
+  const self = vm.runInContext('this', win);
+  win.window = self;
+  win.postMessage = (d) => { posted.push(d); };
+  vm.runInContext(fs.readFileSync(path.join(EXT, 'teamBuilderBridge.js'), 'utf8'), win);
+  return (msg) => new Promise((res) => {
+    listeners.forEach((fn) => fn({ source: self, data: msg }));
+    setTimeout(() => res(posted.filter((p) => p.requestId === msg.requestId).pop()), 50);
+  });
+}
 (async () => {
   const sw = loadSW(EXT);
   const r = await sw.send({ type: 'BUILD_SHOWDOWN_IMPORT', sets: SI.parse('Charizard @ Charizardite X\nAdamant Nature\n- Flare Blitz'), site, taken: [] });
   eq([r.ok, r.entries[0].slot.pokemon.name.id, r.entries[0].slot.pokemon.stats.attack.real], [true, 'charizard-mega-x', 165], 'SW 경유 (A 종족 130·SP0·고집 = floor(150×1.1) = 165)');
   const bad = await sw.send({ type: 'BUILD_SHOWDOWN_IMPORT', sets: 'x', site: null, taken: [] });
   eq([bad.ok, bad.error], [false, 'import_failed'], '모양 이상');
+
+  // ── bridge NUO_TEAM_LOOKUP_V1 (가짜 __NUXT__ — 사이트 키 모양 = 2026-11-20 실측)
+  const bState = {
+    '$spokemon_list': [rowX, { id: 'charizard', smogon_id: 'charizard', kr: '리자몽', types: ['Fire', 'Flying'], base_stats: {} }],
+    '$spokemon_dex.row_map': { charizardmegax: { sprite: '/data/pokeapi-sprites/front/charizard-mega-x.png', sprite_sample_pokeapiurl: site.species.charizardmegax.art } },
+    '$smove_dex.row_map': { flareblitz: { en: 'flare-blitz', kr: '플레어드라이브', power: null } },
+  };
+  const bData = { 'ability.party': [{ en: 'Tough Claws', kr: '단단한발톱' }], 'equipment.party': [{ en: 'Charizardite X', kr: '리자몽나이트X' }] };
+  const post = mountTeamBridge(bState, bData);
+  const lr = await post({ source: 'nuo-team-ext', type: 'NUO_TEAM_LOOKUP_V1', requestId: 'L1', req: { species: ['charizardmegax', 'nope'], abilities: ['toughclaws'], items: ['charizarditex'], moves: ['flareblitz', 'zzz'] } });
+  eq([lr.ok, Object.keys(lr.site.species), lr.site.species.charizardmegax.art, lr.site.species.charizardmegax.sprite, lr.site.species.charizardmegax.row.kr], [true, ['charizardmegax'], site.species.charizardmegax.art, '/data/pokeapi-sprites/front/charizard-mega-x.png', '메가리자몽X'], 'bridge 종');
+  eq([lr.site.abilities, lr.site.items, lr.site.moves], [{ toughclaws: '단단한발톱' }, { charizarditex: '리자몽나이트X' }, { flareblitz: '플레어드라이브' }], 'bridge 특성·도구·기술');
   console.log('smoke-showdown-import OK');
 })().catch((e) => { console.error(e); process.exit(1); });

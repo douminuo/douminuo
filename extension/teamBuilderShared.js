@@ -203,6 +203,13 @@
     });
   }
 
+  /** Showdown 가져오기 — compact 이름 목록 → 사이트 행 (F2). 응답 그대로. */
+  function lookupImportFromBridge(req) {
+    return injectTeamBridgeOnce().then(function () {
+      return bridgeRpc('NUO_TEAM_LOOKUP_V1', 'NUO_TEAM_LOOKUP_REPLY_V1', { req: req });
+    });
+  }
+
   /**
    * 슬롯 스냅샷 — 계산기 자동입력의 “팀 슬롯 원클릭” 흐름을 위한 두 층 mirror.
    *
@@ -350,6 +357,7 @@
     writeInputToBridge: writeInputToBridge,
     writePartyToBridge: writePartyToBridge,
     setSlotNameToBridge: setSlotNameToBridge,
+    lookupImportFromBridge: lookupImportFromBridge,
     setSlotSnapshot: setSlotSnapshot,
     getHotSnapshot: getHotSnapshot,
     getCacheSnapshot: getCacheSnapshot,

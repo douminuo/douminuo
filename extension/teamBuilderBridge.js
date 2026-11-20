@@ -2,10 +2,11 @@
  * 팀빌더(MAIN). Nuxt 3 — `window.__NUXT__.state['$sparty.slots']` 직접 읽기.
  * NUO_TEAM_SLOTS_REPLY = 도감 보강한 슬롯 복제본만. 채워짐·일러스트 판정은 콘텐츠 쪽 slotRead.js (teamBuilderShared).
  * NUO_TEAM_DEX_REPLY_V1 = 도감 행 {kr, types, sprite} 만 (파티 상성 도감 토글, V13).
+ * NUO_TEAM_LOOKUP_REPLY_V1 = Showdown 가져오기 이름 → 사이트 행 (요청한 이름만, V14).
  */
 (function () {
-  if (window.__NUO_TEAM_BUILDER_BRIDGE_V13__) return;
-  window.__NUO_TEAM_BUILDER_BRIDGE_V13__ = true;
+  if (window.__NUO_TEAM_BUILDER_BRIDGE_V14__) return;
+  window.__NUO_TEAM_BUILDER_BRIDGE_V14__ = true;
 
   var MSG_EXT = 'nuo-team-ext';
   var MSG_BRIDGE = 'nuo-team-bridge';
@@ -417,5 +418,73 @@
       return;
     }
     postInputReply('NUO_TEAM_WRITE_REPLY', rid, { ok: true });
+  });
+
+  /**
+   * Showdown 가져오기 (F2) — 콘텐츠가 compact 이름 목록을 주면 사이트 목록에서 맞는 것만 돌려줌.
+   * 종 = $spokemon_list 행 통째 (사이트 슬롯 pokemon.name 모양) + 도감 sprite + 공식 일러
+   * (sprite_sample_pokeapiurl = 사이트 파티 카드 그림, PokeAPI GitHub — 스마트누오 트래픽 아님, 2026-11-20 실측).
+   * 특성·도구 = __NUXT__.data['ability.party'|'equipment.party'] {en,kr} 의 kr, 기술 = $smove_dex.row_map[id].kr.
+   */
+  function compactKey(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  }
+  function pickNames(list, want) {
+    var out = {};
+    if (!Array.isArray(list)) return out;
+    list.forEach(function (x) {
+      var c = x && compactKey(x.en);
+      if (c && want[c] && !out[c]) out[c] = String(x.kr || '');
+    });
+    return out;
+  }
+  /** 요청 이름 목록 → 집합 (문자열만, 2000개 상한 — 콘텐츠가 보낸 값이라도 모양을 믿지 않음). */
+  function asSet(arr) {
+    var o = {};
+    (Array.isArray(arr) ? arr : []).slice(0, 2000).forEach(function (s) {
+      if (typeof s === 'string') o[s] = true;
+    });
+    return o;
+  }
+  window.addEventListener('message', function (ev) {
+    if (ev.source !== window) return;
+    var d = ev.data;
+    if (!d || d.source !== MSG_EXT || d.type !== 'NUO_TEAM_LOOKUP_V1') return;
+    var rid = d.requestId != null ? String(d.requestId) : '';
+    waitForPokeListReady(2000, 100).then(function () {
+      var s = getNuxtState();
+      var nx = window.__NUXT__ || {};
+      var data = nx.data || (nx.payload && nx.payload.data) || {};
+      var list = s && s['$spokemon_list'];
+      if (!Array.isArray(list)) {
+        postInputReply('NUO_TEAM_LOOKUP_REPLY_V1', rid, { ok: false, error: 'bridge_state_missing' });
+        return;
+      }
+      var req = d.req || {};
+      var wantSp = asSet(req.species);
+      var rowMap = s['$spokemon_dex.row_map'] || {};
+      var moveMap = s['$smove_dex.row_map'] || {};
+      var species = {};
+      list.forEach(function (p) {
+        var c = p && compactKey(p.smogon_id || p.id);
+        if (!c || !wantSp[c] || species[c]) return;
+        var dex = rowMap[compactKey(p.id)] || {};
+        species[c] = { row: cloneSlots(p), sprite: String(dex.sprite || ''), art: String(dex.sprite_sample_pokeapiurl || '') };
+      });
+      var moves = {};
+      Object.keys(asSet(req.moves)).forEach(function (id) {
+        var r = moveMap[id];
+        if (r && r.kr) moves[id] = String(r.kr);
+      });
+      postInputReply('NUO_TEAM_LOOKUP_REPLY_V1', rid, {
+        ok: true,
+        site: {
+          species: species,
+          abilities: pickNames(data['ability.party'], asSet(req.abilities)),
+          items: pickNames(data['equipment.party'], asSet(req.items)),
+          moves: moves
+        }
+      });
+    });
   });
 })();
