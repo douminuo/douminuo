@@ -215,6 +215,15 @@ function buildTagsForMoveBody(body) {
   return tags;
 }
 
+/** 타입·분류·위력 (F2 Showdown 가져오기 기술 칸) — champions 본문이 앞에 붙어 있어 첫 매치 = mod 값. */
+function parseMeta(body) {
+  const t = body.match(/\btype:\s*"(\w+)"/);
+  const c = body.match(/category:\s*"(Physical|Special|Status)"/);
+  const p = body.match(/\bbasePower:\s*(\d+)/);
+  if (!t || !c) return null;
+  return [t[1], c[1], p ? Number(p[1]) : 0];
+}
+
 async function loadSource(arg, url) {
   if (arg) {
     return fs.readFileSync(path.resolve(arg), 'utf8');
@@ -235,17 +244,21 @@ async function main() {
     if (byKey[k]) byKey[k] = champByKey[k] + '\n' + byKey[k];
   }
   const moves = {};
+  const meta = {};
   for (const k of Object.keys(byKey)) {
     const tags = buildTagsForMoveBody(byKey[k]);
     if (Object.keys(tags).length) moves[k] = tags;
+    const mt = parseMeta(byKey[k]);
+    if (mt) meta[k] = mt;
   }
   const doc = {
-    version: 4,
+    version: 5,
     source: 'pokemon-showdown data/moves.ts + data/mods/champions/moves.ts',
     sourceUrl: DEFAULT_URL,
     modSourceUrl: CHAMPIONS_URL,
     generatedAt: new Date().toISOString(),
     moves,
+    meta,
   };
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(doc, null, 0) + '\n', 'utf8');

@@ -23,6 +23,7 @@ importScripts('showdownPaste.js');
   var DOC_EMPTY = {
     'modifiers.json': { version: 0, items: {}, abilities: {} },
     'moveTags.json': { version: 0, moves: {} },
+    'megaStones.json': { version: 0, byItem: {} },
     'moveKoMap.json': { version: 0, byKo: {} },
     'moveKoFallback.json': { version: 0, byKo: {} },
     'moveSlugToEn.json': { bySlug: {} },
@@ -52,6 +53,7 @@ importScripts('showdownPaste.js');
       return j;
     },
     'moveTags.json': hasObjectKey('moves'),
+    'megaStones.json': hasObjectKey('byItem'),
     'moveKoMap.json': hasObjectKey('byKo'),
     'pokemonTypeMap.json': hasObjectKey('bySlug'),
   };
