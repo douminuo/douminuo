@@ -125,15 +125,27 @@
     bd.appendChild(tip);
     function hideTip() {
       tip.classList.remove('on');
+      markHead(null);
+    }
+    /** 칸의 행·열 머리 칩에 링 (0 칸 포함 — 말풍선이 없어도 타입은 찾아야 함). */
+    function markHead(td) {
+      Array.prototype.forEach.call(pane.querySelectorAll('.chip.hl'), function (el) { el.classList.remove('hl'); });
+      if (!td) return;
+      var heads = [td.parentNode.cells[0], td.closest('table').tHead.rows[0].cells[td.cellIndex]];
+      heads.forEach(function (th) {
+        var ch = th && th.querySelector('.chip');
+        if (ch) ch.classList.add('hl');
+      });
     }
     function showTip(td) {
       var c = cov && cov[+td.getAttribute('data-k')];
-      if (!c || !c.hits.length) { hideTip(); return; }
+      if (!c || !c.hits.length) { tip.classList.remove('on'); markHead(td); return; }
       tip.innerHTML = c.hits.map(function (x) {
         var col = cols[x.col];
         var pic = col.art ? '<img class="sp" src="' + esc(col.art) + '" alt="">' : '<span class="sp"></span>';
-        return '<span class="tp">' + pic + '<b>' + x.mult + '</b></span>';
+        return '<span class="tp">' + pic + '<b>×' + x.mult + '</b></span>';
       }).join('');
+      markHead(td);
       var r = td.getBoundingClientRect();
       var o = bd.getBoundingClientRect();
       tip.classList.add('on');

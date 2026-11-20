@@ -58,12 +58,20 @@
     '.cv th, .cv td { width: 34px; height: 22px; padding: 0; text-align: center; }',
     '.cv td[data-k] { border-right: 0.6px solid #d9d9d9; border-bottom: 0.6px solid #d9d9d9; cursor: default; }',
     '.cv td[data-k]:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: -2px; }',
-    '.cv .c0 { background: #D3E2FC; color: #3062B4; font-weight: 500; }',
-    '.cv .c1 { background: #FDEEF6; color: #D60077; }',
-    '.cv .c2 { background: #F9CDE4; color: #B90067; }',
-    '.cv .c3 { background: #F29AC9; color: #8D004F; font-weight: 500; }',
+    // 색 = 찌르는 마리가 적은 곳에만 (실제 파티는 대부분 3+ 라 진한 단계가 구멍을 묻었음 — 사용자 2026-11-19).
+    // 0 = 방어표 반감 3단계, 1 = 0.25배 칸 파랑, 2 = 색 없음, 3+ = 2배 칸 옅은 핑크. 대비 = (a) 값 그대로 4.5 이상
+    '.cv .c0 { background: #A9C7F9; color: #285194; font-weight: 500; }',
+    '.cv .c1 { background: #D3E2FC; color: #3062B4; font-weight: 500; }',
+    '.cv .c2 { background: #fff; color: #000; }',
+    '.cv .c3 { background: #FDEEF6; color: #D60077; }',
+    // 높이 = 방어표 머리줄(38px)과 같게 — 탭을 바꿀 때 폭만 바뀌고 창 위아래가 안 움직임 (사용자 2026-11-19). 칩은 칸 쪽에 붙임
+    '.cv thead th, .cv thead td { height: 38px; vertical-align: bottom; padding-bottom: 3px; }',
+    // 칸 hover·포커스 = 그 행·열 칩에 링 (먼 칸의 타입 찾기 — 사용자 2026-11-19). 색 = 말풍선과 같은 #333
+    '.cv .chip.hl { box-shadow: 0 0 0 1px #fff, 0 0 0 2.5px #333; }',
     '.ctip { position: absolute; z-index: 3; display: none; gap: 4px; padding: 4px 6px; border-radius: 4px; background: #333; color: #fff; pointer-events: none; font: 500 10px/1 var(--nuo-font); }',
     '.ctip.on { display: flex; }',
-    '.ctip .tp { display: flex; flex-direction: column; align-items: center; gap: 2px; }'
+    // 배율 = 스프라이트 오른쪽 아래에 겹침 (아래 줄로 두면 말풍선이 커짐 — 사용자 2026-11-19)
+    '.ctip .tp { position: relative; }',
+    '.ctip .tp b { position: absolute; right: -2px; bottom: -2px; padding: 1px 2px; border-radius: 3px; background: #333; font-weight: 500; }'
   ].join('\n');
 })(typeof globalThis !== 'undefined' ? globalThis : self);
