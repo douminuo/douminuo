@@ -27,7 +27,7 @@
     '.msg:empty { display: none; }',
     // 네이티브 스크롤바 숨김(Windows 기본 바가 카드 폭을 14px 깎음) + 오버레이 thumb — styles/speedPanel.js .inline-sb 와 같은 값.
     '.shell { position: relative; }',
-    '.list { max-height: 395px; overflow-y: auto; padding-right: 2px; scrollbar-width: none; }', // padding 2 → 카드 336.8 (사이트 336.7)
+    '.list { max-height: 395px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; scrollbar-width: none; }', // padding 2 → 카드 336.8 (사이트 336.7)
     '.list::-webkit-scrollbar { width: 0; height: 0; }',
     '.list > .card:last-child { margin-bottom: 0; }',
     '.sb { position: absolute; top: 0; bottom: 0; right: 1px; width: 6px; opacity: 0; transition: opacity .35s ease; pointer-events: none; z-index: 20; }',
@@ -92,7 +92,8 @@
   // (샘플 불러오기 창은 제목 줄이 윗변에 붙음), 확인창 = 폭 360 + 내부 p-4 text-center, 제목+설명 2줄.
   g.nuoSampleDialogCss = [
     ':host { all: initial; }',
-    '.backdrop { position: fixed; inset: 0; z-index: 2147483646; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0); transition: background-color 0.15s ease; font-family: var(--nuo-font); }',
+    // safe center + 스크롤 = 화면이 창보다 낮을 때(200% 확대 등) 위가 잘리지 않고 저장 버튼까지 닿음 (디자인 리뷰 2026-11-20). 평소엔 그대로 가운데.
+    '.backdrop { position: fixed; inset: 0; z-index: 2147483646; display: flex; align-items: safe center; justify-content: center; overflow-y: auto; overscroll-behavior: contain; background: rgba(0, 0, 0, 0); transition: background-color 0.15s ease; font-family: var(--nuo-font); }',
     '.backdrop.on { background: rgba(0, 0, 0, 0.5); }',
     '.box { position: relative; padding: 0 20px 20px; background: #fff; border: 1px solid var(--p-surface-200, #e2e8f0); border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); opacity: 0; scale: 0.75; transition: opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1), scale 0.15s cubic-bezier(0.4, 0, 0.2, 1); }',
     '.backdrop.on .box { opacity: 1; scale: 1; transition-timing-function: cubic-bezier(0, 0, 0.2, 1); }',
@@ -130,7 +131,7 @@
     '.box.import-box { width: 380px; padding-top: 20px; }',
     '.imp { display: flex; flex-direction: column; height: 420px; }',
     '.imp .q2 { grid-column: 1 / -1; margin: 0; font-size: 14px; font-weight: 500; letter-spacing: -0.35px; line-height: 19px; color: var(--nuo-text-strong); text-align: center; }',
-    '.imp textarea { flex: 1; min-height: 0; margin-top: 2px; padding: 10px 12px; border: 1px solid var(--nuo-field-border); border-radius: 8px; resize: none; font: 400 12px/18px var(--nuo-font); color: var(--nuo-text-strong); outline: none; box-sizing: border-box; }',
+    '.imp textarea { flex: 1; min-height: 0; margin-top: 2px; padding: 10px 12px; border: 1px solid var(--nuo-field-border); border-radius: 8px; resize: none; overscroll-behavior: contain; font: 400 12px/18px var(--nuo-font); color: var(--nuo-text-strong); outline: none; box-sizing: border-box; }',
     '.imp textarea::placeholder { color: #9e9e9e; }',
     '.imp textarea:focus { border-color: var(--nuo-primary); }',
     '.imp .err { flex: none; height: 18px; margin: 6px 0; font-size: 11px; line-height: 18px; color: var(--nuo-error); text-align: center; }',

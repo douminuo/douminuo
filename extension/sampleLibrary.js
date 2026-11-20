@@ -783,8 +783,8 @@
           var slots = padSix(r.entries);
           item = { id: 'preview', name: '', slots: slots, arts: slots.map(function (s, i) { return s ? r.entries[i].art : ''; }) };
         }
-        body.innerHTML = '<div class="count"><p class="q2">' + (party ? '이 파티를 박스에 저장할까요?' : '이 샘플 ' + r.entries.length + '개를 박스에 저장할까요?') + '</p></div>' +
-          (note ? '<p class="warn">' + esc(note) + '</p>' : '') +
+        body.innerHTML = '<div class="count"><p class="q2" id="imp-q">' + (party ? '이 파티를 박스에 저장할까요?' : '이 샘플 ' + r.entries.length + '개를 박스에 저장할까요?') + '</p></div>' +
+          (note ? '<p class="warn" id="imp-warn">' + esc(note) + '</p>' : '') +
           (party ? '<label class="nf"><span class="nl">파티 이름</span><input type="text" maxlength="16" placeholder="이름을 입력해주세요" spellcheck="false" autocomplete="off"></label>' : '') +
           '<div class="shell"><div class="list">' +
           (party ? renderOne(renderPartyCard, item) : r.entries.map(function (e, i) { return renderOne(renderCard, { id: 'p' + i, name: e.name, slot: e.slot, art: e.art }); }).join('')) +
@@ -825,6 +825,8 @@
           });
         });
         sync();
+        // 포커스가 바로 버튼·이름칸으로 가므로 화면 낭독기가 질문·실패 줄을 읽게 연결 (디자인 리뷰 2026-11-20)
+        (nameIn || save).setAttribute('aria-describedby', note ? 'imp-q imp-warn' : 'imp-q');
         (nameIn || save).focus();
       }
 
