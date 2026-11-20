@@ -125,6 +125,32 @@
     '.side.atk { background: #E9C46A; }',
     '.side.def { background: #8FC31F; }',
     '.side img { width: 16px; height: 16px; filter: brightness(0) invert(1); }',
+    // Showdown 가져오기 창 (F2) — 박스와 같은 바깥 크기 (폭 380, 위 20 + 머리 + 본문 420 + 아래 20).
+    // 오류 줄 높이 고정 = 문구가 떠도 배치 불변 (사용자 2026-11-20).
+    '.box.import-box { width: 380px; padding-top: 20px; }',
+    '.imp { display: flex; flex-direction: column; height: 420px; }',
+    '.imp .q2 { grid-column: 1 / -1; margin: 0; font-size: 14px; font-weight: 500; letter-spacing: -0.35px; line-height: 19px; color: var(--nuo-text-strong); text-align: center; }',
+    '.imp textarea { flex: 1; min-height: 0; margin-top: 2px; padding: 10px 12px; border: 1px solid var(--nuo-field-border); border-radius: 8px; resize: none; font: 400 12px/18px var(--nuo-font); color: var(--nuo-text-strong); outline: none; box-sizing: border-box; }',
+    '.imp textarea::placeholder { color: #9e9e9e; }',
+    '.imp textarea:focus { border-color: var(--nuo-primary); }',
+    '.imp .err { flex: none; height: 18px; margin: 6px 0; font-size: 11px; line-height: 18px; color: var(--nuo-error); text-align: center; }',
+    '.imp .warn { flex: none; margin: 0 0 6px; font-size: 11px; line-height: 16px; color: var(--nuo-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+    '.imp .nf { flex: none; margin: 8px 0 12px; }',
+    '.imp .shell { flex: 1; min-height: 0; }',
+    '.imp .list { position: absolute; inset: 0; max-height: none; }',
+    '.imp .shell .acts { display: none; }', // 저장 전 미리보기 — 복사·삭제 없음
+    '.imp .shell .card { cursor: default; }',
+    '.imp .shell .card:hover { border-color: transparent; }',
+    '.wide { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 32px; padding: 0; border: 0; border-radius: 8px; font: 400 14px var(--nuo-font); cursor: pointer; }',
+    '.wide.ok { background: #E9C46A; color: #fff; }',
+    '.wide.back { background: #EBEBED; color: #272727; }',
+    '.wide:disabled { background: #EBEBED; color: var(--nuo-text-muted); cursor: default; }',
+    '.wide svg { width: 16px; height: 16px; fill: currentColor; }',
+    '.pair { flex: none; display: flex; gap: 8px; margin-top: 12px; }',
+    '.pair .wide { flex: 1; width: auto; }', // 반반 — width 100% 둘이면 창 밖으로 넘침 (2026-11-20 실측)
+    '.imp-btn { width: 16px; height: 16px; padding: 0; border: 0; background: none; color: var(--nuo-text-muted); cursor: pointer; line-height: 0; transition: color 0.15s; }',
+    '.imp-btn:hover { color: var(--nuo-primary); }',
+    '.imp-btn svg { width: 16px; height: 16px; fill: currentColor; }',
     '.box.confirm { width: 360px; padding: 16px 36px 36px; text-align: center; }',
     '.q { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 24px; color: #334155; word-break: keep-all; }',
     '.sub { margin: 0 0 12px; font-size: 11px; line-height: 16.5px; color: #334155; word-break: keep-all; }',
@@ -132,7 +158,7 @@
     '.btn { width: 50px; height: 20px; padding: 0; border: 0; border-radius: 5px; font: 300 10px var(--nuo-font); cursor: pointer; }',
     '.btn.ghost { background: #EBEBED; color: #272727; }',
     '.btn.ok { background: #E9C46A; color: #fff; }',
-    '.x:focus-visible, .btn:focus-visible, .gear:focus-visible, .side:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: 1px; }',
+    '.x:focus-visible, .btn:focus-visible, .gear:focus-visible, .side:focus-visible, .wide:focus-visible, .imp-btn:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: 1px; }',
     '@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }'
   ].join('\n');
 })(typeof globalThis !== 'undefined' ? globalThis : self);

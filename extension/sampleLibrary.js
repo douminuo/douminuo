@@ -405,8 +405,32 @@
       if (!KINDS[cur].loadable(it)) { window.alert(mapErr(KINDS[cur].invalid)); return; }
       opts.onPick(it, cur);
     });
-    // 커스텀 오버레이 스크롤바 — 스피드표 펼치기(speedOutspeedCalc.js updateInlineScrollbar 등)와 같은 모양·동작.
-    // 네이티브 바는 숨김(카드 폭 보존), 스크롤하는 동안만 thumb 가 보였다가 1.4s 뒤 fade.
+    wireScrollbar(box, function () {
+      var tip = box.querySelector('.shell > .tip');
+      if (tip) tip.hidden = true; // 버튼과 함께 안 움직이므로 스크롤 시 숨김
+    });
+    box.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('card')) {
+        e.preventDefault();
+        opts.selfClick(e.target);
+      }
+    });
+    // 도구 아이콘 등 404 → 깨진 이미지 대신 빈 자리 (사이트 카드도 이미지 없으면 비어 보임)
+    box.addEventListener('error', function (e) {
+      if (e.target && e.target.tagName === 'IMG') e.target.style.visibility = 'hidden';
+    }, true);
+    return function () {
+      clearTimeout(tipTimer);
+      offs.forEach(function (f) { f(); });
+    };
+  }
+
+  /**
+   * 커스텀 오버레이 스크롤바 — 스피드표 펼치기(speedOutspeedCalc.js updateInlineScrollbar 등)와 같은 모양·동작.
+   * 네이티브 바는 숨김(카드 폭 보존), 스크롤하는 동안만 thumb 가 보였다가 1.4s 뒤 fade.
+   * box 안의 .list / .sb > .thumb 를 그때그때 찾음 (목록을 다시 그려도 됨). 박스 목록·가져오기 확인 화면 공용.
+   */
+  function wireScrollbar(box, onScroll) {
     var sbHideTimer = null;
     var sbDragging = false;
     function syncScrollbar(show) {
@@ -428,8 +452,7 @@
     }
     box.addEventListener('scroll', function () {
       syncScrollbar(true);
-      var tip = box.querySelector('.shell > .tip');
-      if (tip) tip.hidden = true; // 버튼과 함께 안 움직이므로 스크롤 시 숨김
+      if (onScroll) onScroll();
     }, true); // scroll 은 버블 안 함 → capture
     box.addEventListener('mousedown', function (e) {
       if (!e.target.classList || !e.target.classList.contains('thumb')) return;
@@ -451,20 +474,6 @@
       document.addEventListener('mousemove', mm, true);
       document.addEventListener('mouseup', mu, true);
     });
-    box.addEventListener('keydown', function (e) {
-      if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('card')) {
-        e.preventDefault();
-        opts.selfClick(e.target);
-      }
-    });
-    // 도구 아이콘 등 404 → 깨진 이미지 대신 빈 자리 (사이트 카드도 이미지 없으면 비어 보임)
-    box.addEventListener('error', function (e) {
-      if (e.target && e.target.tagName === 'IMG') e.target.style.visibility = 'hidden';
-    }, true);
-    return function () {
-      clearTimeout(tipTimer);
-      offs.forEach(function (f) { f(); });
-    };
   }
 
   /* ===== 다이얼로그 셸 — 사이트 PrimeVue Dialog 복제 (§5.4·§5.5) ===== */
@@ -589,6 +598,10 @@
   // Material "settings" (사이트 아이콘 세트와 같은 계열), 16px 회색 — 박스 헤더 X 왼쪽.
   var GEAR_SVG = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm112-260q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Z"/></svg>';
 
+  // Material "download" / "arrow_back" — 톱니와 같은 아이콘 세트·viewBox. 가져오기 = 톱니 왼쪽 (스펙 §3.1).
+  var IMPORT_SVG = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z"/></svg>';
+  var BACK_SVG = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z"/></svg>';
+
   function titleHtml(text) {
     return '<span class="ttl">' + (A.pokeball ? '<img src="' + esc(A.pokeball) + '" alt="">' : '') + esc(text) + '</span>';
   }
@@ -602,6 +615,7 @@
   function openBox(opts) {
     var sh = openShell('list-box',
       '<div class="hd">' + titleHtml('박스') + '<span class="hacts">' +
+      (opts.onImport ? '<button type="button" class="imp-btn" aria-label="가져오기" title="가져오기">' + IMPORT_SVG + '</button>' : '') +
       '<button type="button" class="gear" aria-label="환경설정">' + GEAR_SVG + '</button>' +
       '<button type="button" class="x" aria-label="닫기">' + X_SVG + '</button></span></div><div class="lib"></div>');
     sh.root.querySelector('.x').addEventListener('click', function () { dismiss(sh); });
@@ -609,6 +623,13 @@
       dismiss(sh);
       if (g.nuoPrefsModal && typeof g.nuoPrefsModal.open === 'function') g.nuoPrefsModal.open();
     });
+    var imp = sh.root.querySelector('.imp-btn');
+    if (imp) {
+      imp.addEventListener('click', function () {
+        var on = sh.root.querySelector('.tab.on');
+        opts.onImport((on && on.getAttribute('data-kind')) || opts.kinds[0], sh);
+      });
+    }
     sh.teardown = mountList(sh.root.querySelector('.lib'), {
       kinds: opts.kinds,
       selfClick: sh.selfClick,
@@ -685,6 +706,163 @@
     });
   }
 
+  /**
+   * Showdown 가져오기 창 (F2, 스펙 docs/superpowers/specs/2026-11-20-showdown-import-design.md §3.2·§3.3) —
+   * 입력 화면 ↔ 확인 화면을 같은 창 안에서 교체. 박스 위에 겹쳐 뜸, 닫으면 박스로.
+   * @param {{ kind: string, prepare: function(string, string): Promise<{error?: string, entries?: Array, fails?: Array, skipped?: Array}> }} opts
+   *   prepare(kind, text) — error = 입력 화면 오류 줄 문구 그대로, reject(Error(code)) = alert(mapErr(code))
+   * @returns {Promise<string|null>} 저장한 종류 ('sample'|'party'), 닫으면 null
+   */
+  function openImport(opts) {
+    return new Promise(function (resolve) {
+      var kind = opts.kind === 'party' ? 'party' : 'sample';
+      var text = '';
+      var sh = openShell('import-box',
+        '<div class="hd">' + titleHtml('가져오기') + '<button type="button" class="x" aria-label="닫기">' + X_SVG + '</button></div>' +
+        '<div class="imp"></div>', function () { resolve(null); });
+      var body = sh.root.querySelector('.imp');
+      sh.root.querySelector('.x').addEventListener('click', function () { dismiss(sh); });
+      wireScrollbar(body, null); // 확인 화면 미리보기 목록 (.list 를 그때그때 찾음)
+
+      function input(errMsg) {
+        body.innerHTML = '<div class="count">' + headHtml(['sample', 'party'], kind) + '</div>' +
+          '<textarea maxlength="' + g.nuoShowdownImport.MAX_CHARS + '" spellcheck="false" placeholder="Showdown 형식 텍스트를 붙여넣어 주세요" aria-label="Showdown 형식 텍스트"></textarea>' +
+          '<p class="err" role="alert">' + esc(errMsg || '') + '</p>' +
+          '<button type="button" class="wide ok go"></button>';
+        var ta = body.querySelector('textarea');
+        var go = body.querySelector('.go');
+        var err = body.querySelector('.err');
+        var busy = false;
+        ta.value = text;
+        function sync() {
+          go.textContent = KINDS[kind].noun + ' 가져오기';
+          go.disabled = busy || !ta.value.trim();
+        }
+        ta.addEventListener('input', function () { text = ta.value; err.textContent = ''; sync(); });
+        body.querySelector('.count').addEventListener('click', function (e) {
+          var t = e.target.closest('.tab');
+          if (!t) return;
+          kind = t.getAttribute('data-kind');
+          body.querySelectorAll('.tab').forEach(function (b) {
+            var on = b === t;
+            b.classList.toggle('on', on);
+            b.setAttribute('aria-pressed', String(on));
+          });
+          err.textContent = '';
+          sync();
+        });
+        go.addEventListener('click', function () {
+          busy = true;
+          sync();
+          opts.prepare(kind, text).then(function (r) {
+            busy = false;
+            if (sh.closed) return;
+            if (r.error) { err.textContent = r.error; sync(); return; }
+            confirmView(r);
+          }, function (e2) {
+            busy = false;
+            if (sh.closed) return;
+            sync();
+            window.alert(mapErr(e2 && e2.message));
+          });
+        });
+        sync();
+        ta.focus();
+      }
+
+      function confirmView(r) {
+        var party = kind === 'party';
+        var notes = [];
+        if (r.fails.length) notes.push('변환 실패: ' + r.fails.join(', '));
+        if (r.skipped.length) notes.push('건너뜀: ' + r.skipped.map(function (s) { return '\'' + s + '\''; }).join(', '));
+        var note = notes.join(' · ');
+        var item = null;
+        if (party) {
+          var slots = padSix(r.entries);
+          item = { id: 'preview', name: '', slots: slots, arts: slots.map(function (s, i) { return s ? r.entries[i].art : ''; }) };
+        }
+        body.innerHTML = '<div class="count"><p class="q2">' + (party ? '이 파티를 박스에 저장할까요?' : '이 샘플 ' + r.entries.length + '개를 박스에 저장할까요?') + '</p></div>' +
+          (note ? '<p class="warn" title="' + esc(note) + '">' + esc(note) + '</p>' : '') +
+          (party ? '<label class="nf"><span class="nl">파티 이름</span><input type="text" maxlength="16" placeholder="이름을 입력해주세요" spellcheck="false" autocomplete="off"></label>' : '') +
+          '<div class="shell"><div class="list">' +
+          (party ? renderOne(renderPartyCard, item) : r.entries.map(function (e, i) { return renderOne(renderCard, { id: 'p' + i, name: e.name, slot: e.slot, art: e.art }); }).join('')) +
+          '</div><div class="sb"><div class="thumb"></div></div></div>' +
+          '<div class="pair"><button type="button" class="wide back">' + BACK_SVG + '수정</button><button type="button" class="wide ok save">저장하기</button></div>';
+        // 미리보기 카드 = 그림만 (클릭·포커스 없음)
+        body.querySelectorAll('.card').forEach(function (c) { c.removeAttribute('tabindex'); c.removeAttribute('role'); });
+        var save = body.querySelector('.save');
+        var nameIn = body.querySelector('.nf input');
+        var headNm = body.querySelector('.head .nm');
+        var busy = false;
+        function sync() { save.disabled = busy || (!!nameIn && !normName(nameIn.value)); }
+        if (nameIn) {
+          nameIn.addEventListener('input', function () {
+            if (headNm) headNm.textContent = nameIn.value; // 카드 머리 = 저장될 이름
+            sync();
+          });
+          nameIn.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; // 한글 조합 중 Enter 무시
+            e.preventDefault();
+            if (!save.disabled) save.click();
+          });
+        }
+        body.querySelector('.back').addEventListener('click', function () { input(''); });
+        save.addEventListener('click', function () {
+          busy = true;
+          sync();
+          var job = party ? saveParty(normName(nameIn.value), item) : saveSamples(r.entries);
+          job.then(function (ok) {
+            busy = false;
+            if (!ok) { sync(); return; }
+            sh.close();
+            resolve(kind);
+          }, function (e3) {
+            busy = false;
+            sync();
+            window.alert(mapErr(e3 && e3.message));
+          });
+        });
+        sync();
+        (nameIn || save).focus();
+      }
+
+      input('');
+    });
+  }
+
+  function padSix(entries) {
+    var out = entries.slice(0, 6).map(function (e) { return e.slot; });
+    while (out.length < 6) out.push(null);
+    return out;
+  }
+
+  /** 저장 직전 다시 읽어 자리 확인 — 창이 열린 사이 다른 탭에서 저장했을 수 있음. @returns {Promise<boolean>} */
+  function saveSamples(entries) {
+    return samples.readAll().then(function (items) {
+      if (items.length + entries.length > LIMIT) { window.alert(mapErr('sample_limit')); return false; }
+      // 붙여넣은 순서 = 목록 위→아래. withSaved 는 맨 앞에 넣으므로 거꾸로 저장.
+      // 차례로 — makeStore 에 잠금이 없어 병렬 저장이면 서로 덮어써 유실.
+      var chain = Promise.resolve();
+      entries.slice().reverse().forEach(function (e) {
+        chain = chain.then(function () { return saveEntry(e.slot, e.art); });
+      });
+      return chain.then(function () { return true; });
+    });
+  }
+
+  function saveParty(name, item) {
+    return parties.readAll().then(function (items) {
+      if (!canAdd(items, name, PARTY_LIMIT)) { window.alert(mapErr('party_limit')); return false; }
+      var go = findByName(items, name)
+        ? confirmDialog('\'' + name + '\' 파티가 이미 있어요. 덮어쓸까요?', '덮어쓰기', '기존 파티 내용은 복구할 수 없습니다.')
+        : Promise.resolve(true);
+      return go.then(function (yes) {
+        if (!yes) return false;
+        return savePartyEntry(name, item.slots, item.arts).then(function () { return true; });
+      });
+    });
+  }
+
   g.nuoSampleLibrary = {
     LIMIT: LIMIT,
     PARTY_LIMIT: PARTY_LIMIT,
@@ -704,12 +882,13 @@
     openBox: function (o) { return openBox(o); },
     nameDialog: function (t, l) { return nameDialog(t, l); },
     sideDialog: function (q, i) { return sideDialog(q, i); },
+    openImport: function (o) { return openImport(o); },
     shell: { open: openShell, title: titleHtml, X_SVG: X_SVG },
     _pure: {
       normName: normName, findByName: findByName, withSaved: withSaved, withoutId: withoutId,
       isLoadable: isLoadable, isPartyLoadable: isPartyLoadable, spColor: spColor, natureDot: natureDot, typeBg: typeBg,
       esc: esc, renderCard: renderCard, renderPartyCard: renderPartyCard,
-      renderList: renderList, canAdd: canAdd, LIMIT: LIMIT, headHtml: headHtml, KINDS: KINDS
+      renderList: renderList, canAdd: canAdd, LIMIT: LIMIT, headHtml: headHtml, KINDS: KINDS, padSix: padSix
     }
   };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

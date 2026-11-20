@@ -24,6 +24,8 @@
     '--nuo-text: #000;',
     '--nuo-text-strong: #272727;',
     '--nuo-text-muted: var(--menu-inactive, #626262);',
+    // 오류 글자 — 사이트 CSS 유틸 `text-[#d93025]` (PrimeVue 오류 변수 없음, 2026-11-20 실측). 팝업은 안 씀.
+    '--nuo-error: #d93025;',
     '--nuo-font: SCDream, "Noto Sans KR", sans-serif;'
   ].join(' ');
   g.nuoTokensDecl = DECL;

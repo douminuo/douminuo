@@ -42,6 +42,7 @@
         "updateToast.js",
         "prefsEntry.js",
         "slotRead.js",
+        "showdownImport.js",
         "typeMatchup.js",
         "teamBuilderShared.js",
         "sampleLibrary.js",

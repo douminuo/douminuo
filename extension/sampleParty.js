@@ -138,7 +138,51 @@
           if (!yes) return null;
           return TBS.writeInputToBridge(item.slot).then(function (r) { checkWrite(r); box.close(); });
         }).catch(alertErr);
-      }
+      },
+      // 가져오기 모듈이 없으면 버튼 없이 박스만 (박스 자체는 계속 떠야 함)
+      onImport: SI && typeof TBS.lookupImportFromBridge === 'function' ? function (kind, box) {
+        LIB.openImport({ kind: kind, prepare: prepareImport }).then(function (saved) {
+          if (!saved) return;
+          // 저장한 종류 탭으로 — 박스 탭 클릭과 같은 경로 (합성 클릭은 selfClick 만 통과)
+          var tab = box.root.querySelector('.tab[data-kind="' + saved + '"]');
+          if (tab && !tab.classList.contains('on')) box.selfClick(tab);
+        });
+      } : null
+    });
+  }
+
+  var SI = g.nuoShowdownImport;
+
+  /**
+   * 가져오기 입력 화면 `○○ 가져오기` (F2 스펙 §3.2): 파싱 → 사이트 행 (bridge) → 조립 (SW) → 화면 오류 문구 또는 확인 화면 재료.
+   * 사이트 호출 0 — bridge 는 페이지 state 만 읽음.
+   */
+  function prepareImport(kind, text) {
+    var sets = SI.parse(text);
+    var taken;
+    var read = kind === 'party' ? LIB.readParties() : LIB.readAll();
+    return read.then(function (items) {
+      taken = items.map(function (it) { return it.name; });
+      // 파티 이름은 확인 화면에서 정함 → 여기선 "꽉 참" 만 (canAdd 에 아무 이름과도 안 겹치는 값). 같은 이름 덮어쓰기는 저장 때 확인창.
+      if (kind === 'party' && !LIB.canAdd(items, '\u0000', LIB.PARTY_LIMIT)) return { error: '박스에 자리가 부족합니다' };
+      if (!sets.length) return { error: '읽을 수 있는 포켓몬이 없습니다' };
+      return TBS.lookupImportFromBridge(SI.lookupRequest(sets)).then(function (lr) {
+        if (!lr || !lr.ok) throw new Error('import_bridge_failed');
+        return new Promise(function (resolve, reject) {
+          // 파티 모드 샘플 이름은 박스 샘플과 무관 — 파티 안끼리만 겹침 처리
+          chrome.runtime.sendMessage({ type: 'BUILD_SHOWDOWN_IMPORT', sets: sets, site: lr.site, taken: kind === 'party' ? [] : taken }, function (r) {
+            // lastError 는 읽어서 소비 (안 읽으면 콘솔 경고) — 화면 문구는 openImport 가 코드로 매핑
+            if (chrome.runtime.lastError || !r || !r.ok) { reject(new Error((r && r.error) || 'import_failed')); return; }
+            resolve(r);
+          });
+        });
+      }).then(function (r) {
+        var n = r.entries.length;
+        if (!n) return { error: '읽을 수 있는 포켓몬이 없습니다' };
+        if (kind === 'party' && n > 6) return { error: '파티 정원을 초과합니다' };
+        if (kind === 'sample' && taken.length + n > LIB.LIMIT) return { error: '박스에 자리가 부족합니다' };
+        return r;
+      });
     });
   }
 
