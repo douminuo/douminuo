@@ -2,7 +2,7 @@
  * Showdown/PokePaste 텍스트 → 사이트 파티 슬롯 (F2, 스펙 docs/superpowers/specs/2026-11-20-showdown-import-design.md).
  * 콘텐츠(parse·lookupRequest)와 SW(build) 공용 순수 모듈. 사이트 목록은 bridge 가 이름에 맞는 행만 넘김 (site),
  * 번들 문서는 SW 가 넘김 (docs). 슬롯 모양 = slotRead.js 머리 주석 + 2026-11-20 실측
- * (특성·도구 = 한글 문자열, 성격 = {name, up(짧은 이름), down, display:'고집 | 공격 + 특수공격 -'}, 무보정 = name '무보정').
+ * (특성 = 한글 문자열, 도구 = {en, kr} (드롭다운이 객체로 저장), sp_used = 0, 성격 = {name, up(짧은 이름), down, display:'고집 | 공격 + 특수공격 -'}, 무보정 = name '무보정').
  */
 (function (g) {
   'use strict';
@@ -177,9 +177,13 @@
     var typeKoByEn = reverse((docs.typeKo && docs.typeKo.byKo) || {});
     var entries = [], fails = [], skipped = [];
     sets.forEach(function (set) {
-      var hit = megaTarget(set, site, docs) || site.species[compact(set.species)];
+      var mega = megaTarget(set, site, docs);
+      var hit = mega || site.species[compact(set.species)];
       if (!hit) { skipped.push(SL.label(set.species)); return; }
       var row = hit.row;
+      // 스톤으로 메가 전환 = 특성도 메가 종 것 (사용자 2026-11-20). Showdown 은 기본 종 특성을 적음.
+      // 메가 행 abilities = {"0": "Drought"} 하나 (사이트 $spokemon_list 실측) — 한글은 bridge 가 같이 넘김.
+      var abilityEn = (mega && row.abilities && row.abilities['0']) || set.ability;
       var ko = SL.label(row.kr);
       function fail(what, raw) { if (raw) fails.push(ko + ' ' + what + ' \'' + SL.label(raw) + '\''); return ''; }
       var bs = row.base_stats || {};
@@ -195,14 +199,14 @@
       while (moves.length < 4) moves.push(JSON.parse(JSON.stringify(EMPTY_MOVE)));
       var name = uniqueName(set.nick || ko, taken);
       var slot = {
-        slot_display: '#1', sample_name: name, sp_used: sp.reduce(function (a, b) { return a + b; }, 0), sp_total: 66,
+        slot_display: '#1', sample_name: name, sp_used: 0, sp_total: 66, // sp_used = 사이트도 SP 를 다 써도 0 으로 둠 (2026-11-20 실측)
         pokemon: {
           name: row, name_kr: ko, sprite: hit.sprite || '',
           first_type: String((row.types && row.types[0]) || '').toLowerCase(), base_stats: base, level: set.level,
           personality: nat ? nat.obj : '',
           terastal: set.tera ? (typeKoByEn[compact(set.tera)] || fail('테라', set.tera)) : '',
-          ability: set.ability ? (site.abilities[compact(set.ability)] || fail('특성', set.ability)) : '',
-          equipment: set.item ? (site.items[compact(set.item)] || fail('도구', set.item)) : '',
+          ability: abilityEn ? (site.abilities[compact(abilityEn)] || fail('특성', abilityEn)) : '',
+          equipment: set.item ? (site.items[compact(set.item)] || fail('도구', set.item)) : '', // {en,kr} (bridge V2)
           stats: realStats(base, sp, set.level, nat && nat.mul),
           moves: moves
         }

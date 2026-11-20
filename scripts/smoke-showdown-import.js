@@ -74,14 +74,14 @@ assert(req.species.indexOf('charizard') >= 0 && req.species.indexOf('charizardme
 assert(req.items.indexOf('charizarditex') >= 0 && req.moves.indexOf('flareblitz') >= 0 && req.abilities.indexOf('blaze') >= 0, '도구·기술·특성 id');
 
 // ── build (가짜 사이트 응답 — 사이트 행 모양 = 2026-11-20 실측)
-const rowX = { id: 'charizard-mega-x', smogon_id: 'charizardmegax', smogon_name: 'Charizard-Mega-X', kr: '메가리자몽X', types: ['Fire', 'Dragon'], base_stats: { hp: 78, atk: 130, def: 111, spa: 130, spd: 85, spe: 100 } };
+const rowX = { id: 'charizard-mega-x', smogon_id: 'charizardmegax', smogon_name: 'Charizard-Mega-X', kr: '메가리자몽X', types: ['Fire', 'Dragon'], abilities: { 0: 'Tough Claws' }, base_stats: { hp: 78, atk: 130, def: 111, spa: 130, spd: 85, spe: 100 } };
 const site = {
   species: {
     charizard: { row: { id: 'charizard', smogon_id: 'charizard', kr: '리자몽', types: ['Fire', 'Flying'], base_stats: { hp: 78, atk: 84, def: 78, spa: 109, spd: 85, spe: 100 } }, sprite: '/data/pokeapi-sprites/front/charizard.png', art: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png' },
     charizardmegax: { row: rowX, sprite: '/data/pokeapi-sprites/front/charizard-mega-x.png', art: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10034.png' },
   },
-  abilities: { blaze: '맹화' },
-  items: { charizarditex: '리자몽나이트X' },
+  abilities: { blaze: '맹화', toughclaws: '단단한발톱' },
+  items: { charizarditex: { en: 'Charizardite X', kr: '리자몽나이트X' } },
   moves: { flareblitz: '플레어드라이브', dragonclaw: '드래곤크루', earthquake: '지진', swordsdance: '칼춤' },
 };
 const out = SI.build(sets, site, docs, ['Zard']);
@@ -92,10 +92,10 @@ const p = e0.slot.pokemon;
 eq(e0.name, 'Zard 2', '닉네임 + 겹침');
 eq(e0.slot.sample_name, 'Zard 2', 'sample_name 같음');
 eq([p.name.id, p.name_kr, p.first_type, p.sprite, e0.art], ['charizard-mega-x', '메가리자몽X', 'fire', '/data/pokeapi-sprites/front/charizard-mega-x.png', site.species.charizardmegax.art], '메가 종으로 바뀜 + 공식 일러');
-eq([p.ability, p.equipment, p.level, p.terastal], ['맹화', '리자몽나이트X', 50, ''], '특성·도구 = 한글 문자열');
+eq([p.ability, p.equipment, p.level, p.terastal], ['단단한발톱', { en: 'Charizardite X', kr: '리자몽나이트X' }, 50, ''], '특성 = 한글 문자열·도구 = {en,kr} (사이트 드롭다운 실측), 스톤 메가 전환 = 메가 특성 (Blaze → Tough Claws)');
 eq(p.personality, { name: '고집', up: '공격', down: '특공', display: '고집 | 공격 + 특수공격 -' }, '성격 = 사이트 모양 (실측)');
 eq(p.base_stats, { hp: 78, attack: 130, defense: 111, special_attack: 130, special_defense: 85, speed: 100 }, 'base_stats 키');
-eq([p.stats.attack.real, p.stats.hp.value, e0.slot.sp_used, e0.slot.sp_total], [200, 2, 66, 66], '실수치·SP');
+eq([p.stats.attack.real, p.stats.hp.value, e0.slot.sp_used, e0.slot.sp_total], [200, 2, 0, 66], '실수치·SP');
 eq(p.moves[0], { name: { id: 'flareblitz', name: 'Flare Blitz', kr: '플레어드라이브', type: 'Fire', base_power: 120, category: 'Physical' }, name_kr: '플레어드라이브', type: '불꽃', power: 120, damage_class: 'Physical' }, '기술 칸 = 사이트 모양 (실측)');
 eq(p.moves.length, 4, '기술 4칸');
 eq(out.fails, [], '실패 없음');
@@ -141,7 +141,7 @@ function mountTeamBridge(state, data) {
   const bad = await sw.send({ type: 'BUILD_SHOWDOWN_IMPORT', sets: 'x', site: null, taken: [] });
   eq([bad.ok, bad.error], [false, 'import_failed'], '모양 이상');
 
-  // ── bridge NUO_TEAM_LOOKUP_V1 (가짜 __NUXT__ — 사이트 키 모양 = 2026-11-20 실측)
+  // ── bridge NUO_TEAM_LOOKUP_V2 (가짜 __NUXT__ — 사이트 키 모양 = 2026-11-20 실측)
   const bState = {
     '$spokemon_list': [rowX, { id: 'charizard', smogon_id: 'charizard', kr: '리자몽', types: ['Fire', 'Flying'], base_stats: {} }],
     '$spokemon_dex.row_map': { charizardmegax: { sprite: '/data/pokeapi-sprites/front/charizard-mega-x.png', sprite_sample_pokeapiurl: site.species.charizardmegax.art } },
@@ -149,8 +149,8 @@ function mountTeamBridge(state, data) {
   };
   const bData = { 'ability.party': [{ en: 'Tough Claws', kr: '단단한발톱' }], 'equipment.party': [{ en: 'Charizardite X', kr: '리자몽나이트X' }] };
   const post = mountTeamBridge(bState, bData);
-  const lr = await post({ source: 'nuo-team-ext', type: 'NUO_TEAM_LOOKUP_V1', requestId: 'L1', req: { species: ['charizardmegax', 'nope'], abilities: ['toughclaws'], items: ['charizarditex'], moves: ['flareblitz', 'zzz'] } });
+  const lr = await post({ source: 'nuo-team-ext', type: 'NUO_TEAM_LOOKUP_V2', requestId: 'L1', req: { species: ['charizardmegax', 'nope'], abilities: [], items: ['charizarditex'], moves: ['flareblitz', 'zzz'] } });
   eq([lr.ok, Object.keys(lr.site.species), lr.site.species.charizardmegax.art, lr.site.species.charizardmegax.sprite, lr.site.species.charizardmegax.row.kr], [true, ['charizardmegax'], site.species.charizardmegax.art, '/data/pokeapi-sprites/front/charizard-mega-x.png', '메가리자몽X'], 'bridge 종');
-  eq([lr.site.abilities, lr.site.items, lr.site.moves], [{ toughclaws: '단단한발톱' }, { charizarditex: '리자몽나이트X' }, { flareblitz: '플레어드라이브' }], 'bridge 특성·도구·기술');
+  eq([lr.site.abilities, lr.site.items, lr.site.moves], [{ toughclaws: '단단한발톱' }, { charizarditex: { en: 'Charizardite X', kr: '리자몽나이트X' } }, { flareblitz: '플레어드라이브' }], 'bridge 특성(요청 안 해도 돌려준 종의 특성)·도구·기술');
   console.log('smoke-showdown-import OK');
 })().catch((e) => { console.error(e); process.exit(1); });

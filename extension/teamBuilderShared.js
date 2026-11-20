@@ -206,7 +206,7 @@
   /** Showdown 가져오기 — compact 이름 목록 → 사이트 행 (F2). 응답 그대로. */
   function lookupImportFromBridge(req) {
     return injectTeamBridgeOnce().then(function () {
-      return bridgeRpc('NUO_TEAM_LOOKUP_V1', 'NUO_TEAM_LOOKUP_REPLY_V1', { req: req });
+      return bridgeRpc('NUO_TEAM_LOOKUP_V2', 'NUO_TEAM_LOOKUP_REPLY_V2', { req: req });
     });
   }
 
