@@ -64,8 +64,12 @@
     '.cv .c1 { background: #D3E2FC; color: #3062B4; font-weight: 500; }',
     '.cv .c2 { background: #fff; color: #000; }',
     '.cv .c3 { background: #FDEEF6; color: #D60077; }',
-    // 높이 = 방어표 머리줄(38px)과 같게 — 탭을 바꿀 때 폭만 바뀌고 창 위아래가 안 움직임 (사용자 2026-11-19). 칩은 칸 쪽에 붙임
-    '.cv thead th, .cv thead td { height: 38px; vertical-align: bottom; padding-bottom: 3px; }',
+    // 출전 가능 범위 한 줄 (사용자 2026-11-19) — 빈 상태 문구와 같은 흐린 글자
+    '.reg { margin: 6px 0 0; font: 400 10px/12px var(--nuo-font); color: var(--nuo-text-muted); text-align: center; }',
+    // 창 높이 = 방어 탭과 같게 — 탭을 바꿀 때 폭만 바뀌고 창 위아래가 안 움직임 (사용자 2026-11-19, 실측 538.67px 일치).
+    // 머리줄 20 + .reg 18(6+12) = 방어표 머리줄 38. 칩은 칸 쪽에 붙임.
+    // shortcut: 도감 로드 실패면 .reg 가 없어 18px 짧아짐 — 실패가 드물어 둠, 거슬리면 .reg 를 빈 줄로라도 그림
+    '.cv thead th, .cv thead td { height: 20px; vertical-align: bottom; padding-bottom: 3px; }',
     // 칸 hover·포커스 = 그 행·열 칩에 링 (먼 칸의 타입 찾기 — 사용자 2026-11-19). 색 = 말풍선과 같은 #333
     '.cv .chip.hl { box-shadow: 0 0 0 1px #fff, 0 0 0 2.5px #333; }',
     '.ctip { position: absolute; z-index: 3; display: none; gap: 4px; padding: 4px 6px; border-radius: 4px; background: #333; color: #fff; pointer-events: none; font: 500 10px/1 var(--nuo-font); }',

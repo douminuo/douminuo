@@ -85,30 +85,55 @@
   /**
    * 공격 탭 — 18×18 위 삼각형 (아래 절반 = 중복이라 칸 없음, 사용자 2026-11-19). 칸 순서 = TM.coverage 순서.
    * 칸 이름 = 조합 + 마리 수 + 포켓몬 이름 (말풍선은 그림이라 화면 낭독기용으로 따로).
+   * dex 가 있으면 출전 가능 포켓몬이 없는 조합 = 빈 칸 (아래 삼각형과 같은 td.no — 18×18 격자를 지키려고 칸은 남김, 사용자 2026-11-19).
+   * @param {object[]|null} dex TM.legalDex 결과 — null(로드 실패) = 전부 그림
    */
-  function matrixHtml(cov, cols) {
+  function matrixHtml(cov, cols, dex) {
     var h = '<table class="cv" role="grid" aria-label="상대 타입 조합별 약점 찌르는 포켓몬 수"><thead><tr><td></td>' +
       TM.TYPES.map(function (t) { return '<th scope="col">' + chip(t) + '</th>'; }).join('') + '</tr></thead><tbody>';
     var k = 0;
+    var first = true;
     TM.TYPES.forEach(function (a, i) {
       h += '<tr><th scope="row">' + chip(a) + '</th>';
       TM.TYPES.forEach(function (b, j) {
         if (j < i) { h += '<td class="no"></td>'; return; }
         var c = cov[k];
+        if (dex && !TM.dexForPair(dex, a, b).length) { h += '<td class="no"></td>'; k++; return; }
         var label = TM.TYPE_KO[a] + (a === b ? '' : '·' + TM.TYPE_KO[b]) + ' ' + c.hits.length + '마리' +
           (c.hits.length ? ': ' + c.hits.map(function (x) { return cols[x.col].name; }).join(', ') : '');
-        h += '<td class="' + covLv(c.hits.length) + '" data-k="' + k + '" tabindex="' + (k ? -1 : 0) + '" aria-label="' + esc(label) + '">' + c.hits.length + '</td>';
+        h += '<td class="' + covLv(c.hits.length) + '" data-k="' + k + '" tabindex="' + (first ? 0 : -1) + '" aria-label="' + esc(label) + '">' + c.hits.length + '</td>';
+        first = false;
         k++;
       });
       h += '</tr>';
     });
-    return h + '</tbody></table>';
+    h += '</tbody></table>';
+    // 출전 가능 범위 (스피드표 제목과 같은 출처 — 레귤 이름을 하드코딩하지 않음, 사용자 2026-11-19)
+    var title = String((g.NUO_REGULATION_SPEED && g.NUO_REGULATION_SPEED.meta && g.NUO_REGULATION_SPEED.meta.title) || '');
+    var end = title.indexOf('」');
+    if (dex && end > 0) h += '<p class="reg">' + esc(title.slice(0, end + 1)) + ' 출전 가능 포켓몬 기준</p>';
+    return h;
+  }
+
+  /** 도감 행 (레귤 출전 가능만) — 공격 탭 처음 열 때 bridge 1회, 페이지 수명 캐시. 실패 = null 로 콜백, 다음에 다시 시도. */
+  function loadDex(cb) {
+    if (dexCache) { cb(dexCache); return; }
+    TBS.getDexFromBridge().then(function (r) {
+      // 레귤 이름 = regulationSpeedData.js — manifest 에서 이 파일 뒤라 로드 시점이 아니라 여기서 읽음
+      var names = [];
+      var bs = (g.NUO_REGULATION_SPEED && g.NUO_REGULATION_SPEED.bySpeed) || {};
+      Object.keys(bs).forEach(function (k) { names = names.concat(bs[k]); });
+      var dex = r && r.ok ? TM.legalDex(r.rows, names) : [];
+      if (dex.length) dexCache = dex;
+      cb(dexCache);
+    });
   }
 
   function show(cols) {
     var empty = '<p class="empty">포켓몬을 먼저 선택해주세요</p>';
     var cov = null; // 공격 탭을 처음 열 때 계산
-    var dexOn = false; // 도감 모드 — 탭 전환·창 닫기 = 끔
+    // 말풍선 기본 = 그 조합의 출전 가능 포켓몬, 칸 클릭·Enter/Space = 내 파티 찌르는 포켓몬 (사용자 2026-11-19 뒤집음). 탭 전환 = 기본으로
+    var partyOn = false;
     var sh = LIB.shell.open('matchup-box',
       '<div class="hd">' + LIB.shell.title('파티 상성') +
       '<button type="button" class="x" aria-label="닫기">' + LIB.shell.X_SVG + '</button></div>' +
@@ -140,10 +165,10 @@
       });
     }
     function showTip(td) {
-      if (dexOn) { showDexTip(td); return; }
+      if (!partyOn && dexCache) { showDexTip(td); return; }
       var c = cov && cov[+td.getAttribute('data-k')];
       if (!c) return;
-      if (!c.hits.length) { // 0 칸도 말풍선 (도감 모드 "해당 포켓몬 없음" 과 맞춤 — 사용자 2026-11-19)
+      if (!c.hits.length) { // 0 칸도 말풍선 (사용자 2026-11-19)
         tip.innerHTML = '<p class="dz">타점 없음</p>';
         markHead(td);
         placeTip(td);
@@ -157,10 +182,10 @@
       markHead(td);
       placeTip(td);
     }
-    /** 도감 모드 말풍선 — 그 타입 조합의 레귤 출전 가능 포켓몬 (0 칸도 뜸, 스펙 §3.5). */
+    /** 기본 말풍선 — 그 타입 조합의 레귤 출전 가능 포켓몬 (스펙 §3.5). 없는 조합은 칸이 숨어서 "없음" 은 안전망. */
     function showDexTip(td) {
       var c = cov[+td.getAttribute('data-k')];
-      var list = TM.dexForPair(dexCache || [], c.a, c.b);
+      var list = TM.dexForPair(dexCache, c.a, c.b);
       tip.innerHTML = '<div class="dh">' + chip(c.a) + (c.a === c.b ? '' : chip(c.b)) + '</div>' +
         (list.length ? '<div class="dg">' + list.map(function (p) {
           var u = SL.imageUrl(p.sprite);
@@ -170,24 +195,11 @@
       markHead(td);
       placeTip(td);
     }
-    /**
-     * 칸 클릭·Enter/Space = 도감 모드 토글 (사용자 2026-11-19). 도감은 처음 켤 때 bridge 1회, 페이지 수명 캐시.
-     * 레귤 이름 = regulationSpeedData.js — manifest 에서 이 파일 뒤라 클릭 시점에 읽음.
-     */
-    function toggleDex(td) {
-      if (dexOn) { dexOn = false; showTip(td); return; }
-      var go = function () { dexOn = true; showTip(td); };
-      if (dexCache) { go(); return; }
-      TBS.getDexFromBridge().then(function (r) {
-        var names = [];
-        var bs = (g.NUO_REGULATION_SPEED && g.NUO_REGULATION_SPEED.bySpeed) || {};
-        Object.keys(bs).forEach(function (k) { names = names.concat(bs[k]); });
-        var dex = r && r.ok ? TM.legalDex(r.rows, names) : [];
-        if (!td.isConnected) return; // 기다리는 사이 탭 전환·닫힘
-        if (!dex.length) { tip.innerHTML = '<p class="dz">도감을 불러오지 못했습니다</p>'; placeTip(td); return; }
-        dexCache = dex;
-        go();
-      });
+    /** 칸 클릭·Enter/Space = 말풍선 전환 (도감 ↔ 내 파티). 도감 로드 실패면 내 파티만 있어 전환 없음. */
+    function toggleTip(td) {
+      if (!dexCache) return;
+      partyOn = !partyOn;
+      showTip(td);
     }
     function placeTip(td) {
       var r = td.getBoundingClientRect();
@@ -212,9 +224,13 @@
       box.classList.toggle('atk', atk);
       if (!cols.length) return;
       if (atk && !cov) cov = TM.coverage(cols.map(function (c) { return c.slot; }));
-      dexOn = false;
+      partyOn = false;
       hideTip();
-      pane.innerHTML = atk ? matrixHtml(cov, cols) : tableHtml(cols);
+      if (!atk) { pane.innerHTML = tableHtml(cols); return; }
+      // 숨길 칸을 알아야 해서 도감을 먼저 (bridge 왕복 = 첫 회만, 그 뒤 캐시)
+      loadDex(function (dex) {
+        if (box.classList.contains('atk')) pane.innerHTML = matrixHtml(cov, cols, dex);
+      });
     });
     pane.addEventListener('mouseover', function (e) {
       var td = e.target.closest && e.target.closest('td[data-k]');
@@ -224,28 +240,36 @@
     pane.addEventListener('mouseleave', hideTip);
     pane.addEventListener('click', function (e) {
       var td = e.target.closest && e.target.closest('td[data-k]');
-      if (td) toggleDex(td);
+      if (td) toggleTip(td);
     });
     pane.addEventListener('focusin', function (e) {
       if (e.target.matches && e.target.matches('td[data-k]')) showTip(e.target);
     });
     pane.addEventListener('focusout', hideTip);
     box.addEventListener('scroll', hideTip);
-    // 칸 171개를 Tab 으로 돌지 않게 방향키 이동 (사용자 2026-11-19). 아래 삼각형·표 끝에서는 멈춤.
+    // 칸 171개를 Tab 으로 돌지 않게 방향키 이동 (사용자 2026-11-19). 숨긴 칸(출전 가능 없음)은 건너뛰고
+    // 같은 줄·열의 다음 칸으로, 아래 삼각형 너머·표 끝이면 멈춤.
     pane.addEventListener('keydown', function (e) {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('td[data-k]')) {
         e.preventDefault();
-        toggleDex(e.target);
+        toggleTip(e.target);
         return;
       }
-      var d ={ ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+      var d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
       var td = d && e.target.matches && e.target.matches('td[data-k]') ? e.target : null;
       if (!td) return;
       e.preventDefault();
       var rows = td.parentNode.parentNode.rows;
-      var r = td.parentNode.sectionRowIndex + d[0];
-      var next = rows[r] && rows[r].cells[td.cellIndex + d[1]];
-      if (!next || !next.hasAttribute('data-k')) return;
+      var r = td.parentNode.sectionRowIndex;
+      var ci = td.cellIndex;
+      var next = null;
+      for (;;) {
+        r += d[0];
+        ci += d[1];
+        var cell = rows[r] && rows[r].cells[ci];
+        if (!cell) return;
+        if (cell.hasAttribute('data-k')) { next = cell; break; }
+      }
       td.tabIndex = -1;
       next.tabIndex = 0;
       next.focus();
