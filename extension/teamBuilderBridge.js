@@ -1,10 +1,11 @@
 /**
  * 팀빌더(MAIN). Nuxt 3 — `window.__NUXT__.state['$sparty.slots']` 직접 읽기.
  * NUO_TEAM_SLOTS_REPLY = 도감 보강한 슬롯 복제본만. 채워짐·일러스트 판정은 콘텐츠 쪽 slotRead.js (teamBuilderShared).
+ * NUO_TEAM_DEX_REPLY_V1 = 도감 행 {kr, types, sprite} 만 (파티 상성 도감 토글, V13).
  */
 (function () {
-  if (window.__NUO_TEAM_BUILDER_BRIDGE_V12__) return;
-  window.__NUO_TEAM_BUILDER_BRIDGE_V12__ = true;
+  if (window.__NUO_TEAM_BUILDER_BRIDGE_V13__) return;
+  window.__NUO_TEAM_BUILDER_BRIDGE_V13__ = true;
 
   var MSG_EXT = 'nuo-team-ext';
   var MSG_BRIDGE = 'nuo-team-bridge';
@@ -242,6 +243,38 @@
         },
         '*'
       );
+    });
+  });
+
+  /**
+   * 도감 토글 (F4 b, 2026-11-19) — 종 한글 이름·타입·스프라이트 URL 만 돌려줌. 레귤 거르기는 콘텐츠 쪽 (typeMatchup.legalDex).
+   * 행 출처 = `$spokemon_list` 만 — 실측 2026-11-19: 레귤 이름 333개 중 메가 전부가 list 에 있음 (row_map 만의 ZA 메가 없음).
+   * 스프라이트 = $spokemon_dex.row_map[id 하이픈 없음] 의 `sprite` (96px 도트 ~1KB) 우선 — `sprite_sample` 은 475px ~147KB 라
+   * 말풍선 한 번에 수십 장이면 사이트 트래픽·로딩이 큼 (실측 2026-11-19, 브라우저 캐시 max-age 4시간). 메가 97종 전부 sprite 있음.
+   */
+  window.addEventListener('message', function (ev) {
+    if (ev.source !== window) return;
+    var d = ev.data;
+    if (!d || d.source !== MSG_EXT || d.type !== 'NUO_TEAM_GET_DEX_V1') return;
+    var rid = d.requestId != null ? String(d.requestId) : '';
+    waitForPokeListReady(2000, 100).then(function () {
+      var s = getNuxtState();
+      var list = s && s['$spokemon_list'];
+      var rowMap = (s && s['$spokemon_dex.row_map']) || {};
+      var rows = [];
+      if (Array.isArray(list)) {
+        list.forEach(function (p) {
+          if (!p || !p.kr) return;
+          var dr = rowMap[String(p.id || '').toLowerCase().replace(/-/g, '')];
+          var sp = dr && (dr.sprite || dr.sprite_sample);
+          rows.push({
+            kr: String(p.kr),
+            types: Array.isArray(p.types) ? p.types.map(String) : [],
+            sprite: typeof sp === 'string' && sp.charAt(0) === '/' ? 'https://smartnuo.com' + sp : ''
+          });
+        });
+      }
+      window.postMessage({ source: MSG_BRIDGE, type: 'NUO_TEAM_DEX_REPLY_V1', requestId: rid, ok: rows.length > 0, rows: rows }, '*');
     });
   });
 

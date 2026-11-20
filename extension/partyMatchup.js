@@ -21,6 +21,7 @@
     rock: '#BFB889', ghost: '#684870', dragon: '#535CA8', dark: '#4C4948', steel: '#69A9C7', fairy: '#DAB4D4'
   };
   var busy = false;
+  var dexCache = null; // 도감 토글 — 레귤 출전 가능 도감 행, 페이지 수명 1회 (레귤 목록·도감은 페이지 안에서 안 바뀜)
 
   function mapErr(code) {
     return typeof g.mapCalcFillError === 'function' ? g.mapCalcFillError(code) : String(code || '');
@@ -107,6 +108,7 @@
   function show(cols) {
     var empty = '<p class="empty">포켓몬을 먼저 선택해주세요</p>';
     var cov = null; // 공격 탭을 처음 열 때 계산
+    var dexOn = false; // 도감 모드 — 탭 전환·창 닫기 = 끔
     var sh = LIB.shell.open('matchup-box',
       '<div class="hd">' + LIB.shell.title('파티 상성') +
       '<button type="button" class="x" aria-label="닫기">' + LIB.shell.X_SVG + '</button></div>' +
@@ -138,14 +140,56 @@
       });
     }
     function showTip(td) {
+      if (dexOn) { showDexTip(td); return; }
       var c = cov && cov[+td.getAttribute('data-k')];
-      if (!c || !c.hits.length) { tip.classList.remove('on'); markHead(td); return; }
+      if (!c) return;
+      if (!c.hits.length) { // 0 칸도 말풍선 (도감 모드 "해당 포켓몬 없음" 과 맞춤 — 사용자 2026-11-19)
+        tip.innerHTML = '<p class="dz">타점 없음</p>';
+        markHead(td);
+        placeTip(td);
+        return;
+      }
       tip.innerHTML = c.hits.map(function (x) {
         var col = cols[x.col];
         var pic = col.art ? '<img class="sp" src="' + esc(col.art) + '" alt="">' : '<span class="sp"></span>';
         return '<span class="tp">' + pic + '<b>×' + x.mult + '</b></span>';
       }).join('');
       markHead(td);
+      placeTip(td);
+    }
+    /** 도감 모드 말풍선 — 그 타입 조합의 레귤 출전 가능 포켓몬 (0 칸도 뜸, 스펙 §3.5). */
+    function showDexTip(td) {
+      var c = cov[+td.getAttribute('data-k')];
+      var list = TM.dexForPair(dexCache || [], c.a, c.b);
+      tip.innerHTML = '<div class="dh">' + chip(c.a) + (c.a === c.b ? '' : chip(c.b)) + '</div>' +
+        (list.length ? '<div class="dg">' + list.map(function (p) {
+          var u = SL.imageUrl(p.sprite);
+          return '<span class="dp">' + (u ? '<img class="sp" src="' + esc(u) + '" alt="">' : '<span class="sp"></span>') +
+            '<span class="dn">' + esc(p.kr) + '</span></span>';
+        }).join('') + '</div>' : '<p class="dz">해당 포켓몬 없음</p>');
+      markHead(td);
+      placeTip(td);
+    }
+    /**
+     * 칸 클릭·Enter/Space = 도감 모드 토글 (사용자 2026-11-19). 도감은 처음 켤 때 bridge 1회, 페이지 수명 캐시.
+     * 레귤 이름 = regulationSpeedData.js — manifest 에서 이 파일 뒤라 클릭 시점에 읽음.
+     */
+    function toggleDex(td) {
+      if (dexOn) { dexOn = false; showTip(td); return; }
+      var go = function () { dexOn = true; showTip(td); };
+      if (dexCache) { go(); return; }
+      TBS.getDexFromBridge().then(function (r) {
+        var names = [];
+        var bs = (g.NUO_REGULATION_SPEED && g.NUO_REGULATION_SPEED.bySpeed) || {};
+        Object.keys(bs).forEach(function (k) { names = names.concat(bs[k]); });
+        var dex = r && r.ok ? TM.legalDex(r.rows, names) : [];
+        if (!td.isConnected) return; // 기다리는 사이 탭 전환·닫힘
+        if (!dex.length) { tip.innerHTML = '<p class="dz">도감을 불러오지 못했습니다</p>'; placeTip(td); return; }
+        dexCache = dex;
+        go();
+      });
+    }
+    function placeTip(td) {
       var r = td.getBoundingClientRect();
       var o = bd.getBoundingClientRect();
       tip.classList.add('on');
@@ -168,6 +212,7 @@
       box.classList.toggle('atk', atk);
       if (!cols.length) return;
       if (atk && !cov) cov = TM.coverage(cols.map(function (c) { return c.slot; }));
+      dexOn = false;
       hideTip();
       pane.innerHTML = atk ? matrixHtml(cov, cols) : tableHtml(cols);
     });
@@ -177,6 +222,10 @@
       else hideTip();
     });
     pane.addEventListener('mouseleave', hideTip);
+    pane.addEventListener('click', function (e) {
+      var td = e.target.closest && e.target.closest('td[data-k]');
+      if (td) toggleDex(td);
+    });
     pane.addEventListener('focusin', function (e) {
       if (e.target.matches && e.target.matches('td[data-k]')) showTip(e.target);
     });
@@ -184,7 +233,12 @@
     box.addEventListener('scroll', hideTip);
     // 칸 171개를 Tab 으로 돌지 않게 방향키 이동 (사용자 2026-11-19). 아래 삼각형·표 끝에서는 멈춤.
     pane.addEventListener('keydown', function (e) {
-      var d = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('td[data-k]')) {
+        e.preventDefault();
+        toggleDex(e.target);
+        return;
+      }
+      var d ={ ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
       var td = d && e.target.matches && e.target.matches('td[data-k]') ? e.target : null;
       if (!td) return;
       e.preventDefault();

@@ -222,6 +222,50 @@
     return out;
   }
 
+  function nameKey(s) { return String(s || '').replace(/\s+/g, ''); }
+  /** 폼·성별 표기를 뗀 기본 이름 — `로토무 (히트)`·`에써르 ♂` → `로토무`·`에써르`. */
+  function baseName(s) { return nameKey(String(s || '').replace(/\([^)]*\)|[♂♀]/g, '')); }
+
+  /**
+   * 도감 토글 (F4 b, 사용자 2026-11-19) — 사이트 도감 행 중 현재 레귤 출전 가능만.
+   * 이름 맞추기: 공백 무시 정확 일치가 먼저. 정확히 안 맞는 레귤 이름(실측 2026-11-19 = 14개, 전부 폼·성별 표기 차이
+   * — `로토무(폼체인지)`↔`로토무 (히트)`, `에써르(수컷)`↔`에써르 ♂`, `펌킨인(특대과종)`↔`펌킨인 (특대)`)만 기본 이름으로 맞춤.
+   * 같은 기본 이름·같은 타입 행은 첫 행 하나로 접음 (성별·크기·거다이맥스 폼이 같은 칸에 여러 번 뜨지 않게).
+   * 메가는 실측상 전부 `$spokemon_list` 에 있어 정확 일치로 잡힘.
+   * @param {{kr:string, types:string[], sprite:string}[]} rows bridge 회신 (사이트 순서 유지)
+   * @param {string[]} names 스피드표 한글 이름 (메가 포함)
+   */
+  function legalDex(rows, names) {
+    var have = {};
+    var exact = {};
+    var loose = {};
+    var seen = {};
+    var out = [];
+    rows = rows || [];
+    rows.forEach(function (r) { have[nameKey(r && r.kr)] = 1; });
+    (names || []).forEach(function (n) {
+      if (have[nameKey(n)]) exact[nameKey(n)] = 1;
+      else loose[baseName(n)] = 1;
+    });
+    rows.forEach(function (r) {
+      if (!r || !r.kr || !(exact[nameKey(r.kr)] || loose[baseName(r.kr)])) return;
+      var t = (r.types || []).map(function (x) { return String(x).toLowerCase(); }).filter(function (x) { return !!CHART[x]; });
+      var k = baseName(r.kr) + '|' + t.slice().sort().join('/');
+      if (!t.length || seen[k]) return;
+      seen[k] = 1;
+      out.push({ kr: String(r.kr), types: t, sprite: String(r.sprite || '') });
+    });
+    return out;
+  }
+
+  /** 타입 조합 a·b (단일 = a === b) 에 맞는 종 — 순서 무관 집합 일치, 단일은 타입 1개인 종만. */
+  function dexForPair(dex, a, b) {
+    return (dex || []).filter(function (p) {
+      var t = p.types;
+      return a === b ? t.length === 1 && t[0] === a : t.length === 2 && t.indexOf(a) >= 0 && t.indexOf(b) >= 0;
+    });
+  }
+
   g.nuoTypeMatchup = {
     TYPES: TYPES,
     TYPE_KO: TYPE_KO,
@@ -229,6 +273,8 @@
     attacks: attacks,
     hitMult: hitMult,
     coverage: coverage,
+    legalDex: legalDex,
+    dexForPair: dexForPair,
     defense: defense,
     fromSlot: fromSlot,
     grade: grade,

@@ -151,4 +151,28 @@ eq(cell('water', 'water').hits, [{ col: 0, mult: 2 }], '단일 물');
 eq(cell('steel', 'steel').hits, [], '강철 0마리');
 assert(cov.every((c) => c.hits.every((h) => h.col !== 1)), '기술 없는 슬롯(col 1)은 안 셈');
 
+// ── 도감 토글 (스펙 §3.5)
+const rows = [
+  { kr: '킬가르도', types: ['Steel', 'Ghost'], sprite: 's1' },
+  { kr: '단칼빙', types: ['Steel', 'Ghost'], sprite: 's2' },
+  { kr: '메가 갸라도스', types: ['Water', 'Dark'], sprite: 's3' },
+  { kr: '킬가르도', types: ['Steel', 'Ghost'], sprite: 'dup' },
+  { kr: '하마돈', types: ['Ground'], sprite: '' },
+  { kr: '이상한것', types: [], sprite: '' },
+  { kr: '로토무', types: ['Electric', 'Ghost'], sprite: '' },
+  { kr: '로토무 (히트)', types: ['Electric', 'Fire'], sprite: '' },
+  { kr: '로토무 (워시)', types: ['Electric', 'Water'], sprite: '' },
+  { kr: '에써르 ♂', types: ['Psychic', 'Normal'], sprite: '' },
+  { kr: '에써르 ♀', types: ['Psychic', 'Normal'], sprite: '' },
+  { kr: '킬가르도 (블레이드)', types: ['Steel', 'Ghost'], sprite: '' }
+];
+const dex = TM.legalDex(rows, ['킬가르도', '메가갸라도스', '하마돈', '이상한것', '레귤에만있음', '로토무', '로토무(폼체인지)', '에써르(수컷)']);
+eq(dex.map((p) => p.kr), ['킬가르도', '메가 갸라도스', '하마돈', '로토무', '로토무 (히트)', '로토무 (워시)', '에써르 ♂'],
+  'legalDex 레귤만·공백 무시·중복 첫 행·타입 없음 뺌·폼 표기 차이 = 기본 이름 (같은 타입 접음)');
+eq(dex[0].types, ['steel', 'ghost'], 'legalDex 타입 소문자');
+eq(TM.dexForPair(dex, 'ghost', 'steel').map((p) => p.kr), ['킬가르도'], 'dexForPair 순서 무관');
+eq(TM.dexForPair(dex, 'ground', 'ground').map((p) => p.kr), ['하마돈'], 'dexForPair 단일');
+eq(TM.dexForPair(dex, 'steel', 'steel'), [], 'dexForPair 단일은 타입 1개만');
+eq(TM.legalDex(null, null), [], 'legalDex 빈 입력');
+
 console.log('smoke-type-matchup OK');

@@ -25,7 +25,7 @@
     '.sp { display: block; width: 30px; height: 30px; margin: 0 auto; object-fit: contain; }',
     'span.sp { border-radius: 50%; background: #f4f4f4; }',
     // 칩 = 사이트 /docs 칩 그대로 (흰 글자 대비는 밝은 타입에서 4.5 미달 — 사이트와 같게 두기로, 사용자 2026-11-18 디자인 리뷰 #4)
-    '.chip { display: inline-block; width: 32px; height: 16px; line-height: 16px; color: #fff; vertical-align: middle; }',
+    '.chip { display: inline-block; width: 32px; height: 16px; line-height: 16px; text-align: center; color: #fff; vertical-align: middle; }',
     // 셀 — 진한 바탕(흰 글자)은 시선을 다 뺏어서 안 씀 (사용자 2026-11-18). 글자 = 사이트 핑크 #E4007F·파랑 #4184F3 를
     // 바탕 위 대비 4.5 가 되는 만큼만 진하게 (디자인 리뷰 #1, 사용자 2026-11-18) — 총계 1·2단계도 같은 짝
     '.g-quad { background: #F9CDE4; color: #B90067; font-weight: 500; }',
@@ -72,6 +72,14 @@
     '.ctip.on { display: flex; }',
     // 배율 = 스프라이트 오른쪽 아래에 겹침 (아래 줄로 두면 말풍선이 커짐 — 사용자 2026-11-19)
     '.ctip .tp { position: relative; }',
-    '.ctip .tp b { position: absolute; right: -2px; bottom: -2px; padding: 1px 2px; border-radius: 3px; background: #333; font-weight: 500; }'
+    '.ctip .tp b { position: absolute; right: -2px; bottom: -2px; padding: 1px 2px; border-radius: 3px; background: #333; font-weight: 500; }',
+    // 도감 토글 말풍선 (F4 b, 사용자 2026-11-19) — 칩 머리 + 스프라이트·이름 가운데 정렬, 한 줄 최대 6 (44×6 + 2×5 = 274).
+    // 고정 6열 격자는 2마리여도 6칸 폭이라 줄바꿈 flex 로 (실측 2026-11-19)
+    '.ctip:has(.dh) { flex-direction: column; align-items: center; gap: 6px; padding: 6px 8px; }',
+    '.ctip .dh { display: flex; gap: 4px; }',
+    '.ctip .dg { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 2px; max-width: 274px; }',
+    '.ctip .dp { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 44px; }',
+    '.ctip .dn { max-width: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }',
+    '.ctip .dz { margin: 0; font-weight: 400; }'
   ].join('\n');
 })(typeof globalThis !== 'undefined' ? globalThis : self);

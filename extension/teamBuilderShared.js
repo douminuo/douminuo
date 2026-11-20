@@ -175,6 +175,13 @@
     });
   }
 
+  /** 도감 토글 — 사이트 도감 행 (F4 b). 파티 다이얼로그가 처음 켤 때 1회. */
+  function getDexFromBridge() {
+    return injectTeamBridgeOnce().then(function () {
+      return bridgeRpc('NUO_TEAM_GET_DEX_V1', 'NUO_TEAM_DEX_REPLY_V1', null);
+    });
+  }
+
   /** 샘플 불러오기 — 현재 편집 슬롯에 쓰기. */
   function writeInputToBridge(slot) {
     return injectTeamBridgeOnce().then(function () {
@@ -339,6 +346,7 @@
     injectTeamBridgeOnce: injectTeamBridgeOnce,
     getSlotsFromBridge: getSlotsFromBridge,
     readInputFromBridge: readInputFromBridge,
+    getDexFromBridge: getDexFromBridge,
     writeInputToBridge: writeInputToBridge,
     writePartyToBridge: writePartyToBridge,
     setSlotNameToBridge: setSlotNameToBridge,
