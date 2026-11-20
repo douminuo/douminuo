@@ -38,7 +38,10 @@
     if (h && !h.getAttribute('data-leaving')) {
       h.setAttribute('data-leaving', '1');
       var bd = h.shadowRoot && h.shadowRoot.querySelector('.backdrop');
-      if (bd) bd.classList.remove('on');
+      if (bd) {
+        if (CS.dimLeave) CS.dimLeave(bd, LEAVE_MS);
+        bd.classList.remove('on');
+      }
       setTimeout(function () { if (h.parentNode) h.parentNode.removeChild(h); }, LEAVE_MS);
     }
     if (escHandler) { document.removeEventListener('keydown', escHandler, true); escHandler = null; }
@@ -63,6 +66,7 @@
     var frame = root.querySelector('.frame');
     var box = root.querySelector('.box');
     var backdrop = root.querySelector('.backdrop');
+    if (CS.dimEnter) CS.dimEnter(backdrop); // 박스 톱니로 넘어올 때 dim 이어받기
     // dim 은 바로, 박스는 iframe 이 제 높이를 알려 준 뒤 등장 — 빈 박스·높이 점프 안 보이게.
     // 메시지가 안 오면(로드 실패 등) 600ms 뒤 그냥 보임.
     function reveal() { box.classList.add('ready'); }

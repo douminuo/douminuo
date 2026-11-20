@@ -143,10 +143,11 @@
     '.imp .shell .card:hover { border-color: transparent; }',
     // 파티 미리보기 카드 머리 = 입력한 이름 실시간 — 비어 있어도 한 줄 높이 유지 (이름 칠 때 카드가 밀리지 않게, 사용자 2026-11-20)
     '.imp .head .nm:empty::before { content: "\\00a0"; }',
-    '.wide { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 32px; padding: 0; border: 0; border-radius: 8px; font: 400 14px var(--nuo-font); cursor: pointer; transition: background-color 0.15s, color 0.15s; }', // 비활성 ↔ 활성 페이드 (사용자 2026-11-20)
+    '.wide { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 32px; padding: 0; border: 0; border-radius: 8px; font: 400 14px var(--nuo-font); cursor: pointer; transition: opacity 0.15s; }', // 비활성 ↔ 활성 페이드 (사용자 2026-11-20)
     '.wide.ok { background: #E9C46A; color: #fff; }',
     '.wide.back { background: #EBEBED; color: #272727; }',
-    '.wide:disabled { background: #EBEBED; color: var(--nuo-text-muted); cursor: default; }',
+    // 비활성 = 같은 금색을 흐리게 ("white out") — 회색이면 옆 `수정` 버튼과 헷갈림 (사용자 2026-11-20)
+    '.wide.ok:disabled { opacity: 0.45; cursor: default; }',
     '.wide svg { width: 16px; height: 16px; fill: currentColor; }',
     '.pair { flex: none; display: flex; gap: 8px; margin-top: 12px; }',
     '.pair .wide { flex: 1; width: auto; }', // 반반 — width 100% 둘이면 창 밖으로 넘침 (2026-11-20 실측)

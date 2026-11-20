@@ -503,6 +503,7 @@
     root.innerHTML = '<style>' + DIALOG_CSS + (extraCss || '') + '</style>' +
       '<div class="backdrop" role="dialog" aria-modal="true"><div class="box ' + boxClass + '" tabindex="-1">' + html + '</div></div>';
     var bd = root.querySelector('.backdrop');
+    if (CS.dimEnter) CS.dimEnter(bd); // 박스 ↔ 가져오기 전환 때 dim 이어받기 (깜빡임 방지)
     // 창 이름 = 제목 글자 — 없으면 화면 낭독기가 "대화상자" 라고만 읽음 (리뷰 #6). 제목 없는 확인창은 그대로.
     var ttl = root.querySelector('.ttl');
     if (ttl && ttl.textContent.trim()) bd.setAttribute('aria-label', ttl.textContent.trim());
@@ -520,6 +521,7 @@
       if (opener && opener.isConnected && (!a || a === document.body || a === host || root.contains(a))) {
         try { opener.focus({ preventScroll: true }); } catch (eF) {}
       }
+      if (CS.dimLeave) CS.dimLeave(bd, LEAVE_MS);
       bd.classList.remove('on');
       setTimeout(function () { if (host.parentNode) host.parentNode.removeChild(host); }, LEAVE_MS);
     };

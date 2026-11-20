@@ -294,6 +294,33 @@
     };
   }
 
+  /**
+   * 우리 다이얼로그끼리 바로 이어질 때 (박스 → 환경설정, 박스 ↔ 가져오기) 배경 dim 이 옅어졌다 다시 진해지며 깜빡이지 않게 (사용자 2026-11-20).
+   * 닫는 쪽 = dimLeave(bd, ms) 를 부르고 평소처럼 'on' 제거 (dim 페이드아웃).
+   * 여는 쪽 = dimEnter(bd) — 페이드아웃 중인 dim 이 있으면 그 dim 은 바로 투명, 새 dim 은 처음부터 진하게 (인라인).
+   * 창(.box) 모션은 그대로. dim 값 = 두 CSS 의 .backdrop.on 과 같은 rgba(0,0,0,.5) — 바꾸면 같이.
+   */
+  var dimLeaving = [];
+  function dimLeave(bd, ms) {
+    bd.style.transition = '';
+    bd.style.background = ''; // 이어받아 인라인으로 진했던 dim 도 클래스 규칙대로 페이드아웃
+    dimLeaving.push({ bd: bd, until: Date.now() + ms });
+  }
+  function dimEnter(bd) {
+    var now = Date.now();
+    var handed = false;
+    dimLeaving.forEach(function (x) {
+      if (x.until <= now || !x.bd.isConnected) return;
+      x.bd.style.transition = 'none';
+      x.bd.style.background = 'transparent';
+      handed = true;
+    });
+    dimLeaving = [];
+    if (!handed) return;
+    bd.style.transition = 'none';
+    bd.style.background = 'rgba(0, 0, 0, 0.5)';
+  }
+
   function unmountInjected(s) {
     if (typeof s.teardown === 'function') { try { s.teardown(); } catch (eT) {} }
     s.teardown = null;
@@ -371,6 +398,8 @@
     onLocalPrefChange: onLocalPrefChange,
     keepInjected: keepInjected,
     trustedOnly: trustedOnly,
+    dimLeave: dimLeave,
+    dimEnter: dimEnter,
     findTextLeaves: findTextLeaves,
     isPcLayout: isPcLayout,
   };
