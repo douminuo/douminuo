@@ -128,8 +128,8 @@ async function main() {
 
   const doc = {
     meta: {
-      title: 'Pokémon Champions 「' + regTitle + '」 출전 가능 포켓몬 스피드표',
-      note: '본 데이터는 Pokémon Champions 「' + regTitle + '」 규정 하 출전 가능 포켓몬의 종족값 스피드만 정리한 표입니다.',
+      title: '포켓몬 챔피언스 「' + regTitle + '」 출전 가능 포켓몬 스피드표',
+      note: '본 데이터는 포켓몬 챔피언스 「' + regTitle + '」 규정 하 출전 가능 포켓몬의 종족값 스피드만 정리한 표입니다.',
       verifiedAt: new Date().toISOString().slice(0, 10),
       reference: 'pokechamps(champions_pokemon.json)',
     },
