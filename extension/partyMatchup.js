@@ -98,10 +98,14 @@
       TM.TYPES.forEach(function (b, j) {
         if (j < i) { h += '<td class="no"></td>'; return; }
         var c = cov[k];
-        if (dex && !TM.dexForPair(dex, a, b).length) { h += '<td class="no"></td>'; k++; return; }
+        var legal = dex ? TM.dexForPair(dex, a, b) : null;
+        // 숨긴 칸 = 테두리만 남김 (격자가 끊기지 않게 — 리뷰 #4, 사용자 2026-11-19)
+        if (legal && !legal.length) { h += '<td class="gap' + (a === b ? ' d' : '') + '"></td>'; k++; return; }
+        // 말풍선은 aria-hidden 이라 도감 말풍선(출전 가능 포켓몬)도 칸 이름에 넣음 (리뷰 #2, 사용자 2026-11-19)
         var label = TM.TYPE_KO[a] + (a === b ? '' : '·' + TM.TYPE_KO[b]) + ' ' + c.hits.length + '마리' +
-          (c.hits.length ? ': ' + c.hits.map(function (x) { return cols[x.col].name; }).join(', ') : '');
-        h += '<td class="' + covLv(c.hits.length) + '" data-k="' + k + '" tabindex="' + (first ? 0 : -1) + '" aria-label="' + esc(label) + '">' + c.hits.length + '</td>';
+          (c.hits.length ? ': ' + c.hits.map(function (x) { return cols[x.col].name; }).join(', ') : '') +
+          (legal ? '. 출전 가능 ' + legal.length + '종: ' + legal.map(function (p) { return p.kr; }).join(', ') : '');
+        h += '<td class="' + covLv(c.hits.length) + (a === b ? ' d' : '') + '" data-k="' + k + '" tabindex="' + (first ? 0 : -1) + '" aria-label="' + esc(label) + '">' + c.hits.length + '</td>';
         first = false;
         k++;
       });
@@ -132,8 +136,8 @@
   function show(cols) {
     var empty = '<p class="empty">포켓몬을 먼저 선택해주세요</p>';
     var cov = null; // 공격 탭을 처음 열 때 계산
-    // 말풍선 기본 = 그 조합의 출전 가능 포켓몬, 칸 클릭·Enter/Space = 내 파티 찌르는 포켓몬 (사용자 2026-11-19 뒤집음). 탭 전환 = 기본으로
-    var partyOn = false;
+    // 말풍선 기본 = 내 파티 찌르는 포켓몬, 칸 클릭·Enter/Space = 그 조합의 출전 가능 포켓몬 (한때 뒤집었다가 되돌림 — 사용자 2026-11-19). 탭 전환 = 기본으로
+    var dexOn = false;
     var sh = LIB.shell.open('matchup-box',
       '<div class="hd">' + LIB.shell.title('파티 상성') +
       '<button type="button" class="x" aria-label="닫기">' + LIB.shell.X_SVG + '</button></div>' +
@@ -165,7 +169,7 @@
       });
     }
     function showTip(td) {
-      if (!partyOn && dexCache) { showDexTip(td); return; }
+      if (dexOn && dexCache) { showDexTip(td); return; }
       var c = cov && cov[+td.getAttribute('data-k')];
       if (!c) return;
       if (!c.hits.length) { // 0 칸도 말풍선 (사용자 2026-11-19)
@@ -182,7 +186,7 @@
       markHead(td);
       placeTip(td);
     }
-    /** 기본 말풍선 — 그 타입 조합의 레귤 출전 가능 포켓몬 (스펙 §3.5). 없는 조합은 칸이 숨어서 "없음" 은 안전망. */
+    /** 도감 말풍선 — 그 타입 조합의 레귤 출전 가능 포켓몬 (스펙 §3.5). 없는 조합은 칸이 숨어서 "없음" 은 안전망. */
     function showDexTip(td) {
       var c = cov[+td.getAttribute('data-k')];
       var list = TM.dexForPair(dexCache, c.a, c.b);
@@ -195,10 +199,10 @@
       markHead(td);
       placeTip(td);
     }
-    /** 칸 클릭·Enter/Space = 말풍선 전환 (도감 ↔ 내 파티). 도감 로드 실패면 내 파티만 있어 전환 없음. */
+    /** 칸 클릭·Enter/Space = 말풍선 전환 (내 파티 ↔ 도감). 도감 로드 실패면 내 파티만 있어 전환 없음. */
     function toggleTip(td) {
       if (!dexCache) return;
-      partyOn = !partyOn;
+      dexOn = !dexOn;
       showTip(td);
     }
     function placeTip(td) {
@@ -224,7 +228,7 @@
       box.classList.toggle('atk', atk);
       if (!cols.length) return;
       if (atk && !cov) cov = TM.coverage(cols.map(function (c) { return c.slot; }));
-      partyOn = false;
+      dexOn = false;
       hideTip();
       if (!atk) { pane.innerHTML = tableHtml(cols); return; }
       // 숨길 칸을 알아야 해서 도감을 먼저 (bridge 왕복 = 첫 회만, 그 뒤 캐시)

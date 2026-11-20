@@ -25,7 +25,8 @@
     '.sp { display: block; width: 30px; height: 30px; margin: 0 auto; object-fit: contain; }',
     'span.sp { border-radius: 50%; background: #f4f4f4; }',
     // 칩 = 사이트 /docs 칩 그대로 (흰 글자 대비는 밝은 타입에서 4.5 미달 — 사이트와 같게 두기로, 사용자 2026-11-18 디자인 리뷰 #4)
-    '.chip { display: inline-block; width: 32px; height: 16px; line-height: 16px; text-align: center; color: #fff; vertical-align: middle; }',
+    // 굵기·정렬도 사이트 값 (실측 2026-11-19: flex 가운데, 400, 줄높이 15px) — 안 박으면 공격 탭 th 기본 굵게(700)·말풍선 500 을 물려받음
+    '.chip { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 16px; font-weight: 400; line-height: 15px; color: #fff; vertical-align: middle; }',
     // 셀 — 진한 바탕(흰 글자)은 시선을 다 뺏어서 안 씀 (사용자 2026-11-18). 글자 = 사이트 핑크 #E4007F·파랑 #4184F3 를
     // 바탕 위 대비 4.5 가 되는 만큼만 진하게 (디자인 리뷰 #1, 사용자 2026-11-18) — 총계 1·2단계도 같은 짝
     '.g-quad { background: #F9CDE4; color: #B90067; font-weight: 500; }',
@@ -56,7 +57,11 @@
     '.count { margin: 10px 0 8px; }',
     '.cv { border-collapse: separate; border-spacing: 0; table-layout: fixed; margin: 0 auto; font: 400 10px var(--nuo-font); color: #000; }',
     '.cv th, .cv td { width: 34px; height: 22px; padding: 0; text-align: center; }',
-    '.cv td[data-k] { border-right: 0.6px solid #d9d9d9; border-bottom: 0.6px solid #d9d9d9; cursor: default; }',
+    '.cv td[data-k], .cv td.gap { border-right: 0.6px solid #d9d9d9; border-bottom: 0.6px solid #d9d9d9; cursor: default; }',
+    // 칸 테두리 = 오른쪽·아래만이라 대각선(.d) 왼쪽·첫 줄 위가 뚫려 보임 → 안쪽 그림자로 채움 (크기 안 바뀜 — 창 높이 맞춤 유지, 사용자 2026-11-20)
+    '.cv td.d { box-shadow: inset 0.6px 0 0 #d9d9d9; }',
+    '.cv tbody tr:first-child td { box-shadow: inset 0 0.6px 0 #d9d9d9; }',
+    '.cv tbody tr:first-child td.d { box-shadow: inset 0.6px 0 0 #d9d9d9, inset 0 0.6px 0 #d9d9d9; }',
     '.cv td[data-k]:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: -2px; }',
     // 색 = 찌르는 마리가 적은 곳에만 (실제 파티는 대부분 3+ 라 진한 단계가 구멍을 묻었음 — 사용자 2026-11-19).
     // 0 = 방어표 반감 3단계, 1 = 0.25배 칸 파랑, 2 = 색 없음, 3+ = 2배 칸 옅은 핑크. 대비 = (a) 값 그대로 4.5 이상
@@ -71,7 +76,8 @@
     // shortcut: 도감 로드 실패면 .reg 가 없어 18px 짧아짐 — 실패가 드물어 둠, 거슬리면 .reg 를 빈 줄로라도 그림
     '.cv thead th, .cv thead td { height: 20px; vertical-align: bottom; padding-bottom: 3px; }',
     // 칸 hover·포커스 = 그 행·열 칩에 링 (먼 칸의 타입 찾기 — 사용자 2026-11-19). 색 = 말풍선과 같은 #333
-    '.cv .chip.hl { box-shadow: 0 0 0 1px #fff, 0 0 0 2.5px #333; }',
+    // 링이 칩 밖으로 나가 옆 칩(뒤에 그려짐)에 가려짐 → 위로 올림 (사용자 2026-11-20)
+    '.cv .chip.hl { position: relative; z-index: 1; box-shadow: 0 0 0 1px #fff, 0 0 0 2.5px #333; }',
     '.ctip { position: absolute; z-index: 3; display: none; gap: 4px; padding: 4px 6px; border-radius: 4px; background: #333; color: #fff; pointer-events: none; font: 500 10px/1 var(--nuo-font); }',
     '.ctip.on { display: flex; }',
     // 배율 = 스프라이트 오른쪽 아래에 겹침 (아래 줄로 두면 말풍선이 커짐 — 사용자 2026-11-19)
@@ -83,7 +89,8 @@
     '.ctip .dh { display: flex; gap: 4px; }',
     '.ctip .dg { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 2px; max-width: 274px; }',
     '.ctip .dp { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 44px; }',
-    '.ctip .dn { max-width: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; }',
+    // 이름 = 줄바꿈해서 전부 (말줄임이면 126종이 잘리고 볼 길이 없음 — 리뷰 #1, 사용자 2026-11-19)
+    '.ctip .dn { max-width: 44px; overflow-wrap: anywhere; text-align: center; line-height: 1.2; font-weight: 400; }',
     '.ctip .dz { margin: 0; font-weight: 400; }'
   ].join('\n');
 })(typeof globalThis !== 'undefined' ? globalThis : self);
