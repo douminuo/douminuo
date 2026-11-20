@@ -8,6 +8,7 @@ importScripts('simpleMovePower.js');
 importScripts('attackerFormOverride.js');
 importScripts('slotAnalysis.js');
 importScripts('showdownPaste.js');
+importScripts('showdownImport.js');
 
 /**
  * 서비스 워커 — 팀빌더·계산기 콘텐츠 스크립트 메시지 처리 (요약·Showdown 복사, 결정력·내구력 주석,
@@ -410,6 +411,25 @@ importScripts('showdownPaste.js');
     return mapShareError(err);
   }
 
+  /** F2 Showdown 가져오기 — 콘텐츠가 파싱한 세트 + bridge 가 찾은 사이트 행 → 박스 entry. build 가 던지면 reject → import_failed. */
+  function buildShowdownImport(msg) {
+    var SI = globalThis.nuoShowdownImport;
+    if (!SI || !Array.isArray(msg.sets) || !msg.site || typeof msg.site !== 'object') {
+      return Promise.reject(new Error('import_failed'));
+    }
+    return loadDocs({
+      moveTags: 'moveTags.json',
+      natureKo: 'natureKoMap.json',
+      natureMul: 'natureStatMul.json',
+      typeKo: 'typeKoMap.json',
+      megaStones: 'megaStones.json',
+    }).then(function (docs) {
+      var site = msg.site;
+      var safe = { species: site.species || {}, abilities: site.abilities || {}, items: site.items || {}, moves: site.moves || {} };
+      return SI.build(msg.sets, safe, docs, Array.isArray(msg.taken) ? msg.taken : []);
+    });
+  }
+
   function formatBuilderSlotFromPage(msg) {
     var slotIndex = msg.slotIndex | 0;
     var slotData = msg.slotData;
@@ -545,6 +565,17 @@ importScripts('showdownPaste.js');
         })
         .catch(function (e) {
           sendResponse({ ok: false, error: String((e && e.message) || e) });
+        });
+      return true;
+    }
+
+    if (msg.type === 'BUILD_SHOWDOWN_IMPORT') {
+      buildShowdownImport(msg)
+        .then(function (r) {
+          sendResponse({ ok: true, entries: r.entries, fails: r.fails, skipped: r.skipped });
+        })
+        .catch(function () {
+          sendResponse({ ok: false, error: 'import_failed' });
         });
       return true;
     }

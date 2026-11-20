@@ -114,4 +114,13 @@ eq(p2.moves[0], { name: '', name_kr: '', type: '', power: 0, damage_class: '' },
 const out3 = SI.build(SI.parse('Charizard @ Charizardite X'), { species: { charizard: site.species.charizard }, abilities: {}, items: site.items, moves: {} }, docs, []);
 eq(out3.entries[0].slot.pokemon.name.id, 'charizard', '메가 행 없음 = 기본 종');
 
-console.log('smoke-showdown-import OK');
+// ── SW 경유 (우리 복사 → 가져오기 왕복은 위 '우리 복사 형식' 파싱 + 크롬 실측이 맡음)
+const { loadSW } = require('./lib/swHarness');
+(async () => {
+  const sw = loadSW(EXT);
+  const r = await sw.send({ type: 'BUILD_SHOWDOWN_IMPORT', sets: SI.parse('Charizard @ Charizardite X\nAdamant Nature\n- Flare Blitz'), site, taken: [] });
+  eq([r.ok, r.entries[0].slot.pokemon.name.id, r.entries[0].slot.pokemon.stats.attack.real], [true, 'charizard-mega-x', 165], 'SW 경유 (A 종족 130·SP0·고집 = floor(150×1.1) = 165)');
+  const bad = await sw.send({ type: 'BUILD_SHOWDOWN_IMPORT', sets: 'x', site: null, taken: [] });
+  eq([bad.ok, bad.error], [false, 'import_failed'], '모양 이상');
+  console.log('smoke-showdown-import OK');
+})().catch((e) => { console.error(e); process.exit(1); });

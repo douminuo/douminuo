@@ -165,6 +165,8 @@
     party_delete_failed: '파티를 삭제하지 못했습니다.',
     party_invalid: '이 파티는 불러올 수 없습니다.',
     party_limit: '파티는 최대 20개까지 저장할 수 있습니다.',
+    import_failed: '가져오지 못했습니다. 다시 시도해 주세요.',
+    import_bridge_failed: '사이트 정보를 읽지 못했습니다. 페이지를 새로고침해 주세요.',
   };
 
   function mapCalcFillError(code) {
