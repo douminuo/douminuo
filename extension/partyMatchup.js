@@ -113,9 +113,12 @@
     });
     h += '</tbody></table>';
     // 출전 가능 범위 (스피드표 제목과 같은 출처 — 레귤 이름을 하드코딩하지 않음, 사용자 2026-11-19)
+    // + 클릭 전환 안내 (사용자 2026-11-20). 전환은 도감이 있을 때만 되므로 같은 줄에 묶음
     var title = String((g.NUO_REGULATION_SPEED && g.NUO_REGULATION_SPEED.meta && g.NUO_REGULATION_SPEED.meta.title) || '');
     var end = title.indexOf('」');
-    if (dex && end > 0) h += '<p class="reg">' + esc(title.slice(0, end + 1)) + ' 출전 가능 포켓몬 기준</p>';
+    if (dex) {
+      h += '<p class="reg">' + (end > 0 ? esc(title.slice(0, end + 1)) + ' 출전 가능 포켓몬 기준 · ' : '') + '셀을 클릭하여 표시 전환</p>';
+    }
     return h;
   }
 
