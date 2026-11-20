@@ -44,7 +44,8 @@
     var blocks = String(text == null ? '' : text).slice(0, MAX_CHARS).replace(/\r\n?/g, '\n').split(/\n\s*\n/);
     var sets = [];
     blocks.forEach(function (b) {
-      var lines = b.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+      // `=== [gen9] 팀 이름 ===` = Showdown 여러 팀 내보내기 머리 줄 — 종으로 읽지 않음 (코드 리뷰 2026-11-20)
+      var lines = b.split('\n').map(function (l) { return l.trim(); }).filter(function (l) { return l && !/^===.*===$/.test(l); });
       if (!lines.length) return;
       var set = { nick: '', species: '', item: '', ability: '', level: 50, nature: '', tera: '', evs: null, moves: [] };
       parseHead(lines[0], set);

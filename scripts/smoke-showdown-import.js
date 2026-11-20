@@ -40,6 +40,7 @@ eq(sets[0].moves, ['Flare Blitz', 'Dragon Claw', 'Earthquake', 'Swords Dance'], 
 eq([sets[1].nick, sets[1].species, sets[1].tera, sets[1].level, sets[1].evs], ['', 'Mr. Mime', 'Water', 50, null], '닉 없음·레벨 기본 50');
 eq(SI.parse('Pikachu (F)')[0].species, 'Pikachu', '성별만');
 eq(SI.parse(''), [], '빈 글');
+eq(SI.parse('=== [gen9] A ===\n\nPikachu\n\n=== [gen9] B ===\nEevee').map((x) => x.species), ['Pikachu', 'Eevee'], '여러 팀 머리 줄 무시');
 
 // ── EV → SP (스펙 §4.3)
 eq(SI.evsToSp([4, 252, 0, 0, 0, 252]), [2, 32, 0, 0, 0, 32], 'H4 A252 S252 → 66 채움');

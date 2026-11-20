@@ -146,6 +146,8 @@
       onImport: SI && typeof TBS.lookupImportFromBridge === 'function' ? function (k, box) {
         box.close();
         LIB.openImport({ kind: k, prepare: prepareImport }).then(function (saved) {
+          // 페이지 이동으로 닫힌 경우 = 다시 안 엶 (다른 화면에 박스가 뜨면 계산기에서 팀빌더 bridge 를 부르게 됨 — 코드 리뷰 2026-11-20)
+          if (CS.isTeamBuilderRoute && !CS.isTeamBuilderRoute()) return;
           openTeamBox(saved || k);
         });
       } : null

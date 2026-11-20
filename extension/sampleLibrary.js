@@ -744,7 +744,8 @@
         ta.addEventListener('input', function () { text = ta.value; err.textContent = ''; sync(); });
         body.querySelector('.count').addEventListener('click', function (e) {
           var t = e.target.closest('.tab');
-          if (!t) return;
+          // 준비 중 탭 전환 금지 — prepare 는 누른 때 종류로 검사하는데 확인 화면은 바뀐 종류로 저장함 (코드 리뷰 2026-11-20)
+          if (!t || busy) return;
           kind = t.getAttribute('data-kind');
           body.querySelectorAll('.tab').forEach(function (b) {
             var on = b === t;
@@ -805,7 +806,7 @@
           nameIn.addEventListener('keydown', function (e) {
             if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return; // 한글 조합 중 Enter 무시
             e.preventDefault();
-            if (!save.disabled) save.click();
+            if (!save.disabled) sh.selfClick(save); // save.click() = 합성 클릭이라 trustedOnly 가 막음 (코드 리뷰 2026-11-20)
           });
         }
         body.querySelector('.back').addEventListener('click', function () { input(''); });
@@ -843,7 +844,9 @@
   /** 저장 직전 다시 읽어 자리 확인 — 창이 열린 사이 다른 탭에서 저장했을 수 있음. @returns {Promise<boolean>} */
   function saveSamples(entries) {
     return samples.readAll().then(function (items) {
-      if (items.length + entries.length > LIMIT) { window.alert(mapErr('sample_limit')); return false; }
+      // 이미 있는 이름 = 덮어쓰기라 자리 안 늘어남 — 중간 실패 뒤 다시 저장할 때 앞서 저장된 것을 두 번 세지 않게 (코드 리뷰 2026-11-20)
+      var added = entries.filter(function (e) { return !findByName(items, e.name); }).length;
+      if (items.length + added > LIMIT) { window.alert(mapErr('sample_limit')); return false; }
       // 붙여넣은 순서 = 목록 위→아래. withSaved 는 맨 앞에 넣으므로 거꾸로 저장.
       // 차례로 — makeStore 에 잠금이 없어 병렬 저장이면 서로 덮어써 유실.
       var chain = Promise.resolve();
