@@ -307,12 +307,12 @@
    * 휴지통 = 확인 후 삭제, 복사 = 파티 탭 복사 아이콘과 같은 변환 (teamBuilderFill.js nuoTeamCopy).
    * box 가 속한 Shadow root 에 nuoSampleCardCss 가 있어야 함.
    * @param {Element} box
-   * @param {{ kinds: string[], selfClick: function(Element), onPick: function(object, string) }} opts selfClick = openShell 의 것 (카드 Enter)
+   * @param {{ kinds: string[], kind?: string, selfClick: function(Element), onPick: function(object, string) }} opts selfClick = openShell 의 것 (카드 Enter)
    * @returns {function} teardown
    */
   function mountList(box, opts) {
     var kinds = opts.kinds && opts.kinds.length ? opts.kinds : ['sample'];
-    var cur = kinds[0];
+    var cur = kinds.indexOf(opts.kind) >= 0 ? opts.kind : kinds[0]; // 처음 탭 (가져오기 후 다시 열 때 = 저장한 종류)
     var items = [];
     var tipTimer = null;
     function draw() { box.innerHTML = renderList(items, KINDS[cur], headHtml(kinds, cur)); }
@@ -609,7 +609,7 @@
   /**
    * 박스 — 중앙 열 `박스` 버튼(prefsEntry)의 모달 (PARTY_PRESET_PLAN §4.3). 톱니 = 박스 닫고 환경설정.
    * 카드 클릭은 닫지 않음 — 호출자가 확인 후 box.close().
-   * @param {{ kinds: string[], onPick: function(object, string, object) }} opts
+   * @param {{ kinds: string[], kind?: string, onPick: function(object, string, object), onImport?: function(string, object) }} opts
    * @returns {{ close: function() }}
    */
   function openBox(opts) {
@@ -632,6 +632,7 @@
     }
     sh.teardown = mountList(sh.root.querySelector('.lib'), {
       kinds: opts.kinds,
+      kind: opts.kind,
       selfClick: sh.selfClick,
       onPick: function (item, kind) { opts.onPick(item, kind, sh); }
     });
@@ -708,7 +709,7 @@
 
   /**
    * Showdown 가져오기 창 (F2, 스펙 docs/superpowers/specs/2026-11-20-showdown-import-design.md §3.2·§3.3) —
-   * 입력 화면 ↔ 확인 화면을 같은 창 안에서 교체. 박스 위에 겹쳐 뜸, 닫으면 박스로.
+   * 입력 화면 ↔ 확인 화면을 같은 창 안에서 교체. 박스를 닫고 뜸 — 닫힌 뒤 박스 다시 열기는 호출자 (sampleParty).
    * @param {{ kind: string, prepare: function(string, string): Promise<{error?: string, entries?: Array, fails?: Array, skipped?: Array}> }} opts
    *   prepare(kind, text) — error = 입력 화면 오류 줄 문구 그대로, reject(Error(code)) = alert(mapErr(code))
    * @returns {Promise<string|null>} 저장한 종류 ('sample'|'party'), 닫으면 null
@@ -772,17 +773,16 @@
 
       function confirmView(r) {
         var party = kind === 'party';
-        var notes = [];
-        if (r.fails.length) notes.push('변환 실패: ' + r.fails.join(', '));
-        if (r.skipped.length) notes.push('건너뜀: ' + r.skipped.map(function (s) { return '\'' + s + '\''; }).join(', '));
-        var note = notes.join(' · ');
+        // 못 찾은 종도 같은 '변환 실패' 한 줄 — 칸 이름 자리에 '포켓몬' (사용자 2026-11-20). 길면 줄바꿈해 다 보임.
+        var fails = r.skipped.map(function (s) { return '포켓몬 \'' + s + '\''; }).concat(r.fails);
+        var note = fails.length ? '변환 실패: ' + fails.join(', ') : '';
         var item = null;
         if (party) {
           var slots = padSix(r.entries);
           item = { id: 'preview', name: '', slots: slots, arts: slots.map(function (s, i) { return s ? r.entries[i].art : ''; }) };
         }
         body.innerHTML = '<div class="count"><p class="q2">' + (party ? '이 파티를 박스에 저장할까요?' : '이 샘플 ' + r.entries.length + '개를 박스에 저장할까요?') + '</p></div>' +
-          (note ? '<p class="warn" title="' + esc(note) + '">' + esc(note) + '</p>' : '') +
+          (note ? '<p class="warn">' + esc(note) + '</p>' : '') +
           (party ? '<label class="nf"><span class="nl">파티 이름</span><input type="text" maxlength="16" placeholder="이름을 입력해주세요" spellcheck="false" autocomplete="off"></label>' : '') +
           '<div class="shell"><div class="list">' +
           (party ? renderOne(renderPartyCard, item) : r.entries.map(function (e, i) { return renderOne(renderCard, { id: 'p' + i, name: e.name, slot: e.slot, art: e.art }); }).join('')) +

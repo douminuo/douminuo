@@ -134,14 +134,16 @@
     '.imp textarea::placeholder { color: #9e9e9e; }',
     '.imp textarea:focus { border-color: var(--nuo-primary); }',
     '.imp .err { flex: none; height: 18px; margin: 6px 0; font-size: 11px; line-height: 18px; color: var(--nuo-error); text-align: center; }',
-    '.imp .warn { flex: none; margin: 0 0 6px; font-size: 11px; line-height: 16px; color: var(--nuo-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+    '.imp .warn { flex: none; margin: 0 0 6px; font-size: 11px; line-height: 16px; color: var(--nuo-text-muted); word-break: keep-all; overflow-wrap: anywhere; }', // 줄바꿈해 전부 보임 (사용자 2026-11-20) — 미리보기 목록이 줄어듦
     '.imp .nf { flex: none; margin: 8px 0 12px; }',
     '.imp .shell { flex: 1; min-height: 0; }',
     '.imp .list { position: absolute; inset: 0; max-height: none; }',
     '.imp .shell .acts { display: none; }', // 저장 전 미리보기 — 복사·삭제 없음
     '.imp .shell .card { cursor: default; }',
     '.imp .shell .card:hover { border-color: transparent; }',
-    '.wide { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 32px; padding: 0; border: 0; border-radius: 8px; font: 400 14px var(--nuo-font); cursor: pointer; }',
+    // 파티 미리보기 카드 머리 = 입력한 이름 실시간 — 비어 있어도 한 줄 높이 유지 (이름 칠 때 카드가 밀리지 않게, 사용자 2026-11-20)
+    '.imp .head .nm:empty::before { content: "\\00a0"; }',
+    '.wide { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 32px; padding: 0; border: 0; border-radius: 8px; font: 400 14px var(--nuo-font); cursor: pointer; transition: background-color 0.15s, color 0.15s; }', // 비활성 ↔ 활성 페이드 (사용자 2026-11-20)
     '.wide.ok { background: #E9C46A; color: #fff; }',
     '.wide.back { background: #EBEBED; color: #272727; }',
     '.wide:disabled { background: #EBEBED; color: var(--nuo-text-muted); cursor: default; }',

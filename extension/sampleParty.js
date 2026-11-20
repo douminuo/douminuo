@@ -119,9 +119,10 @@
   }
 
   /** 박스 [샘플 | 파티] — 카드마다 확인창 후 쓰기 (샘플은 편집 슬롯이 비었으면 바로), 성공 시 박스 닫힘. 취소 = 박스로 돌아감. */
-  function openTeamBox() {
+  function openTeamBox(kind) {
     LIB.openBox({
       kinds: ['sample', 'party'],
+      kind: typeof kind === 'string' ? kind : null,
       onPick: function (item, kind, box) {
         if (kind === 'party') {
           LIB.confirmDialog('\'' + item.name + '\' 파티를 불러올까요?', '불러오기', '저장되지 않은 파티 내용은 사라집니다.').then(function (yes) {
@@ -140,12 +141,12 @@
         }).catch(alertErr);
       },
       // 가져오기 모듈이 없으면 버튼 없이 박스만 (박스 자체는 계속 떠야 함)
-      onImport: SI && typeof TBS.lookupImportFromBridge === 'function' ? function (kind, box) {
-        LIB.openImport({ kind: kind, prepare: prepareImport }).then(function (saved) {
-          if (!saved) return;
-          // 저장한 종류 탭으로 — 박스 탭 클릭과 같은 경로 (합성 클릭은 selfClick 만 통과)
-          var tab = box.root.querySelector('.tab[data-kind="' + saved + '"]');
-          if (tab && !tab.classList.contains('on')) box.selfClick(tab);
+      // 창 전환 = 박스 톱니 → 환경설정과 같은 모션: 박스가 사라지며 곧바로 가져오기 창, 닫거나 저장하면 곧바로 박스 (사용자 2026-11-20).
+      // 다시 여는 박스 탭 = 저장한 종류, 닫았으면 연 때 보던 탭.
+      onImport: SI && typeof TBS.lookupImportFromBridge === 'function' ? function (k, box) {
+        box.close();
+        LIB.openImport({ kind: k, prepare: prepareImport }).then(function (saved) {
+          openTeamBox(saved || k);
         });
       } : null
     });
