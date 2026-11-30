@@ -5,8 +5,11 @@
  * NUO_TEAM_LOOKUP_REPLY_V2 = Showdown 가져오기 이름 → 사이트 행 (요청한 이름만 + 그 종들의 특성, V15).
  */
 (function () {
-  if (window.__NUO_TEAM_BUILDER_BRIDGE_V15__) return;
-  window.__NUO_TEAM_BUILDER_BRIDGE_V15__ = true;
+  if (window.__NUO_TEAM_BUILDER_BRIDGE_V16__) return;
+  window.__NUO_TEAM_BUILDER_BRIDGE_V16__ = true;
+
+  // 2026-11-30 사이트 챔피언스/9세대 모드 분리 — 도감 키에 모드 접미.
+  var KEY_POKE_LIST = '$spokemon_list.champions';
 
   var MSG_EXT = 'nuo-team-ext';
   var MSG_BRIDGE = 'nuo-team-bridge';
@@ -73,7 +76,7 @@
       function tick() {
         var s = getNuxtState();
         if (s) {
-          var pl = s['$spokemon_list'];
+          var pl = s[KEY_POKE_LIST];
           if (Array.isArray(pl) && pl.length > 0) {
             pokeListEverReady = true;
             return resolve(true);
@@ -128,7 +131,7 @@
 
     if (hasSlug && hasBoth && !spriteFromDex) return slot;
 
-    var pokeList = state && state['$spokemon_list'];
+    var pokeList = state && state[KEY_POKE_LIST];
     if (!Array.isArray(pokeList) || pokeList.length === 0) {
       if (!spriteFromDex) return slot;
       var nP = Object.assign({}, poke);
@@ -260,7 +263,7 @@
     var rid = d.requestId != null ? String(d.requestId) : '';
     waitForPokeListReady(2000, 100).then(function () {
       var s = getNuxtState();
-      var list = s && s['$spokemon_list'];
+      var list = s && s[KEY_POKE_LIST];
       var rowMap = (s && s['$spokemon_dex.row_map']) || {};
       var rows = [];
       if (Array.isArray(list)) {
@@ -457,7 +460,7 @@
       var s = getNuxtState();
       var nx = window.__NUXT__ || {};
       var data = nx.data || (nx.payload && nx.payload.data) || {};
-      var list = s && s['$spokemon_list'];
+      var list = s && s[KEY_POKE_LIST];
       if (!Array.isArray(list)) {
         postInputReply('NUO_TEAM_LOOKUP_REPLY_V2', rid, { ok: false, error: 'bridge_state_missing' });
         return;

@@ -51,13 +51,13 @@ const DEX = ['니드킹', '마릴리', '킬가르도 (블레이드)', '킬가르
 
 /** 페이지 공격 기술: null = 없음. */
 function freshState(page, atkMove) {
-  const s = { '$spokemon_list': DEX };
+  const s = { '$spokemon_list.champions': DEX };
   if (page === 'speed') {
-    s['$sspeed.attacker'] = {};
-    s['$sspeed.defender'] = {};
+    s['$sspeed.champions.attacker'] = {};
+    s['$sspeed.champions.defender'] = {};
   } else {
-    s['$scalculator.attacker'] = { move: atkMove || '' };
-    s['$scalculator.defender'] = {};
+    s['$scalculator.champions.attacker'] = { move: atkMove || '' };
+    s['$scalculator.champions.defender'] = {};
   }
   return s;
 }
@@ -74,7 +74,7 @@ async function fill(slotData, side, page, atkMove) {
   const r = mountBridge(state, page === 'speed' ? '/speed' : '/')({
     source: 'nuo-calc-ext', type: 'NUO_APPLY_CALC_V31', requestId: 'r', side, payload: bg.payload, page,
   });
-  const key = page === 'speed' ? '$sspeed.' + side : '$scalculator.' + side;
+  const key = page === 'speed' ? '$sspeed.champions.' + side : '$scalculator.champions.' + side;
   return { ok: !!(r && r.ok), error: r && r.error, side: state[key] };
 }
 
@@ -150,7 +150,7 @@ async function run() {
   const empty = await sw.send({ type: 'GET_CALC_PAYLOADS_FROM_SLOT', slot: F.meta_only, side: 'defender', page: 'calc' });
   assert(empty && !empty.ok && empty.error === 'empty_slot', 'empty slot code: ' + JSON.stringify(empty));
   const noDex = freshState('calc', ATK_MOVES.physical);
-  noDex['$spokemon_list'] = [{ kr: '없는종', id: 'x' }];
+  noDex['$spokemon_list.champions'] = [{ kr: '없는종', id: 'x' }];
   r = mountBridge(noDex)(msg);
   assert(r && !r.ok && r.error === 'species_not_in_def_dex', 'unknown species code: ' + JSON.stringify(r));
   r = mountBridge(null)(msg);
@@ -158,9 +158,9 @@ async function run() {
 
   // F3 읽기: 사이코쇼크 = 수비 B 칸, 특수 = 공격 C 칸, {en,kr} 칸 → 한글
   const rs = freshState('calc', { damage_class: 'Special', name: { id: 'psyshock', kr: '사이코쇼크' } });
-  Object.assign(rs['$scalculator.attacker'], { name: { kr: '마임맨' }, effort: 32, personality: 1.1, rankup: 0,
+  Object.assign(rs['$scalculator.champions.attacker'], { name: { kr: '마임맨' }, effort: 32, personality: 1.1, rankup: 0,
     equipment: { en: 'Choice Specs', kr: '구애안경' }, ability: '', weather: { en: 'Rain', kr: '비' }, field: '' });
-  Object.assign(rs['$scalculator.defender'], { name: { kr: '하마돈' }, hp_effort: 32, effort: 2, personality: 1 });
+  Object.assign(rs['$scalculator.champions.defender'], { name: { kr: '하마돈' }, hp_effort: 32, effort: 2, personality: 1 });
   r = mountBridge(rs)({ source: 'nuo-calc-ext', type: 'NUO_READ_CALC_V1', requestId: 'q' });
   assert(r && r.ok && r.type === 'NUO_CALC_READ_RESULT' && r.attacker.cat === 'C' && r.attacker.moveKo === '사이코쇼크' &&
     r.attacker.itemKo === '구애안경' && r.attacker.weatherKo === '비' && r.defender.cat === 'B' && r.defender.hpSp === 32,

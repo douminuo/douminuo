@@ -17,14 +17,15 @@
  * 읽기 NUO_READ_CALC_V1 → NUO_CALC_READ_RESULT { attacker, defender } (F3 결과 한 줄 복사): 계산기 칸 값만, 쓰기 없음.
  */
 (function () {
-  if (window.__NUO_CALC_BRIDGE_V46__) return;
-  window.__NUO_CALC_BRIDGE_V46__ = true;
+  if (window.__NUO_CALC_BRIDGE_V47__) return;
+  window.__NUO_CALC_BRIDGE_V47__ = true;
 
-  var KEY_POKE_LIST = '$spokemon_list';
-  var KEY_ATT = '$scalculator.attacker';
-  var KEY_DEF = '$scalculator.defender';
-  var KEY_SPEED_ATT = '$sspeed.attacker';
-  var KEY_SPEED_DEF = '$sspeed.defender';
+  // 2026-11-30 사이트 챔피언스/9세대 모드 분리 — 키에 모드 접미 (`/calculator-gen9` 등 9세대 라우트는 확장 대상 아님).
+  var KEY_POKE_LIST = '$spokemon_list.champions';
+  var KEY_ATT = '$scalculator.champions.attacker';
+  var KEY_DEF = '$scalculator.champions.defender';
+  var KEY_SPEED_ATT = '$sspeed.champions.attacker';
+  var KEY_SPEED_DEF = '$sspeed.champions.defender';
 
   var applyQueue = [];
   var applyBusy = false;

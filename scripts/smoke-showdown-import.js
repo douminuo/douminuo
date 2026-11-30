@@ -144,7 +144,7 @@ function mountTeamBridge(state, data) {
 
   // ── bridge NUO_TEAM_LOOKUP_V2 (가짜 __NUXT__ — 사이트 키 모양 = 2026-11-20 실측)
   const bState = {
-    '$spokemon_list': [rowX, { id: 'charizard', smogon_id: 'charizard', kr: '리자몽', types: ['Fire', 'Flying'], base_stats: {} }],
+    '$spokemon_list.champions': [rowX, { id: 'charizard', smogon_id: 'charizard', kr: '리자몽', types: ['Fire', 'Flying'], base_stats: {} }],
     '$spokemon_dex.row_map': { charizardmegax: { sprite: '/data/pokeapi-sprites/front/charizard-mega-x.png', sprite_sample_pokeapiurl: site.species.charizardmegax.art } },
     '$smove_dex.row_map': { flareblitz: { en: 'flare-blitz', kr: '플레어드라이브', power: null } },
   };
