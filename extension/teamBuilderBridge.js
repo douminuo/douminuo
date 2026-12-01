@@ -5,11 +5,17 @@
  * NUO_TEAM_LOOKUP_REPLY_V2 = Showdown 가져오기 이름 → 사이트 행 (요청한 이름만 + 그 종들의 특성, V15).
  */
 (function () {
-  if (window.__NUO_TEAM_BUILDER_BRIDGE_V16__) return;
-  window.__NUO_TEAM_BUILDER_BRIDGE_V16__ = true;
+  if (window.__NUO_TEAM_BUILDER_BRIDGE_V17__) return;
+  window.__NUO_TEAM_BUILDER_BRIDGE_V17__ = true;
 
-  // 2026-11-30 사이트 챔피언스/9세대 모드 분리 — 도감 키에 모드 접미.
-  var KEY_POKE_LIST = '$spokemon_list.champions';
+  // 2026-11-30 사이트 챔피언스/9세대 모드 분리 — 도감 키에 모드 접미. 사이트 파티 화면은 모드 인자 없이 불러
+  // 기본값 gen9 키를 씀 (번들 `(t="gen9")=>…pokemon_list.${t}`) — /party 를 바로 열면 gen9 만 있음 (실측 2026-11-30).
+  // 계산기를 거쳐 오면 champions 만 먼저 있을 수 있어 둘 다 봄: 파티가 쓰는 gen9 먼저.
+  function pokeListOf(s) {
+    var a = s && s['$spokemon_list.gen9'];
+    if (Array.isArray(a) && a.length) return a;
+    return s && s['$spokemon_list.champions'];
+  }
 
   var MSG_EXT = 'nuo-team-ext';
   var MSG_BRIDGE = 'nuo-team-bridge';
@@ -76,7 +82,7 @@
       function tick() {
         var s = getNuxtState();
         if (s) {
-          var pl = s[KEY_POKE_LIST];
+          var pl = pokeListOf(s);
           if (Array.isArray(pl) && pl.length > 0) {
             pokeListEverReady = true;
             return resolve(true);
@@ -131,7 +137,7 @@
 
     if (hasSlug && hasBoth && !spriteFromDex) return slot;
 
-    var pokeList = state && state[KEY_POKE_LIST];
+    var pokeList = pokeListOf(state);
     if (!Array.isArray(pokeList) || pokeList.length === 0) {
       if (!spriteFromDex) return slot;
       var nP = Object.assign({}, poke);
@@ -263,7 +269,7 @@
     var rid = d.requestId != null ? String(d.requestId) : '';
     waitForPokeListReady(2000, 100).then(function () {
       var s = getNuxtState();
-      var list = s && s[KEY_POKE_LIST];
+      var list = pokeListOf(s);
       var rowMap = (s && s['$spokemon_dex.row_map']) || {};
       var rows = [];
       if (Array.isArray(list)) {
@@ -460,7 +466,7 @@
       var s = getNuxtState();
       var nx = window.__NUXT__ || {};
       var data = nx.data || (nx.payload && nx.payload.data) || {};
-      var list = s && s[KEY_POKE_LIST];
+      var list = pokeListOf(s);
       if (!Array.isArray(list)) {
         postInputReply('NUO_TEAM_LOOKUP_REPLY_V2', rid, { ok: false, error: 'bridge_state_missing' });
         return;
