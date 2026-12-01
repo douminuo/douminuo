@@ -24,6 +24,11 @@ for (const f of ['formatter.js', 'attackerFormOverride.js', 'slotAnalysis.js']) 
 }
 const names = koNamesForSmoke(ctx);
 
+// 사이트 2026-11-30 배율: ut = 타입도구·철주먹·이판사판·-스킨·달인의띠, mk = 주얼·우격다짐·애널리틱·고대활성. pr = 사이트 zt (pokeRound).
+const UT = 4915 / 4096;
+const MK = 5325 / 4096;
+const pr = (v, m) => ((((v * ((m * 4096) >>> 0)) >>> 0) + 2047) / 4096) >>> 0;
+
 function assert(cond, msg) {
   if (!cond) throw new Error(msg);
 }
@@ -60,14 +65,14 @@ assert(row[0].buffed === wantTough, 'tough claws buffed: got ' + row[0].buffed +
 assert(row[0].base === row[0].buffed, 'tough claws base equals buffed');
 assert(row[0].cls === 'physical', 'fire punch cls is physical');
 
-// 달인의띠·브레인포스: 약점 상정으로 buffed 만, 노말기는 제외
+// 달인의띠·브레인포스: 약점 상정으로 buffed 만, 노말기는 제외. 사이트 곱 순서 = 자속 → … → 달인의띠(4915/4096) → 브레인포스 (2026-11-30)
 const beltMon = { pokemon: { moves: [firePunch, { name: 'Body Slam', power: '85', damage_class: 'physical', type: 'Normal' }], stats: { attack: { real: 100 } } }, equipment: { name: 'Expert Belt' } };
 const belt = cmp(Object.assign({}, beltMon, { ability: null }), ['fire']);
 assert(belt[0].base === Math.floor(75 * 100 * 1.5), 'expert belt base: got ' + belt[0].base);
-assert(belt[0].buffed === Math.floor(75 * 100 * 1.5 * 1.2), 'expert belt buffed: got ' + belt[0].buffed);
+assert(belt[0].buffed === Math.floor(75 * 100 * (1.5 * (4915 / 4096))), 'expert belt buffed: got ' + belt[0].buffed);
 assert(belt[1].base === belt[1].buffed, 'expert belt skips normal move');
 const neuro = cmp(Object.assign({}, beltMon, { ability: { name: 'Neuroforce' } }), ['fire']);
-assert(neuro[0].buffed === Math.floor(75 * 100 * 1.5 * 1.2 * 1.25), 'belt + neuroforce buffed: got ' + neuro[0].buffed);
+assert(neuro[0].buffed === Math.floor(75 * 100 * (1.5 * (4915 / 4096) * 1.25)), 'belt + neuroforce buffed: got ' + neuro[0].buffed);
 
 // 타오르는불꽃: 불꽃기 실수치 ×1.5 는 buffed 만 (게임은 불꽃기를 받아야 켜짐). 사이트 실측 2026-11-13 히드런 특공 182 화염방사 = 36855.
 const flashFire = cmp(
@@ -103,14 +108,14 @@ const pg = cmp({ pokemon: { moves: [photon], stats: { attack: { real: 180 }, spe
 assert(pg[0].cls === 'physical', 'photon geyser atk>spa cls: got ' + pg[0].cls);
 
 const sheer = cmp(Object.assign({}, slot, { ability: { name: 'Sheer Force' } }), ['fire']);
-const wantSheer = Math.floor(Math.floor(75 * 1.3) * 100 * 1.5);
+const wantSheer = Math.floor(pr(75, MK) * 100 * 1.5);
 assert(sheer[0].buffed === wantSheer, 'sheer force buffed');
 assert(sheer[0].base === sheer[0].buffed, 'sheer base equals buffed');
 
 // 부가효과 여러 개(`secondaries: [...]`) 기술도 우격다짐 대상 — 불꽃엄니.
 const fireFang = { name: 'fire-fang', power: '65', damage_class: 'physical', type: 'Fire' };
 const sheerFang = cmp({ pokemon: { moves: [fireFang], stats: { attack: { real: 100 } } }, ability: { name: 'Sheer Force' } }, ['fire']);
-assert(sheerFang[0].buffed === Math.floor(Math.floor(65 * 1.3) * 100 * 1.5), 'sheer force + fire fang (secondaries[]): got ' + sheerFang[0].buffed);
+assert(sheerFang[0].buffed === Math.floor(pr(65, MK) * 100 * 1.5), 'sheer force + fire fang (secondaries[]): got ' + sheerFang[0].buffed);
 
 const firePunchKo = {
   name_kr: '불꽃펀치',
@@ -180,7 +185,7 @@ const rec = {
   ability: { name: 'Reckless' },
 };
 const recRow = cmp(rec, ['electric']);
-const wantRec = Math.floor(Math.floor(90 * 1.2) * 100 * 1.5);
+const wantRec = Math.floor(90 * UT * 100 * 1.5);
 assert(recRow[0].buffed === wantRec, 'reckless');
 assert(recRow[0].base === recRow[0].buffed, 'reckless no split');
 
@@ -239,7 +244,7 @@ const normSlot = {
   ability: { name: 'Normalize' },
 };
 const normRow = cmp(normSlot, ['normal']);
-const normWant = Math.floor(Math.floor(40 * 1.2) * 100 * 1.5);
+const normWant = Math.floor(40 * UT * 100 * 1.5);
 assert(normRow[0].buffed === normWant, 'normalize');
 assert(normRow[0].base === normRow[0].buffed, 'normalize no split');
 
@@ -332,7 +337,7 @@ assert(sharpRow[0].buffed === wantSharp, '예리함 + 드래곤클로(챔스 sli
 
 const doubleShockKo = { name: 'double-shock', name_kr: '전광쌍격', power: '120', damage_class: 'physical', type: 'Electric' };
 const fistRow = cmp({ pokemon: { moves: [doubleShockKo], stats: stats100 }, ability: { name: 'Iron Fist' } }, ['electric']);
-const wantFist = Math.floor(Math.floor(120 * 1.2) * 100 * 1.5);
+const wantFist = Math.floor(120 * UT * 100 * 1.5);
 assert(fistRow[0].buffed === wantFist, '철주먹 + 전광쌍격(챔스 punch): got ' + fistRow[0].buffed + ' want ' + wantFist);
 
 // 챔피언스 신규 메가 특성 (사이트 한글명으로 매칭).
@@ -379,14 +384,14 @@ assert(fireMane[0].buffed === Math.floor(Math.floor(90 * 1.5) * 100 * 1.5), '불
 
 const hyperVoice = { name: 'hyper-voice', power: '90', damage_class: 'special', type: 'Normal' };
 const dragonize = cmp({ pokemon: { moves: [hyperVoice], stats: stats100 }, ability: '드래곤스킨' }, ['water', 'dragon']);
-assert(dragonize[0].buffed === Math.floor(Math.floor(90 * 1.2) * 100 * 1.5), '드래곤스킨(드래곤 자속): got ' + dragonize[0].buffed);
+assert(dragonize[0].buffed === Math.floor(90 * UT * 100 * 1.5), '드래곤스킨(드래곤 자속): got ' + dragonize[0].buffed);
 
-// 사이트 계산창 실측 (2026-10-23): 실수치 = Lv50 SP32 무보정.
+// 사이트 계산창 실측 (2026-10-23, 우격다짐·이판사판은 2026-11-30 패치 뒤 다시 잼): 실수치 = Lv50 SP32 무보정.
 const one = (mv, atk, ab, types, extra) =>
   cmp(Object.assign({ pokemon: { moves: [mv], stats: { attack: { real: atk }, special_attack: { real: atk } } }, ability: ab }, extra || {}), types)[0];
-assert(one(fireFang, 154, '우격다짐', ['poison', 'ground']).buffed === 12936, '니드킹 우격다짐 불꽃엄니 = 사이트 12936');
+assert(one(fireFang, 154, '우격다짐', ['poison', 'ground']).buffed === 13090, '니드킹 우격다짐 불꽃엄니 = 사이트 13090');
 const flareBlitz = { name: 'flare-blitz', power: '120', damage_class: 'physical', type: 'Fire' };
-assert(one(flareBlitz, 136, '이판사판', ['fire', 'flying']).buffed === 29376, '리자몽 이판사판 플레어드라이브 = 사이트 29376');
+assert(one(flareBlitz, 136, '이판사판', ['fire', 'flying']).buffed === 29374, '리자몽 이판사판 플레어드라이브 = 사이트 29374');
 const icicleSpear = { name: 'icicle-spear', power: '25', damage_class: 'physical', type: 'Ice' };
 assert(one(icicleSpear, 147, '', ['water', 'ice']).buffed === 27560, '파르셀 고드름침 5타 = 사이트 27560');
 
@@ -401,8 +406,8 @@ const oriA = one(flareBlitz, 100, '진홍빛고동', ['fighting']);
 assert(oriA.base === 12000 && oriA.buffed === Math.floor(120 * 133 * 1.5), '진홍빛고동: ' + JSON.stringify(oriA));
 
 // 플레이트·주얼 (최종 d), 종 한정 도구 (실수치 ×2).
-assert(one(flareBlitz, 100, '', ['normal'], { equipment: '불구슬플레이트' }).buffed === Math.floor(120 * 100 * 1.2), '불구슬플레이트');
-assert(one(flareBlitz, 100, '', ['normal'], { equipment: '불꽃주얼' }).buffed === Math.floor(120 * 100 * 1.3), '불꽃주얼');
+assert(one(flareBlitz, 100, '', ['normal'], { equipment: '불구슬플레이트' }).buffed === Math.floor(120 * 100 * UT), '불구슬플레이트');
+assert(one(flareBlitz, 100, '', ['normal'], { equipment: '불꽃주얼' }).buffed === Math.floor(120 * 100 * MK), '불꽃주얼');
 const thunder = { name: 'thunderbolt', power: '90', damage_class: 'special', type: 'Electric' };
 const lbSlot = (nameKr) => cmp({ pokemon: { name_kr: nameKr, moves: [thunder], stats: stats100 }, equipment: '전기구슬' }, ['electric'])[0];
 assert(lbSlot('피카츄').buffed === Math.floor(90 * 200 * 1.5), '전기구슬 피카츄 특공 ×2');
@@ -417,10 +422,10 @@ assert(bpSlot({ ability: '천하장사' }).buffed === Math.floor(80 * 150 * 1.5)
 
 // 주얼 = 조건부 (한 번 쓰면 사라짐): base 미반영, buffed 만 ×1.3.
 const gem = cmp({ pokemon: { moves: [firePunch], stats: { attack: { real: 100 } } }, equipment: '불꽃주얼' }, ['fire'])[0];
-assert(gem.base === Math.floor(75 * 100 * 1.5) && gem.buffed === Math.floor(75 * 100 * (1.5 * 1.3)), '불꽃주얼 조건부: ' + JSON.stringify(gem));
+assert(gem.base === Math.floor(75 * 100 * 1.5) && gem.buffed === Math.floor(75 * 100 * (1.5 * MK)), '불꽃주얼 조건부: ' + JSON.stringify(gem));
 // 플레이트는 그대로 항시.
 const plate = cmp({ pokemon: { moves: [firePunch], stats: { attack: { real: 100 } } }, equipment: '불구슬플레이트' }, ['fire'])[0];
-assert(plate.base === plate.buffed && plate.base === Math.floor(75 * 100 * (1.5 * 1.2)), '플레이트 항시: ' + JSON.stringify(plate));
+assert(plate.base === plate.buffed && plate.base === Math.floor(75 * 100 * (1.5 * UT)), '플레이트 항시: ' + JSON.stringify(plate));
 // 슬로스타트 = 조건부: base 그대로, buffed = 공격 반감.
 const ss = cmp({ pokemon: { moves: [firePunch], stats: { attack: { real: 101 } } }, ability: '슬로스타트' }, ['normal'])[0];
 assert(ss.base === 75 * 101 && ss.buffed === 75 * 50, '슬로스타트 조건부: ' + JSON.stringify(ss));
@@ -438,7 +443,7 @@ const SPECIES_ITEMS = [
 const ORBS = [['금강옥', '디아루가', 'Steel'], ['백옥', '펄기아', 'Water'], ['백금옥', '기라티나', 'Ghost'], ['마음의물방울', '라티오스', 'Psychic'], ['마음의물방울', '라티아스', 'Psychic']];
 ORBS.forEach(([item, sp, t2]) => {
   [{ name: 'dragon-pulse', power: '85', damage_class: 'special', type: 'Dragon' }, { name: 'orb-' + t2, power: '85', damage_class: 'special', type: t2 }].forEach((m) => {
-    SPECIES_ITEMS.push([item, sp, m, ['dragon', t2.toLowerCase()], Math.floor(85 * 100 * (1.5 * 1.2)), Math.floor(85 * 100 * 1.5)]);
+    SPECIES_ITEMS.push([item, sp, m, ['dragon', t2.toLowerCase()], Math.floor(85 * 100 * (1.5 * UT)), Math.floor(85 * 100 * 1.5)]);
   });
 });
 SPECIES_ITEMS.forEach(([item, sp, m, types, want, wantOther]) => {
@@ -458,5 +463,34 @@ assert(one(flareBlitz, 100, '바위나르기', ['flying', 'dark']).buffed === 12
 // 1.4.0 사이코필드 = 1.3배 (9세대 필드 보정, 1.5배 아님): 사이코메이커 + 에스퍼 기술.
 const psySurge = one({ name: 'psychic', power: '90', damage_class: 'special', type: 'Psychic' }, 100, '사이코메이커', ['psychic']);
 assert(psySurge.buffed === Math.floor(90 * 100 * (1.5 * 1.3)), '사이코메이커 필드 1.3: ' + JSON.stringify(psySurge));
+
+// 사이트 실측 2026-11-30 (패치 뒤, 수비 = 잠만보, SP32 무보정). 조건부 특성은 사이트가 늘 켜므로 buffed 와 비교.
+const six = (h, a, b, c, d, sp) => ({ hp: { real: h }, attack: { real: a }, defense: { real: b }, special_attack: { real: c }, special_defense: { real: d }, speed: { real: sp } });
+const pz = six(160, 132, 122, 187, 127, 142); // 폴리곤Z
+const one6 = (mv, st, ab, types, item) => cmp({ pokemon: { moves: [mv], stats: st }, ability: ab, equipment: item || '' }, types)[0];
+const triAttack = { name: 'tri-attack', power: '80', damage_class: 'special', type: 'Normal' };
+const tbolt = { name: 'thunderbolt', power: '90', damage_class: 'special', type: 'Electric' };
+assert(one6(triAttack, pz, '애널라이즈', ['normal']).buffed === 29172, '폴리곤Z 애널리틱 트라이어택 = 사이트 29172');
+assert(one6(triAttack, pz, '고대활성', ['normal']).buffed === 29160, '폴리곤Z 고대활성(특공 최고) = 사이트 29160');
+assert(one6(tbolt, pz, '전기로바꾸기', ['normal']).buffed === 33660, '폴리곤Z 전기로바꾸기 10만볼트 = 사이트 33660');
+assert(one6(tbolt, pz, '잠복', ['normal']).buffed === 33660, '폴리곤Z 잠복 = 사이트 33660');
+const tinted = one6(tbolt, pz, '색안경', ['normal']);
+assert(tinted.base === 16830 && tinted.buffed === 33660, '색안경 = 사이트 16830(잠만보 등배) / 반감 상정 ×2: ' + JSON.stringify(tinted));
+const sylv = six(170, 117, 117, 162, 182, 112);
+assert(one6(hyperVoice, sylv, '페어리스킨', ['fairy']).buffed === 26242, '님피아 페어리스킨 하이퍼보이스 = 사이트 26242');
+assert(one6(hyperVoice, sylv, '드래곤스킨', ['fairy']).buffed === 17495, '님피아 드래곤스킨 하이퍼보이스 = 사이트 17495');
+const zard = six(153, 136, 130, 161, 137, 152);
+assert(one6({ name: 'high-jump-kick', power: '130', damage_class: 'physical', type: 'Fighting' }, zard, '이판사판', ['fire', 'flying']).buffed === 21215, '리자몽 이판사판 무릎차기(자폭) = 사이트 21215');
+assert(one6({ name: 'flamethrower', power: '90', damage_class: 'special', type: 'Fire' }, zard, '맹화', ['fire', 'flying'], '목탄').buffed === 39121, '리자몽 목탄 화염방사(맹화 HP⅓) = 사이트 39121');
+assert(one6(flareBlitz, zard, '맹화', ['fire', 'flying'], '힘의머리띠').buffed === 40386, '리자몽 힘의머리띠 플레어드라이브(맹화) = 사이트 40386');
+assert(one6({ name: 'mach-punch', power: '40', damage_class: 'physical', type: 'Fighting' }, six(180, 192, 115, 107, 117, 97), '철주먹', ['fighting']).buffed === 13823, '노보청 철주먹 마하펀치 = 사이트 13823');
+// 스나이퍼 = 급소 ×2.25 (사이트 급소 토글 실측 2026-11-30 리자몽 화염방사 48903 = floor(90×161×1.5×2.25)). 우리는 확정 급소기만.
+assert(one6({ name: 'storm-throw', power: '60', damage_class: 'physical', type: 'Fighting' }, zard, '스나이퍼', ['fire', 'flying']).base === Math.floor(60 * 136 * 2.25), '스나이퍼 + 확정 급소기');
+const facade = { name: 'facade', power: '70', damage_class: 'physical', type: 'Normal' };
+const guts = one6(facade, zard, '근성', ['normal']);
+assert(guts.base === 70 * 136 * 1.5 && guts.buffed === 70 * 204 * 1.5, '근성 = buffed 만 공격 ×1.5: ' + JSON.stringify(guts));
+const tox = one6(facade, zard, '독폭주', ['normal']);
+assert(tox.buffed === 105 * 136 * 1.5, '독폭주 = buffed 만 위력 ×1.5: ' + JSON.stringify(tox));
+assert(one6(tbolt, pz, '독폭주', ['normal']).buffed === 16830, '독폭주 = 특수기 제외');
 
 console.log('smoke-move-power: ok');

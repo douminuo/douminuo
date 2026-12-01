@@ -1,7 +1,9 @@
 /**
  * 결정력: 스마트누오 계산기 potential 이식 — floor(위력 u × 실수치 l × 최종배율 d) × 타수.
- *   u = 위력 특성(테크니션·태그·우격·-스킨·타입특성) 순차 floor, l = 실수치 특성·구애·종 한정 도구 순차 floor,
- *   d = 자속·생명의구슬·힘의머리띠·[맹화]·타입도구/플레이트/주얼·날씨·필드·급소·재앙·[달인의띠/브레인포스 — buffed 만] (floor 없이 곱).
+ *   u = 위력 특성(테크니션·태그·우격·애널리틱·타입특성) 순차 floor, 철주먹·이판사판·-스킨은 floor 뒤 ×4915/4096,
+ *   l = 실수치 특성·구애·종 한정 도구 순차 floor,
+ *   d = 자속·생명의구슬·힘의머리띠·[맹화]·타입도구/플레이트/주얼·날씨·필드·급소·재앙·[충전·달인의띠/브레인포스/색안경 — buffed 만] (floor 없이 곱).
+ *   배율 값 = 사이트 2026-11-30 패치 (타입도구 4915/4096, 주얼·우격다짐 5325/4096, 힘의머리띠 4505/4096).
  * computeMovePowers: { base, buffed, cls } — base 는 조건부 특성 효과 제외(표기용). cls 는 physical|special.
  * 한글 기술명·도구·특성 → koNames.js 해석기(names) — 사이트 표기 우선.
  * 맹화·모래의힘·선파워: HP·실제 날씨는 보지 않고 배율만 적용.
@@ -14,6 +16,7 @@
   'use strict';
 
   var SL = global.nuoSlotRead;
+  var FC = global.nuoFmtCommon;
 
   /** 한글 타입명 → PokeAPI type.name */
   var TYPE_KO_TO_EN = {
@@ -229,6 +232,7 @@
 
     // -스킨·노말스킨: 타입부터 바꿈 — 이후 타입 특성·도구·자속·날씨는 바뀐 타입 기준.
     var ateMul = 1;
+    // shortcut: 노말스킨은 사이트처럼 잠재파워·웨더볼 등 5개를 빼지 않음 — 챔피언스 사용자 생기면 (BACKLOG §7).
     if (ar.normalizeAllMoves) {
       moveTypeEn = 'normal';
       ateMul = num(ar.normalizePowerMul, 1.2);
@@ -249,14 +253,19 @@
     if (atkStat && ar.atkMulPhysical != null) lBase = Math.floor(lBase * num(ar.atkMulPhysical, 1));
     if (isSpec && ar.spaMulSpecial != null) lBase = Math.floor(lBase * num(ar.spaMulSpecial, 1));
     if (abTypeHit && ar.typedMulOnStat) lBase = Math.floor(lBase * num(ar.typedPowerMul, 1));
+    // powerMulRound (우격다짐·애널리틱·고대활성/쿼크차지): 사이트가 floor 대신 pokeRound(4096 고정소수점) — 2026-11-30.
+    function rmul(v, m) {
+      return ar.powerMulRound ? pokeRound(v, m) : Math.floor(v * m);
+    }
     var lBuffed = lBase;
     if (isSpec && ar.spaBoostInSun != null) lBuffed = Math.floor(lBuffed * num(ar.spaBoostInSun, 1.5));
     // 타오르는불꽃: 사이트는 늘 곱하지만 게임은 불꽃기를 받아야 켜짐 → buffed 만 (사용자 결정 2026-11-13).
     if (ar.condBoostType != null && moveTypeEn === String(ar.condBoostType).toLowerCase().trim()) {
       lBuffed = Math.floor(lBuffed * num(ar.condTypedStatMul, 1.5));
     }
-    if (atkStat && ar.condAtkMulPhysical != null) lBuffed = Math.floor(lBuffed * num(ar.condAtkMulPhysical, 1));
-    if (isSpec && ar.condSpaMulSpecial != null) lBuffed = Math.floor(lBuffed * num(ar.condSpaMulSpecial, 1));
+    // 조건부 실수치 (buffed 만): 근성(상태이상)·잠복(교체 직후 상대)·플러스/마이너스(더블 짝)·진홍빛고동·하드론엔진·슬로스타트·고대활성/쿼크차지.
+    if (atkStat && ar.condAtkMulPhysical != null) lBuffed = rmul(lBuffed, num(ar.condAtkMulPhysical, 1));
+    if (isSpec && ar.condSpaMulSpecial != null) lBuffed = rmul(lBuffed, num(ar.condSpaMulSpecial, 1));
     function itemStat(l) {
       if (atkStat && ir.atkMulPhysical != null) l =Math.floor(l * num(ir.atkMulPhysical, 1));
       if (isSpec && ir.spaMulSpecial != null) l = Math.floor(l * num(ir.spaMulSpecial, 1));
@@ -266,29 +275,43 @@
     lBuffed = itemStat(lBuffed);
 
     // === Step 5: 위력 u — 사이트 G() 처럼 배율마다 floor. 특성은 하나라 그 안 순서는 무관 ===
+    // 철주먹·이판사판·-스킨·노말스킨 = 사이트 aa: 위력 floor 를 다 끝낸 뒤 ×4915/4096 (정수화 없음, 2026-11-30).
     function powerG(c, buffed) {
+      var aa = 1;
       if (ar.powerMul != null && !ar.ifSheerForceMove) {
         var cap = ar.ifBasePowerAtMost;
         if (cap == null || c <= cap) c = Math.floor(c * num(ar.powerMul, 1));
       }
+      // boostIfMoveTags: all = 태그 전부, any = 태그 중 하나 (이판사판: 반동 또는 무릎차기류 자폭).
       var btags = ar.boostIfMoveTags;
-      if (btags && Array.isArray(btags.all) && btags.all.length) {
+      if (btags) {
         var tagOk = true;
+        var anyHit = false;
         var ti;
-        for (ti = 0; ti < btags.all.length; ti++) {
+        for (ti = 0; btags.all && ti < btags.all.length; ti++) {
           if (!tags[btags.all[ti]]) tagOk = false;
         }
+        for (ti = 0; btags.any && ti < btags.any.length; ti++) {
+          if (tags[btags.any[ti]]) anyHit = true;
+        }
+        if (btags.any && btags.any.length && !anyHit) tagOk = false;
         if (btags.physicalOnly && !isPhys) tagOk = false;
         if (btags.specialOnly && !isSpec) tagOk = false;
-        if (tagOk) c = Math.floor(c * num(btags.powerMul, 1));
+        if (tagOk && btags.afterFloor) aa *= num(btags.powerMul, 1);
+        else if (tagOk) c = Math.floor(c * num(btags.powerMul, 1));
       }
-      if (ar.ifSheerForceMove && tags.sheerForceEligible) c = Math.floor(c * num(ar.sheerForcePowerMul, 1.3));
+      // 일렉트릭빔은 부가효과 칸이 없지만 우격다짐 대상 (사이트·Showdown 같음, 2026-11-30)
+      if (ar.ifSheerForceMove && (tags.sheerForceEligible || moveId === 'electroshot')) c = rmul(c, num(ar.sheerForcePowerMul, 1.3));
+      // 조건부 위력 (buffed 만): 애널리틱(나중 행동)·독폭주(독, 물리)·열폭주(화상, 특수).
+      if (buffed && ar.condPowerMul != null && (!ar.condPowerClass || (ar.condPowerClass === 'physical' ? isPhys : isSpec))) {
+        c = rmul(c, num(ar.condPowerMul, 1));
+      }
       if (buffed && ar.sandForce && (moveTypeEn === 'ground' || moveTypeEn === 'rock' || moveTypeEn === 'steel')) {
         c = Math.floor(c * num(ar.sandForcePowerMul, 1.3));
       }
-      if (ateMul !== 1) c = Math.floor(c * ateMul);
+      if (ateMul !== 1) aa *= ateMul;
       if (abTypeHit && !ar.typedMulOnStat) c = Math.floor(c * num(ar.typedPowerMul, 1));
-      return c;
+      return c * aa;
     }
 
     // === Step 6: 최종 배율 d — floor 없이 곱. 부동소수 결과를 사이트와 맞추려고 곱하는 순서도 사이트대로 ===
@@ -304,6 +327,7 @@
     function finalMul(buffed) {
       var d = 1;
       // 변환자재/리베로: 자연 타입이 안 맞아도 buffed 에서는 자속(자연 STAB 이면 이미 true 라 중복 안 됨).
+      // 사이트는 base 에도 자속 (2026-11-30) — 등장 후 첫 기술만이라 buffed 만 유지 (사용자 결정 2026-11-30).
       if (stab || (buffed && ar.alwaysStab === true)) d *= num(ar.stabMul, 1.5);
       if (ir.finalDamageMul != null) d *= num(ir.finalDamageMul, 1);
       if (isPhys && ir.powerMulPhysical != null) d *= num(ir.powerMulPhysical, 1);
@@ -322,17 +346,21 @@
       if (wm != null) d *= wm;
       var tm = buffed && TERRAIN_TYPE_POWER_MUL[terrainKey] && TERRAIN_TYPE_POWER_MUL[terrainKey][moveTypeEn];
       if (tm) d *= tm;
-      if (tags.alwaysCrit) d *= CRIT_POWER_MUL;
-      // 재앙의검/구슬: 사이트 support 와 같은 자리. 포톤게이저는 유효 물리/특수 기준.
+      // 스나이퍼(critMul) = 급소 ×2.25 (사이트 gebso 와 같은 자리)
+      if (tags.alwaysCrit) d *= num(ar.critMul, CRIT_POWER_MUL);
+      // 재앙의검/구슬: 옛 사이트 support 자리. 2026-11-30 사이트는 결정력에서 빼고 수비 실수치 ×0.75 로 옮겼지만
+      // 쓰는 쪽 화력이 오르는 게 맞아 유지 (사용자 결정 2026-11-30). 포톤게이저는 유효 물리/특수 기준.
       if (isPhys && ar.movePowerFoeDefenseRuinMul != null) d *= num(ar.movePowerFoeDefenseRuinMul, 1);
       if (isSpec && ar.movePowerFoeSpDefenseRuinMul != null) d *= num(ar.movePowerFoeSpDefenseRuinMul, 1);
-      // 달인의띠·브레인포스: 효과가 굉장할 때만 → 상성표 없이 "약점 상정"으로 buffed 만 (사이트 결정력엔 없음,
-      // 데미지에서만 약점일 때 ×1.2 — 실측 2026-11-10, 사용자 결정). 노말은 약점을 찌를 수 없어 제외. 약점 배율 자체는 안 곱함.
-      // shortcut: 사이트 결정력에 없는 값이라 곱 순서를 맞춰 볼 대상이 없음 (REA 2026-11-13) — 데미지 표시를 넣게 되면 smogon 순서(최종 배율은 자속·상성 뒤 pokeRound)로.
-      var seMul = (ir.superEffectiveMul != null ? num(ir.superEffectiveMul, 1) : 1) *
-        (ar.superEffectiveMul != null ? num(ar.superEffectiveMul, 1) : 1);
-      // 1.5×1.2 = 1.7999… 로 floor 가 1 모자라는 것 방지 — 사이트에 없는 값이라 이 경우만 반올림해 정리.
-      if (buffed && moveTypeEn !== 'normal' && seMul !== 1) d = Math.round(d * seMul * 1e9) / 1e9;
+      // 전기로바꾸기·풍력발전 = 충전 상태 전기기 ×2. 맞아야 켜짐 → buffed 만 (사이트는 늘 켬, 2026-11-30).
+      if (buffed && ar.condFinalType != null && moveTypeEn === String(ar.condFinalType).toLowerCase()) d *= num(ar.condFinalMul, 1);
+      // 달인의띠·브레인포스(효과가 굉장할 때)·색안경(효과가 별로일 때): 상성표가 없어 "약점/반감 상정"으로 buffed 만 (사용자 결정 2026-11-10·2026-11-30).
+      // 사이트 potential 은 수비 상성을 보고 같은 자리(도우미 뒤)에 곱함 — 달인의띠 ×4915/4096, 브레인포스 ×1.25, 색안경 ×2. 노말은 약점을 찌를 수 없어 앞 둘에서 제외.
+      if (buffed && moveTypeEn !== 'normal') {
+        if (ir.superEffectiveMul != null) d *= num(ir.superEffectiveMul, 1);
+        if (ar.superEffectiveMul != null) d *= num(ar.superEffectiveMul, 1);
+      }
+      if (buffed && ar.resistedMul != null) d *= num(ar.resistedMul, 1);
       return d;
     }
 
@@ -372,6 +400,16 @@
     var speciesTypesEn = c.types;
     var itemRule = c.itemRule;
     var abilityRule = c.ability ? c.ability.rule : null;
+    // 고대활성·쿼크차지: 공격 또는 특공이 최고 능력치일 때만 그 실수치 ×5325/4096 (buffed — 쾌청·필드·부스트에너지 필요).
+    // 사이트는 쓰는 공격 실수치에 늘 곱함 (boostedStat 강제, 2026-11-30) — 게임대로 최고 능력치 판정 (내구력과 같은 함수).
+    if (abilityRule && abilityRule.condHighestStatMul != null) {
+      var hi = FC.highestAtkFamilyLetter(c.real);
+      abilityRule = Object.assign({}, abilityRule, {
+        condAtkMulPhysical: hi === 'A' ? abilityRule.condHighestStatMul : null,
+        condSpaMulSpecial: hi === 'C' ? abilityRule.condHighestStatMul : null,
+        powerMulRound: true,
+      });
+    }
     var atk = c.power.atk;
     var spa = c.power.spa;
     var def = c.power.def;

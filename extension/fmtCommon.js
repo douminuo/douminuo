@@ -27,8 +27,29 @@
     return false;
   }
 
+  /**
+   * 고대활성·쿼크차지가 올리는 능력치: 공격·방어·특공·특방·스피드 중 최고, 동률이면 이 순서 앞쪽 (게임 규칙).
+   * realByLetter = { A, B, C, D, S } 실수치. 하나라도 비면 '' (배율 없음). 내구력·결정력 공용.
+   */
+  function highestAtkFamilyLetter(realByLetter) {
+    var order = 'ABCDS';
+    var win = '';
+    var maxV = -Infinity;
+    var i;
+    for (i = 0; i < order.length; i++) {
+      var v = realByLetter && realByLetter[order.charAt(i)];
+      if (v == null || isNaN(v)) return '';
+      if (v > maxV) {
+        maxV = v;
+        win = order.charAt(i);
+      }
+    }
+    return win;
+  }
+
   g.nuoFmtCommon = {
     normalizeMatchKey: normalizeMatchKey,
     ruleFitsSpecies: ruleFitsSpecies,
+    highestAtkFamilyLetter: highestAtkFamilyLetter,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : self);
