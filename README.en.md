@@ -1,4 +1,4 @@
-# Douminuo (Chrome extension v2.0.2)
+# Douminuo (Chrome extension v2.0.3)
 
 [한국어](README.md) | **English**
 

@@ -3,8 +3,8 @@
  * NUO_TEAM_SLOTS_REPLY = 도감 보강한 슬롯 복제본만. 채워짐·일러스트 판정은 콘텐츠 쪽 slotRead.js (teamBuilderShared).
  */
 (function () {
-  if (window.__NUO_TEAM_BUILDER_BRIDGE_V12__) return;
-  window.__NUO_TEAM_BUILDER_BRIDGE_V12__ = true;
+  if (window.__NUO_TEAM_BUILDER_BRIDGE_V12_1__) return;
+  window.__NUO_TEAM_BUILDER_BRIDGE_V12_1__ = true;
 
   var MSG_EXT = 'nuo-team-ext';
   var MSG_BRIDGE = 'nuo-team-bridge';
@@ -71,7 +71,7 @@
       function tick() {
         var s = getNuxtState();
         if (s) {
-          var pl = s['$spokemon_list'];
+          var pl = s['$spokemon_list.champions'];
           if (Array.isArray(pl) && pl.length > 0) {
             pokeListEverReady = true;
             return resolve(true);
@@ -126,7 +126,7 @@
 
     if (hasSlug && hasBoth && !spriteFromDex) return slot;
 
-    var pokeList = state && state['$spokemon_list'];
+    var pokeList = state && state['$spokemon_list.champions'];
     if (!Array.isArray(pokeList) || pokeList.length === 0) {
       if (!spriteFromDex) return slot;
       var nP = Object.assign({}, poke);

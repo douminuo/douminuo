@@ -16,14 +16,15 @@
  * 메시지 타입 V31: 확장 새로고침 후 페이지에 남은 옛 bridge(V30 수신)가 새 모양을 먼저 해석하지 않게.
  */
 (function () {
-  if (window.__NUO_CALC_BRIDGE_V45__) return;
-  window.__NUO_CALC_BRIDGE_V45__ = true;
+  if (window.__NUO_CALC_BRIDGE_V45_1__) return;
+  window.__NUO_CALC_BRIDGE_V45_1__ = true;
 
-  var KEY_POKE_LIST = '$spokemon_list';
-  var KEY_ATT = '$scalculator.attacker';
-  var KEY_DEF = '$scalculator.defender';
-  var KEY_SPEED_ATT = '$sspeed.attacker';
-  var KEY_SPEED_DEF = '$sspeed.defender';
+  // 2026-11-30 사이트 챔피언스/9세대 모드 분리 — 키에 모드 접미 (9세대 라우트는 확장 대상 아님).
+  var KEY_POKE_LIST = '$spokemon_list.champions';
+  var KEY_ATT = '$scalculator.champions.attacker';
+  var KEY_DEF = '$scalculator.champions.defender';
+  var KEY_SPEED_ATT = '$sspeed.champions.attacker';
+  var KEY_SPEED_DEF = '$sspeed.champions.defender';
 
   var applyQueue = [];
   var applyBusy = false;
