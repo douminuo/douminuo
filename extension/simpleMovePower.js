@@ -278,6 +278,8 @@
     // 철주먹·이판사판·-스킨·노말스킨 = 사이트 aa: 위력 floor 를 다 끝낸 뒤 ×4915/4096 (정수화 없음, 2026-11-30).
     function powerG(c, buffed) {
       var aa = 1;
+      // 객기 = 상태이상이면 위력 2배 — 상태이상 상정 특성(근성·독폭주)의 buffed 만. 사이트는 smogon moveBP(140)를 위력 E 로 받으므로 다른 위력 보정보다 먼저.
+      if (buffed && ar.impliesStatus && moveId === 'facade') c *= 2;
       if (ar.powerMul != null && !ar.ifSheerForceMove) {
         var cap = ar.ifBasePowerAtMost;
         if (cap == null || c <= cap) c = Math.floor(c * num(ar.powerMul, 1));

@@ -1,5 +1,5 @@
 {
-  "version": 22,
+  "version": 23,
   "items": {
     "choice-band": {
       "atkMulPhysical": 1.5,
@@ -873,6 +873,7 @@
       "nameKo": "애널라이즈"
     },
     "toxic-boost": {
+      "impliesStatus": true,
       "condPowerMul": 2,
       "condPowerClass": "physical",
       "nameKo": "독폭주"
@@ -887,6 +888,7 @@
       "nameKo": "열폭주"
     },
     "guts": {
+      "impliesStatus": true,
       "condAtkMulPhysical": 1.5,
       "nameKo": "근성"
     },

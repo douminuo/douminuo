@@ -488,9 +488,9 @@ assert(one6({ name: 'mach-punch', power: '40', damage_class: 'physical', type: '
 assert(one6({ name: 'storm-throw', power: '60', damage_class: 'physical', type: 'Fighting' }, zard, '스나이퍼', ['fire', 'flying']).base === Math.floor(60 * 136 * 2.25), '스나이퍼 + 확정 급소기');
 const facade = { name: 'facade', power: '70', damage_class: 'physical', type: 'Normal' };
 const guts = one6(facade, zard, '근성', ['normal']);
-assert(guts.base === 70 * 136 * 1.5 && guts.buffed === 70 * 204 * 1.5, '근성 = buffed 만 공격 ×1.5: ' + JSON.stringify(guts));
+assert(guts.base === 70 * 136 * 1.5 && guts.buffed === 140 * 204 * 1.5, '근성 = buffed 만 공격 ×1.5 + 객기 ×2: ' + JSON.stringify(guts));
 const tox = one6(facade, zard, '독폭주', ['normal']);
-assert(tox.buffed === 140 * 136 * 1.5, '독폭주 = buffed 만 위력 ×2 (챔피언스): ' + JSON.stringify(tox));
+assert(tox.base === 70 * 136 * 1.5 && tox.buffed === 280 * 136 * 1.5, '독폭주 ×2 + 객기 상태이상 ×2 = buffed 만 ×4: ' + JSON.stringify(tox));
 assert(one6(tbolt, pz, '독폭주', ['normal']).buffed === 16830, '독폭주 = 특수기 제외');
 // 특상 = 등장 시 특공 +1 → 상시 특공 ×1.5 (사이트 목록엔 아직 없음, 사용자 결정 2026-12-01)
 const so = one6(tbolt, pz, '특상', ['normal']);
