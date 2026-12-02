@@ -1,4 +1,4 @@
-# Douminuo (Chrome extension v2.0.2)
+# Douminuo (Chrome extension v2.1.0)
 
 [한국어](README.md) | **English**
 
@@ -19,8 +19,10 @@
 - Your Pokémon's speed tier: which base Speed values it outspeeds
 - Save sets and teams to the Box and load them later
 - Auto-fill your Pokémon into the damage calculator
+- Copy a damage calc result as one line of text
+- Type matchup charts for your team, defensive and offensive
 - Copy your team or a single set as text to post elsewhere
-- Export in English, in Pokémon Showdown / PokePaste format
+- Export in English, in Pokémon Showdown / PokePaste format, and import Showdown text into the Box
 
 ---
 
@@ -64,6 +66,14 @@ Shows Power and bulk for every Pokémon on your team and updates them as the tea
 
 Shows which base Speed values your Pokémon outspeeds, based on the current regulation's speed tiers, and updates as you change its stats.
 
+### Team type matchups
+
+<img src="assets/readme/07-party-matchup.png" alt="Team type matchups" style="max-width: 100%; height: auto;" />
+
+Click the **Matchup (상성)** button in the middle of the page to see type matchups for your whole team.
+- **Defense (방어):** how many of your Pokémon are weak to or resist each type, with shared weaknesses highlighted. Abilities like Levitate and Thick Fat are taken into account.
+- **Offense (공격):** for each opposing type combination (dual types included), how many of your Pokémon can hit it super-effectively. Hover a cell to see which ones; click a cell to switch to the Pokémon of that type combination that are legal in the current regulation.
+
 ### Saving and loading sets and teams
 
 <img src="assets/readme/04-box.webp" alt="Box" style="max-width: 100%; height: auto;" />
@@ -73,12 +83,24 @@ Click the **Box (박스)** button in the middle of the page to open it and load 
 
 The Box holds up to 100 sets and 20 teams.
 
+### Showdown text import
+
+<img src="assets/readme/06-showdown-import.webp" alt="Showdown text import" style="max-width: 100%; height: auto;" />
+
+Use the import button at the top right of the Box to paste Pokémon Showdown / PokePaste text and save it as a set or a team.
+
 ### Damage calculator auto-fill
 
 <img src="assets/readme/01-calc-auto-fill.webp" alt="Damage calculator auto-fill" style="max-width: 100%; height: auto;" />
 
 Quickly puts any Pokémon from your team into the damage calculator.
 You can also pick a set you saved in the Box.
+
+### Copying a calc result
+
+<img src="assets/readme/08-calc-result-copy.png" alt="Copying a calc result" style="max-width: 100%; height: auto;" />
+
+Click the copy icon next to a damage calc result to copy it as one line of text.
 
 ### Set text export
 

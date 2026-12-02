@@ -10,6 +10,7 @@
 | `configs/calc.js` | `calc-demo.webp` | 계산기 "내 파티" 공격·수비 자동 입력 |
 | `configs/speed.js` | `speed-demo.webp` | 스피드 패널 호버 → 스피드표 펼치기 |
 | `configs/copy.js` | `copy-demo.webp` | 파티 텍스트 복사 → 메모장 붙여넣기 (녹화 2개 이어 붙임) |
+| `configs/import.js` | `import-demo.webp` | 박스 가져오기 → Showdown 붙여넣기 → 파티 저장 → 불러오기 |
 
 ## 준비
 
@@ -40,7 +41,7 @@
 3. **설정 파일** — `configs/box.js` 를 복사해 `points`·`cursor`·`clicks`·`views`·`camera`·`trim` 을 채운다.
 4. **렌더** — `node scripts/demo-video/render.js configs/<이름>.js`
    - **README 용 고화질**: `node scripts/demo-video/render.js configs/<이름>.js hq assets/readme/<파일>.webp` — 1080×720(1.5배), 품질 90, 글자용 프리셋. 용량 3~8MB (커뮤니티 업로드용 기본 720×480 은 1~2MB).
-     README 매핑: box → `04-box`, calc → `01-calc-auto-fill`, speed → `03-speed-table`, copy → `05-text-copy`.
+     README 매핑: box → `04-box`, calc → `01-calc-auto-fill`, speed → `03-speed-table`, copy → `05-text-copy`, import → `06-showdown-import`.
 
 ## 설정 옵션 (필요할 때만)
 

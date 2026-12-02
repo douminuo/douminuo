@@ -61,6 +61,7 @@
 - **[https://smartnuo.com](https://smartnuo.com) / [https://www.smartnuo.com](https://www.smartnuo.com)**
   - 샘플 복사의 **URL** 항목을 켠 경우, 복사할 파티·샘플의 공유 링크를 만들기 위해 해당 데이터를 스마트누오 공유 API 에 전송합니다(사이트의 공유 기능과 동일한 요청). URL 항목을 끄면 이 요청은 발생하지 않습니다.
   - 확장 프로그램의 UI 폰트(에스코어드림) 파일(`/font/SCDream/`)을 로드하기 위해 사용합니다. 사용자 데이터는 전송되지 않으며, 폰트 파일은 정적 공개 리소스입니다.
+  - 파티 상성 창에 표시할 포켓몬 이미지를 스마트누오의 이미지 주소에서 불러옵니다. 사용자 데이터는 전송되지 않습니다.
 - **[https://pokeapi.co](https://pokeapi.co)**
   - 확장에 내장된 데이터에 없는 포켓몬 타입(신규 폼 등)을 조회하기 위해 사용합니다. PokéAPI는 인증이 필요 없는 공개 API입니다.
 - **[https://raw.githubusercontent.com](https://raw.githubusercontent.com)** (PokéAPI 공개 이미지 저장소)
