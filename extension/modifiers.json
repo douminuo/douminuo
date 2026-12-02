@@ -1,12 +1,12 @@
 {
-  "version": 20,
+  "version": 21,
   "items": {
     "choice-band": {
       "atkMulPhysical": 1.5,
       "nameKo": "구애머리띠"
     },
     "expert-belt": {
-      "superEffectiveMul": 1.2,
+      "superEffectiveMul": 1.199951171875,
       "nameKo": "달인의띠"
     },
     "choice-specs": {
@@ -18,101 +18,101 @@
       "nameKo": "생명의구슬"
     },
     "muscle-band": {
-      "powerMulPhysical": 1.1,
+      "powerMulPhysical": 1.099853515625,
       "nameKo": "힘의머리띠"
     },
     "wise-glasses": {
-      "powerMulSpecial": 1.1,
+      "powerMulSpecial": 1.099853515625,
       "nameKo": "박식안경"
     },
     "silk-scarf": {
       "boostType": "normal",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "실크스카프"
     },
     "charcoal": {
       "boostType": "fire",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "목탄"
     },
     "mystic-water": {
       "boostType": "water",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "신비의물방울"
     },
     "magnet": {
       "boostType": "electric",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "자석"
     },
     "miracle-seed": {
       "boostType": "grass",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "기적의씨"
     },
     "never-melt-ice": {
       "boostType": "ice",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "녹지않는얼음"
     },
     "black-belt": {
       "boostType": "fighting",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "검은띠"
     },
     "poison-barb": {
       "boostType": "poison",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "독바늘"
     },
     "soft-sand": {
       "boostType": "ground",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "부드러운모래"
     },
     "sharp-beak": {
       "boostType": "flying",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "예리한부리"
     },
     "twisted-spoon": {
       "boostType": "psychic",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "휘어진스푼"
     },
     "silver-powder": {
       "boostType": "bug",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "은빛가루"
     },
     "hard-stone": {
       "boostType": "rock",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "딱딱한돌"
     },
     "spell-tag": {
       "boostType": "ghost",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "저주의부적"
     },
     "dragon-fang": {
       "boostType": "dragon",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "용의이빨"
     },
     "black-glasses": {
       "boostType": "dark",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "검은안경"
     },
     "metal-coat": {
       "boostType": "steel",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "금속코트"
     },
     "fairy-feather": {
       "boostType": "fairy",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "요정의깃털"
     },
     "assault-vest": {
@@ -159,194 +159,194 @@
     },
     "iron-plate": {
       "boostType": "steel",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "강철플레이트"
     },
     "icicle-plate": {
       "boostType": "ice",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "고드름플레이트"
     },
     "dread-plate": {
       "boostType": "dark",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "공포플레이트"
     },
     "earth-plate": {
       "boostType": "ground",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "대지플레이트"
     },
     "toxic-plate": {
       "boostType": "poison",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "맹독플레이트"
     },
     "splash-plate": {
       "boostType": "water",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "물방울플레이트"
     },
     "flame-plate": {
       "boostType": "fire",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "불구슬플레이트"
     },
     "insect-plate": {
       "boostType": "bug",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "비단벌레플레이트"
     },
     "stone-plate": {
       "boostType": "rock",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "암석플레이트"
     },
     "draco-plate": {
       "boostType": "dragon",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "용의플레이트"
     },
     "zap-plate": {
       "boostType": "electric",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "우뢰플레이트"
     },
     "spooky-plate": {
       "boostType": "ghost",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "원령플레이트"
     },
     "mind-plate": {
       "boostType": "psychic",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "이상한플레이트"
     },
     "pixie-plate": {
       "boostType": "fairy",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "정령플레이트"
     },
     "fist-plate": {
       "boostType": "fighting",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "주먹플레이트"
     },
     "meadow-plate": {
       "boostType": "grass",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "초록플레이트"
     },
     "sky-plate": {
       "boostType": "flying",
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "nameKo": "푸른하늘플레이트"
     },
     "steel-gem": {
       "boostType": "steel",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "강철주얼"
     },
     "fighting-gem": {
       "boostType": "fighting",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "격투주얼"
     },
     "ghost-gem": {
       "boostType": "ghost",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "고스트주얼"
     },
     "normal-gem": {
       "boostType": "normal",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "노말주얼"
     },
     "poison-gem": {
       "boostType": "poison",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "독주얼"
     },
     "dragon-gem": {
       "boostType": "dragon",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "드래곤주얼"
     },
     "ground-gem": {
       "boostType": "ground",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "땅주얼"
     },
     "water-gem": {
       "boostType": "water",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "물주얼"
     },
     "rock-gem": {
       "boostType": "rock",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "바위주얼"
     },
     "bug-gem": {
       "boostType": "bug",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "벌레주얼"
     },
     "fire-gem": {
       "boostType": "fire",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "불꽃주얼"
     },
     "flying-gem": {
       "boostType": "flying",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "비행주얼"
     },
     "dark-gem": {
       "boostType": "dark",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "악주얼"
     },
     "ice-gem": {
       "boostType": "ice",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "얼음주얼"
     },
     "psychic-gem": {
       "boostType": "psychic",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "에스퍼주얼"
     },
     "electric-gem": {
       "boostType": "electric",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "전기주얼"
     },
     "fairy-gem": {
       "boostType": "fairy",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "페어리주얼"
     },
     "grass-gem": {
       "boostType": "grass",
-      "typedPowerMul": 1.3,
+      "typedPowerMul": 1.300048828125,
       "boostConditional": true,
       "nameKo": "풀주얼"
     },
@@ -378,7 +378,7 @@
         "dragon",
         "steel"
       ],
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "speciesKo": [
         "디아루가"
       ],
@@ -389,7 +389,7 @@
         "dragon",
         "steel"
       ],
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "speciesKo": [
         "디아루가"
       ],
@@ -400,7 +400,7 @@
         "dragon",
         "water"
       ],
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "speciesKo": [
         "펄기아"
       ],
@@ -411,7 +411,7 @@
         "dragon",
         "water"
       ],
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "speciesKo": [
         "펄기아"
       ],
@@ -422,7 +422,7 @@
         "dragon",
         "ghost"
       ],
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "speciesKo": [
         "기라티나"
       ],
@@ -433,7 +433,7 @@
         "dragon",
         "ghost"
       ],
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "speciesKo": [
         "기라티나"
       ],
@@ -444,7 +444,7 @@
         "dragon",
         "psychic"
       ],
-      "typedPowerMul": 1.2,
+      "typedPowerMul": 1.199951171875,
       "speciesKo": [
         "라티아스",
         "라티오스"
@@ -497,7 +497,6 @@
         "all": [
           "contact"
         ],
-        "physicalOnly": true,
         "powerMul": 1.3
       },
       "nameKo": "단단한발톱"
@@ -508,7 +507,8 @@
           "punch"
         ],
         "physicalOnly": true,
-        "powerMul": 1.2
+        "powerMul": 1.199951171875,
+        "afterFloor": true
       },
       "nameKo": "철주먹"
     },
@@ -560,15 +560,18 @@
     },
     "sheer-force": {
       "ifSheerForceMove": true,
-      "sheerForcePowerMul": 1.3,
-      "nameKo": "우격다짐"
+      "sheerForcePowerMul": 1.300048828125,
+      "nameKo": "우격다짐",
+      "powerMulRound": true
     },
     "reckless": {
       "boostIfMoveTags": {
-        "all": [
-          "recoil"
+        "any": [
+          "recoil",
+          "crash"
         ],
-        "powerMul": 1.2
+        "powerMul": 1.199951171875,
+        "afterFloor": true
       },
       "nameKo": "이판사판"
     },
@@ -624,7 +627,8 @@
     "fire-mane": {
       "boostType": "fire",
       "typedPowerMul": 1.5,
-      "nameKo": "불꽃의갈기"
+      "nameKo": "불꽃의갈기",
+      "typedMulOnStat": true
     },
     "steelworker": {
       "boostType": "steel",
@@ -729,32 +733,32 @@
     },
     "aerilate": {
       "ateType": "flying",
-      "atePowerMul": 1.2,
+      "atePowerMul": 1.199951171875,
       "nameKo": "스카이스킨"
     },
     "dragonize": {
       "ateType": "dragon",
-      "atePowerMul": 1.2,
+      "atePowerMul": 1.199951171875,
       "nameKo": "드래곤스킨"
     },
     "pixilate": {
       "ateType": "fairy",
-      "atePowerMul": 1.2,
+      "atePowerMul": 1.199951171875,
       "nameKo": "페어리스킨"
     },
     "refrigerate": {
       "ateType": "ice",
-      "atePowerMul": 1.2,
+      "atePowerMul": 1.199951171875,
       "nameKo": "프리즈스킨"
     },
     "galvanize": {
       "ateType": "electric",
-      "atePowerMul": 1.2,
+      "atePowerMul": 1.199951171875,
       "nameKo": "일렉트릭스킨"
     },
     "normalize": {
       "normalizeAllMoves": true,
-      "normalizePowerMul": 1.2,
+      "normalizePowerMul": 1.199951171875,
       "nameKo": "노말스킨"
     },
     "parental-bond": {
@@ -787,13 +791,15 @@
       "bulkHighestOfAtkFamily": true,
       "bulkHighestDefMul": 1.3,
       "bulkHighestSpdMul": 1.3,
-      "nameKo": "고대활성"
+      "nameKo": "고대활성",
+      "condHighestStatMul": 1.300048828125
     },
     "quark-drive": {
       "bulkHighestOfAtkFamily": true,
       "bulkHighestDefMul": 1.3,
       "bulkHighestSpdMul": 1.3,
-      "nameKo": "쿼크차지"
+      "nameKo": "쿼크차지",
+      "condHighestStatMul": 1.300048828125
     },
     "embody-aspect": {
       "bulkEmbodyAspect": true,
@@ -860,6 +866,56 @@
       "bulkHpLossFrac": 0.125,
       "bulkConditional": true,
       "nameKo": "탈"
+    },
+    "analytic": {
+      "condPowerMul": 1.300048828125,
+      "powerMulRound": true,
+      "nameKo": "애널라이즈"
+    },
+    "toxic-boost": {
+      "condPowerMul": 1.5,
+      "condPowerClass": "physical",
+      "nameKo": "독폭주"
+    },
+    "flare-boost": {
+      "condPowerMul": 1.5,
+      "condPowerClass": "special",
+      "nameKo": "열폭주"
+    },
+    "guts": {
+      "condAtkMulPhysical": 1.5,
+      "nameKo": "근성"
+    },
+    "stakeout": {
+      "condAtkMulPhysical": 2,
+      "condSpaMulSpecial": 2,
+      "nameKo": "잠복"
+    },
+    "plus": {
+      "condSpaMulSpecial": 1.5,
+      "nameKo": "플러스"
+    },
+    "minus": {
+      "condSpaMulSpecial": 1.5,
+      "nameKo": "마이너스"
+    },
+    "electromorphosis": {
+      "condFinalType": "electric",
+      "condFinalMul": 2,
+      "nameKo": "전기로바꾸기"
+    },
+    "wind-power": {
+      "condFinalType": "electric",
+      "condFinalMul": 2,
+      "nameKo": "풍력발전"
+    },
+    "tinted-lens": {
+      "resistedMul": 2,
+      "nameKo": "색안경"
+    },
+    "sniper": {
+      "critMul": 2.25,
+      "nameKo": "스나이퍼"
     }
   }
 }

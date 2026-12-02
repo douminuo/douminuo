@@ -27,22 +27,7 @@
   function protoQuarkBulkMul(realByLetter, ar) {
     var dM = ar && ar.bulkHighestDefMul != null ? numBulkMul(ar.bulkHighestDefMul, 1.3) : 1.3;
     var sM = ar && ar.bulkHighestSpdMul != null ? numBulkMul(ar.bulkHighestSpdMul, 1.3) : 1.3;
-    var order = ['A', 'B', 'C', 'D', 'S'];
-    var maxV = -Infinity;
-    var i;
-    for (i = 0; i < order.length; i++) {
-      var v = realByLetter[order[i]];
-      if (v == null || isNaN(v)) return { def: 1, spd: 1 };
-      if (v > maxV) maxV = v;
-    }
-    var win = 'S';
-    for (i = 0; i < order.length; i++) {
-      var L = order[i];
-      if (realByLetter[L] === maxV) {
-        win = L;
-        break;
-      }
-    }
+    var win = FC.highestAtkFamilyLetter(realByLetter);
     if (win === 'B') return { def: dM, spd: 1 };
     if (win === 'D') return { def: 1, spd: sM };
     return { def: 1, spd: 1 };

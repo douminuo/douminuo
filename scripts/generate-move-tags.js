@@ -205,6 +205,8 @@ function buildTagsForMoveBody(body) {
   const tags = parseFlagsObject(body);
   const cat = parseCategory(body);
   if (hasRecoil(body)) tags.recoil = true;
+  // 무릎차기류 (빗나가면 자해) — 이판사판 대상 (사이트 potential 이 recoil || hasCrashDamage, 2026-11-30)
+  if (/\bhasCrashDamage:\s*true\b/.test(body)) tags.crash = true;
   if ((cat === 'Physical' || cat === 'Special') && hasSecondaryBlock(body)) {
     tags.sheerForceEligible = true;
   }
