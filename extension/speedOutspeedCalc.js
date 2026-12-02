@@ -365,7 +365,7 @@
       }
       var titleText =
         (regulationSpeedMeta && regulationSpeedMeta.title) ||
-        '포켓몬 챔피언스 「레귤레이션 M-C」 출전 가능 포켓몬 스피드표';
+        '포켓몬 챔피언스 「레귤레이션 M-D」 출전 가능 포켓몬 스피드표';
       pop.setAttribute('title', titleText);
       pop.setAttribute('aria-label', titleText);
       if (titleEl) titleEl.textContent = titleText;
@@ -704,7 +704,7 @@
     titleEl.className = 'inline-table-title';
     titleEl.textContent =
       (regulationSpeedMeta && regulationSpeedMeta.title) ||
-      '포켓몬 챔피언스 「레귤레이션 M-C」 출전 가능 포켓몬 스피드표';
+      '포켓몬 챔피언스 「레귤레이션 M-D」 출전 가능 포켓몬 스피드표';
     body.appendChild(titleEl);
     body.style.setProperty('--inline-title-h', (titleEl.offsetHeight || 22) + 'px');
     if (!hasF) {

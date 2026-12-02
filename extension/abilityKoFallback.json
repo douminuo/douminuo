@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "note": "사이트 표기(스마트누오) → slug. 특성 한글 이름의 사이트 표기 유일 출처 — koNames.js 가 PokeAPI 맵보다 먼저 봄, sync-names-ko.js 가 modifiers nameKo 에 씀. 채우기 = node scripts/audit-ko-names-vs-site.js --write.",
   "byKo": {
     "가시지않는향기": "lingering-aroma",
@@ -33,6 +33,7 @@
     "재앙의그릇": "vessel-of-ruin",
     "재앙의검": "sword-of-ruin",
     "재앙의구슬": "beads-of-ruin",
-    "관통드릴": "piercing-drill"
+    "관통드릴": "piercing-drill",
+    "특상": "special-order"
   }
 }

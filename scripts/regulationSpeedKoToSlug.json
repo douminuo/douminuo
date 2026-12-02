@@ -132,6 +132,12 @@
     "파밀리쥐": { "pokeapi": "maushold-family-of-four" },
     "보르그": {
       "pokeapi": "watchog"
+    },
+    "싸리용": { "pokeapi": "tatsugiri-curly", "namu": { "page": "싸리용" } },
+    "메가싸리용": {
+      "pokeapi": "tatsugiri-curly",
+      "refSpeed": 92,
+      "note": "챔피언스 전용 메가 폼 — 나무위키 싸리용 문서 종족치 (2026-12-01 M-D 갱신)"
     }
   }
 }
