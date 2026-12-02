@@ -1,5 +1,5 @@
 {
-  "version": 21,
+  "version": 22,
   "items": {
     "choice-band": {
       "atkMulPhysical": 1.5,
@@ -873,9 +873,13 @@
       "nameKo": "애널라이즈"
     },
     "toxic-boost": {
-      "condPowerMul": 1.5,
+      "condPowerMul": 2,
       "condPowerClass": "physical",
       "nameKo": "독폭주"
+    },
+    "special-order": {
+      "spaMulSpecial": 1.5,
+      "nameKo": "특상"
     },
     "flare-boost": {
       "condPowerMul": 1.5,

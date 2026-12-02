@@ -302,7 +302,8 @@
       }
       // 일렉트릭빔은 부가효과 칸이 없지만 우격다짐 대상 (사이트·Showdown 같음, 2026-11-30)
       if (ar.ifSheerForceMove && (tags.sheerForceEligible || moveId === 'electroshot')) c = rmul(c, num(ar.sheerForcePowerMul, 1.3));
-      // 조건부 위력 (buffed 만): 애널리틱(나중 행동)·독폭주(독, 물리)·열폭주(화상, 특수).
+      // 조건부 위력 (buffed 만): 애널리틱(나중 행동)·독폭주(독, 물리 — 챔피언스 ×2, 1.3.0 설명문 2026-12-01)·열폭주(화상, 특수).
+      // 맹독구슬 지닌 것과 묶어 base 에도 넣는 도구·특성 조합 판정은 없음 — 사용자 결정으로 buffed 만 (2026-12-01).
       if (buffed && ar.condPowerMul != null && (!ar.condPowerClass || (ar.condPowerClass === 'physical' ? isPhys : isSpec))) {
         c = rmul(c, num(ar.condPowerMul, 1));
       }

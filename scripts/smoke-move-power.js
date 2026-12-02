@@ -490,7 +490,10 @@ const facade = { name: 'facade', power: '70', damage_class: 'physical', type: 'N
 const guts = one6(facade, zard, '근성', ['normal']);
 assert(guts.base === 70 * 136 * 1.5 && guts.buffed === 70 * 204 * 1.5, '근성 = buffed 만 공격 ×1.5: ' + JSON.stringify(guts));
 const tox = one6(facade, zard, '독폭주', ['normal']);
-assert(tox.buffed === 105 * 136 * 1.5, '독폭주 = buffed 만 위력 ×1.5: ' + JSON.stringify(tox));
+assert(tox.buffed === 140 * 136 * 1.5, '독폭주 = buffed 만 위력 ×2 (챔피언스): ' + JSON.stringify(tox));
 assert(one6(tbolt, pz, '독폭주', ['normal']).buffed === 16830, '독폭주 = 특수기 제외');
+// 특상 = 등장 시 특공 +1 → 상시 특공 ×1.5 (사이트 목록엔 아직 없음, 사용자 결정 2026-12-01)
+const so = one6(tbolt, pz, '특상', ['normal']);
+assert(so.base === 90 * Math.floor(187 * 1.5) && so.buffed === so.base, '특상 = 상시 특공 ×1.5: ' + JSON.stringify(so));
 
 console.log('smoke-move-power: ok');
