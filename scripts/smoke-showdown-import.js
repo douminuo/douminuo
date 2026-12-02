@@ -107,6 +107,9 @@ const out2 = SI.build(s2, { species: site.species, abilities: {}, items: {}, mov
 const p2 = out2.entries[0].slot.pokemon;
 eq([p2.name.id, p2.equipment, p2.ability, p2.terastal], ['charizard', '', '', '불꽃'], 'Eviolite 는 메가 아님·못 찾은 칸 비움·테라 한글');
 eq(p2.personality, { name: '무보정', up: '', down: '', display: '무보정' }, '무보정 (실측)');
+const ashRow = { id: 'greninja-ash', smogon_id: 'greninjaash', kr: '개굴닌자 (지우)', types: ['Water', 'Dark'], base_stats: { hp: 72, atk: 145, def: 67, spa: 153, spd: 71, spe: 132 } };
+const outBond = SI.build(SI.parse('Greninja-Bond\nAbility: Battle Bond\n- Surf'), { species: { greninjaash: { row: ashRow, sprite: '' } }, abilities: {}, items: {}, moves: {} }, docs, []);
+eq(outBond.entries.length && outBond.entries[0].slot.pokemon.name.id, 'greninja-ash', 'Greninja-Bond → 사이트 greninja-ash 행');
 eq(out2.fails, ["리자몽 기술 'Fly'", "리자몽 특성 'Foo'", "리자몽 도구 'Eviolite'"], '변환 실패 문구 (순서 = 성격·기술·테라·특성·도구)');
 eq(out2.entries[0].name, '리자몽', '닉 없으면 한글 종명');
 eq(p2.moves[0], { name: '', name_kr: '', type: '', power: 0, damage_class: '' }, '빈 기술 칸 = 사이트 빈 모양');

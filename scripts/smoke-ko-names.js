@@ -77,6 +77,8 @@ assert(/@ Raichunite X/.test(outMoves) && /- Earthquake/.test(outMoves) && /- Dr
 // 종 이름 = 사이트 도감 행의 Showdown 이름(name.name) 우선 — db_en 대문자화는 'Indeedee-Female' 처럼 안 풀림
 const outSd = paste({ pokemon: { name: { db_en: 'indeedee-female', name: 'Indeedee-F', kr: '에써르' }, moves: [] } });
 assert(outSd.indexOf('Indeedee-F') === 0, 'Showdown 종 이름: ' + outSd);
+const outBond = paste({ pokemon: { name: { db_en: 'greninja-ash', name: 'Greninja-Ash', kr: '개굴닌자 (지우)' }, moves: [] } });
+assert(outBond.indexOf('Greninja-Bond') === 0, '지우개굴닌자 = Greninja-Bond: ' + outBond);
 
 // --- 회귀 점검 (CHANGELOG 버그 수정, 2026-11-10) ---
 // 2.0.1 Showdown 노력치 = 챔스 SP 그대로 (showdownPaste.js §4.3 — Showdown champions 모드 EVs 줄 = SP, 2026-10-23 확인).

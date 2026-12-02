@@ -132,6 +132,8 @@
     if (SL.isEmpty(slot)) return '';
     var slug = SL.speciesSlug(slot);
     var species = SL.speciesShowdown(slot) || (slug ? formatSpeciesFromSlug(slug) : 'Pokemon');
+    // 챔피언스 유대변화 = 9세대 사양(변신 없음) — Showdown champions 는 Greninja-Ash 를 Illegal, Greninja-Bond 만 허용 (2026-12-02). 사이트 행은 greninja-ash
+    if (species === 'Greninja-Ash') species = 'Greninja-Bond';
 
     var itemStr = resolveHoldEn(ctx.names.item, SL.item(slot));
     var head = itemStr ? species + ' @ ' + itemStr : species;

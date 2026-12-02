@@ -179,7 +179,8 @@
     var entries = [], fails = [], skipped = [];
     sets.forEach(function (set) {
       var mega = megaTarget(set, site, docs);
-      var hit = mega || site.species[compact(set.species)];
+      // Greninja-Bond = 사이트 greninja-ash 행 (showdownPaste 와 짝 — 2026-12-02)
+      var hit = mega || site.species[compact(set.species)] || (compact(set.species) === 'greninjabond' ? site.species.greninjaash : null);
       if (!hit) { skipped.push(SL.label(set.species)); return; }
       var row = hit.row;
       // 스톤으로 메가 전환 = 특성도 메가 종 것 (사용자 2026-11-20). Showdown 은 기본 종 특성을 적음.
