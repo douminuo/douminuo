@@ -316,6 +316,14 @@
     return 'light';
   }
 
+  /**
+   * 첫 방문 테마 질문을 띄울지 (스펙 §6.6). got = chrome.storage.local.get([STORAGE_KEY, ASKED_KEY]) 결과.
+   * 이미 물었거나(Q13) 팝업에서 먼저 골랐으면(Q16) 안 물음. 모바일 폭 = 안 묻고 플래그도 안 세움 (Q15 — PC 로 오면 물음).
+   */
+  function shouldAskTheme(got, isPc) {
+    return !!isPc && !!got && !got[ASKED_KEY] && got[STORAGE_KEY] == null;
+  }
+
   /** 표면 1 에 hex 를 t 만큼 섞은 #rrggbb (다크 물들임). */
   function tint(hex, t) {
     return toHex(mix(parseColor(DARK.surface1), parseColor(hex), t));
@@ -387,6 +395,7 @@
     mapSiteColor: mapSiteColor,
     buildOverrideCss: buildOverrideCss,
     resolveTheme: resolveTheme,
+    shouldAskTheme: shouldAskTheme,
     tint: tint,
     lighten: lighten,
     cardTint: cardTint,

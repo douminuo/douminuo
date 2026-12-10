@@ -153,7 +153,13 @@
         { nuo_fmt_pendingUpdateNotice: { version: notice.version, shownInPage: true } },
         function () {
           if (chrome.runtime.lastError) return;
-          mountToast(notice.version);
+          // 첫 방문 테마 질문 창이 떠 있으면 닫힌 뒤에 (스펙 Q14). manifest 에서 themeAsk.js 가 뒤라 지금 조회 — 없으면 바로.
+          var ask = globalThis.nuoThemeAsk;
+          if (ask && typeof ask.whenSettled === 'function') {
+            ask.whenSettled(function () { mountToast(notice.version); });
+          } else {
+            mountToast(notice.version);
+          }
         }
       );
     });

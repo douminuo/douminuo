@@ -35,6 +35,15 @@ eq(P.ASKED_KEY, 'nuo_fmt_themeAsked', '질문 키');
 });
 assert(/'nuo_fmt_theme'/.test(fs.readFileSync(path.join(EXT, 'background.js'), 'utf8')), 'background onInstalled 가 옛 키를 지움');
 
+// ── 첫 방문 질문 조건 (§6.6)
+const K = {};
+eq(P.shouldAskTheme({}, true), true, '처음 + PC = 물음');
+eq(P.shouldAskTheme({}, false), false, '모바일 = 안 물음 (Q15)');
+K[P.ASKED_KEY] = true;
+eq(P.shouldAskTheme(K, true), false, '이미 물음 (Q13)');
+eq(P.shouldAskTheme({ [P.STORAGE_KEY]: 'light' }, true), false, '팝업에서 먼저 고름 (Q16)');
+eq(P.shouldAskTheme(undefined, true), false, '읽기 실패 = 안 물음');
+
 // ── 사이트 색 매핑
 eq(P.mapSiteColor('#fff', 'bg'), P.DARK.surface1, 'bg-white');
 eq(P.mapSiteColor('rgb(255, 255, 255)', 'bg'), P.DARK.surface1, 'rgb 표기');
@@ -238,7 +247,7 @@ const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
 // 남은 고정 hex = 허용 목록(KEEP + 타입 색 표 + nuoTokens 의 --nuo-* 정의부)만. 주석은 뺌.
 const UI_FILES = ['styles/nuoTokens.js', 'styles/calcPartyRow.js', 'styles/teamCopyIcons.js', 'styles/speedPanel.js',
   'styles/sampleCard.js', 'styles/partyMatchup.js', 'styles/prefsModalCss.js', 'calcFill.js', 'partyMatchup.js',
-  'sampleLibrary.js', 'speedOutspeedCalc.js', 'teamBuilderFill.js', 'teamBuilderInlineAnnot.js', 'updateToast.js'];
+  'sampleLibrary.js', 'speedOutspeedCalc.js', 'teamBuilderFill.js', 'teamBuilderInlineAnnot.js', 'updateToast.js', 'styles/themeAsk.js', 'themeAsk.js'];
 const allowHex = new Set(P.KEEP.concat(Object.values(P.TYPE_CARD_BG).map((h) => h.toLowerCase())));
 const pmSrc = fs.readFileSync(path.join(EXT, 'partyMatchup.js'), 'utf8');
 const chipTable = (/var CHIP = \{[\s\S]*?\};/.exec(pmSrc) || [''])[0];
