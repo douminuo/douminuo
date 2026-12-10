@@ -56,7 +56,7 @@
         var o = {};
         o[KEY] = pref;
         o[ASKED] = true;
-        chrome.storage.local.set(o);
+        chrome.storage.local.set(o, function () { void chrome.runtime.lastError; }); // 실패 = 조용히 (다음 열 때 저장값 기준)
       });
     }
   });

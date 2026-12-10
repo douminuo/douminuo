@@ -5,6 +5,8 @@
  * 순서: ① 사이트 localStorage 사본을 동기로 읽어 첫 페인트 전 적용 (chrome.storage 는 비동기라 흰 번쩍임)
  *       ② chrome.storage.local 진짜 값으로 교정·사본 갱신 ③ storage.onChanged·OS 다크 전환 구독.
  * 사본은 다크·시스템일 때만 둠 — 라이트(기본) 사용자는 사이트 저장소에 우리 키가 안 생김 (PRIVACY 한 줄).
+ * 일부러 안 하는 것 (2026-12-09 사용자): 사이트 이미지 저장(html2canvas) 을 라이트로 강제하지 않음 — 보이는 그대로 다크로 저장, 문의 오면 봄.
+ * 관리자 화면(/admin_jiu/*)도 CSS 는 걸리지만 검증 대상 아님.
  */
 (function (g) {
   'use strict';
