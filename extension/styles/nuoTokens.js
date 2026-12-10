@@ -1,6 +1,7 @@
 /**
  * 스마트누오 디자인 토큰 (REDESIGN_PLAN §3). 사이트 :root 변수를 상속(Shadow DOM 경계 통과) +
- * 실측 폴백. popup.css :root 블록과 값 동기화 — 한쪽 바꾸면 다른 쪽도.
+ * 실측 폴백. 위쪽 기존 토큰(--nuo-error 까지)은 popup.css :root 블록과 값 동기화 — 한쪽 바꾸면 다른 쪽도.
+ * 그 아래 다크 테마 때 옮긴 토큰은 콘텐츠 전용.
  * manifest content_scripts UI 항목 맨 앞 로드.
  *
  * 다크 (스펙 2026-12-09 dark-theme §6.5): `:host-context(html[data-nuo-theme="dark"])` 블록이 덮어씀 — 값은 전부
@@ -40,6 +41,8 @@
     '--nuo-text-2: #434343;',
     '--nuo-text-slate: #334155;',
     '--nuo-text-faint: #94a3b8;',
+    // 가장 흐린 글자 (스피드표 추월 불가 이름) — popup 의 --nuo-chip-off(꺼진 토글 바탕)와 라이트 값만 같고 역할이 달라 나눔 (2026-12-10)
+    '--nuo-text-off: #d9d9d9;',
     '--nuo-placeholder: #9e9e9e;',
     '--nuo-icon: #808080;',
     '--nuo-divider: #d0d0d0;',
@@ -70,12 +73,6 @@
     '--nuo-mu-b3: #285194;'
   ].join(' ');
 
-  /** 토큰 이름 → 라이트 값 (상성표 다크 값 계산용). */
-  function lightValue(name) {
-    var m = new RegExp(name + ': ([^;]+);').exec(DECL);
-    return m ? m[1] : '';
-  }
-
   var DARK_DECL = '';
   if (P) {
     var D = P.DARK;
@@ -90,7 +87,7 @@
       ['--nuo-pill-text', D.textMuted],
       ['--nuo-ink', D.text],
       ['--nuo-chip-track', D.surface2],
-      ['--nuo-chip-off', D.textDisabled], // 콘텐츠에선 흐린 글자색으로 씀 (speedPanel .muted)
+      ['--nuo-text-off', D.textDisabled],
       ['--nuo-text', D.text],
       ['--nuo-text-strong', D.text],
       ['--nuo-text-muted', D.textMuted],
@@ -115,11 +112,13 @@
       ['--nuo-mu-immune-bg', D.surface3],
       ['--nuo-mu-total', D.textDisabled]
     ];
-    // 상성표 분홍·파랑 칸 — 파스텔 칸은 어두운 창에서 튐(파티 카드 물들임과 같은 이유). 다크 = 바탕은 진한 글자색을
-    // 카드 물들임 규칙(cardTint)으로, 글자는 라이트 바탕색 → 대비 7.8~12.8. 단계 구분은 글자 채도로 (디자인 리뷰 대상).
-    ['p1', 'p2', 'p3', 'b1', 'b2', 'b3'].forEach(function (k) {
-      dark.push(['--nuo-mu-' + k + '-bg', P.cardTint(lightValue('--nuo-mu-' + k))]);
-      dark.push(['--nuo-mu-' + k, lightValue('--nuo-mu-' + k + '-bg')]);
+    // 상성표 분홍·파랑 1~3단계 — 단계가 오를수록 밝고 진하게 (값·근거 = themePalette MATCHUP_SCALE)
+    var MS = P.MATCHUP_SCALE;
+    ['p', 'b'].forEach(function (k) {
+      [0, 1, 2].forEach(function (i) {
+        dark.push(['--nuo-mu-' + k + (i + 1) + '-bg', P.tint(MS[k].base, MS[k].bg[i])]);
+        dark.push(['--nuo-mu-' + k + (i + 1), P.lighten(MS[k].base, MS.text[i])]);
+      });
     });
     DARK_DECL = dark.map(function (d) { return d[0] + ': ' + d[1] + ';'; }).join(' ');
   }

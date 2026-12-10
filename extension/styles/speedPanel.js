@@ -146,7 +146,7 @@
     '.species-pop-row.hi .species-pop-tier { color: var(--nuo-primary); }',
     '.species-pop-row.hi .species-pop-names { color: var(--nuo-text); }',
     '.species-pop-row.muted .species-pop-tier,',
-    '.species-pop-row.muted .species-pop-names { color: var(--nuo-chip-off); }',
+    '.species-pop-row.muted .species-pop-names { color: var(--nuo-text-off); }',
     '.species-pop-divider {',
     '  display: flex; align-items: center; gap: 8px;',
     '  margin: 6px 0;',

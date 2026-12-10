@@ -65,6 +65,7 @@ const css = fs.readFileSync(path.join(EXT, 'styles/themeDark.css'), 'utf8');
 eq(css, P.buildStaticCss(), 'themeDark.css 가 최신 (node scripts/generate-theme-css.js)');
 assert(css.includes('[style*="background: rgb(191, 217, 251)"]'), '카드 인라인 배경 셀렉터 (사이트 직렬화 형식 = rgb(r, g, b))');
 assert(css.includes('[style*="solid rgb(224, 224, 224)"]'), '카드 인라인 테두리');
+assert(css.includes('[style*="color: rgb(39, 39, 39)"]{color:' + P.DARK.text), '카드 능력치 숫자 인라인 글자색');
 assert(css.includes('[style*="background: white"]{background:' + P.DARK.surface1 + ' !important}'), '타입 없는 카드 = "white" (사이트 규칙 TYPE[first_type] || "white")');
 assert(/\[style\*="data:image\/png"\]\[style\*="cover"\]\{background:[^}]*linear-gradient[^}]*!important\}/.test(css), '빈 슬롯 그림(흰 모눈 PNG, 새로고침 직후 데이터 오기 전에도 깔림) = 다크 모눈');
 assert(css.includes('--p-surface-700:'), 'PrimeVue slate 변수 덮어씀 (입력칸 글자)');
@@ -169,6 +170,7 @@ const TOKEN_BASELINE = {
   '--nuo-text-2': '#434343',               // sampleCard .line span · teamBuilderInlineAnnot 결정력·내구력
   '--nuo-text-slate': '#334155',           // sampleCard 확인창 .q/.sub
   '--nuo-text-faint': '#94a3b8',           // speedOutspeedCalc .table-note
+  '--nuo-text-off': '#d9d9d9',             // speedPanel 추월 불가 이름 (옛 --nuo-chip-off 공용)
   '--nuo-placeholder': '#9e9e9e',          // sampleCard ::placeholder
   '--nuo-icon': '#808080',                 // teamCopyIcons .ic.slot · sampleCard .cp/.del
   '--nuo-divider': '#d0d0d0',              // sampleCard .tabs i
@@ -198,12 +200,11 @@ const darkCss = (new RegExp(DARK_PREFIX.replace(/[()[\]"=]/g, '\\$&') + ' \\{([^
 assert(darkCss, 'nuoTokensCss 다크 블록 (:host-context)');
 eq(darkCss.trim(), ctx.nuoTokensDarkDecl, 'nuoTokensDarkDecl = 다크 블록');
 const D5 = P.DARK;
-const muDark = (bg, fg) => [P.cardTint(fg), bg]; // 다크 = 바탕은 진한 글자색 물들임, 글자는 라이트 바탕색
 const TOKEN_DARK = {
   'color-scheme': 'dark',
   '--nuo-neutral-btn': D5.button, '--nuo-border': D5.border, '--nuo-field-border': D5.border, '--nuo-shadow': 'none',
   '--nuo-pill-bg': D5.surface2, '--nuo-pill-border': D5.border, '--nuo-pill-text': D5.textMuted, '--nuo-ink': D5.text,
-  '--nuo-chip-track': D5.surface2, '--nuo-chip-off': D5.textDisabled, '--nuo-text': D5.text, '--nuo-text-strong': D5.text,
+  '--nuo-chip-track': D5.surface2, '--nuo-text-off': D5.textDisabled, '--nuo-text': D5.text, '--nuo-text-strong': D5.text,
   '--nuo-text-muted': D5.textMuted,
   '--nuo-surface': D5.surface1, '--nuo-surface-2': D5.surface2, '--nuo-tile-empty': D5.surface2,
   '--nuo-text-2': D5.text2, '--nuo-text-slate': D5.text2, '--nuo-text-faint': D5.textMuted,
@@ -212,12 +213,27 @@ const TOKEN_DARK = {
   '--nuo-slot-tint': D5.borderStrong, '--nuo-tip-bg': D5.borderStrong, '--nuo-tip-text': D5.text, '--nuo-hl-ring': D5.text,
   '--nuo-dialog-border': D5.surface3, '--nuo-mu-immune-bg': D5.surface3, '--nuo-mu-total': D5.textDisabled,
 };
-['p1', 'p2', 'p3', 'b1', 'b2', 'b3'].forEach((k) => {
-  const v = muDark(TOKEN_BASELINE['--nuo-mu-' + k + '-bg'], TOKEN_BASELINE['--nuo-mu-' + k]);
-  TOKEN_DARK['--nuo-mu-' + k + '-bg'] = v[0];
-  TOKEN_DARK['--nuo-mu-' + k] = v[1];
-});
+const MS = P.MATCHUP_SCALE;
+['p', 'b'].forEach((k) => [0, 1, 2].forEach((i) => {
+  TOKEN_DARK['--nuo-mu-' + k + (i + 1) + '-bg'] = P.tint(MS[k].base, MS[k].bg[i]);
+  TOKEN_DARK['--nuo-mu-' + k + (i + 1)] = P.lighten(MS[k].base, MS.text[i]);
+}));
 eq(parseDecl(darkCss), TOKEN_DARK, '다크 토큰 = 팔레트 역할');
+
+// 척도 (2026-12-10 사용자 원칙): 상성 1~3단계는 다크에서도 순서가 같고(밝고 진할수록 강함) 이웃 단계 차이가 라이트 이상.
+const lum = (h) => { const c = P.parseColor(h); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+['p', 'b'].forEach((k) => {
+  const lightBg = ['#fff'].concat([1, 2, 3].map((i) => TOKEN_BASELINE['--nuo-mu-' + k + i + '-bg']));
+  const darkBg = [D5.surface1].concat([1, 2, 3].map((i) => TOKEN_DARK['--nuo-mu-' + k + i + '-bg']));
+  const darkFg = [1, 2, 3].map((i) => TOKEN_DARK['--nuo-mu-' + k + i]);
+  for (let i = 1; i < 4; i++) {
+    assert(lum(darkBg[i]) > lum(darkBg[i - 1]), k + i + ' 다크 바탕이 아래 단계보다 밝음');
+    assert(contrast(darkBg[i], darkBg[i - 1]) >= contrast(lightBg[i], lightBg[i - 1]) - 0.005, k + i + ' 다크 이웃 차이 >= 라이트');
+    assert(contrast(darkFg[i - 1], darkBg[i]) >= 4.5, k + i + ' 다크 글자 대비 4.5');
+    if (i > 1) assert(lum(darkFg[i - 1]) > lum(darkFg[i - 2]), k + i + ' 다크 글자가 아래 단계보다 밝음');
+  }
+});
 
 // 남은 고정 hex = 허용 목록(KEEP + 타입 색 표 + nuoTokens 의 --nuo-* 정의부)만. 주석은 뺌.
 const UI_FILES = ['styles/nuoTokens.js', 'styles/calcPartyRow.js', 'styles/teamCopyIcons.js', 'styles/speedPanel.js',

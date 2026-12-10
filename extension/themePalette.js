@@ -27,8 +27,25 @@
     dim: 'rgba(0, 0, 0, 0.6)' // 다이얼로그 뒤 어둡게
   };
 
-  /** 파티 카드 물들임 비율 — 표면 1 에 타입 색을 이만큼 섞음 (2026-12-09 목업, 사용자 "카드는 물들임"). */
-  var CARD_TINT = 0.28;
+  /**
+   * 파티 카드 물들임 비율 — 표면 1 에 타입 색을 이만큼 섞음 (2026-12-09 목업, 사용자 "카드는 물들임").
+   * 0.28 → 0.18 (2026-12-10 사용자): 카드 위 분홍 32·파랑 0 대비 1.6/2.0 → 2.2/2.8. 0.12 는 더 잘 보이지만 타입 색 차이가 사라져 탈락.
+   */
+  var CARD_TINT = 0.18;
+
+  /**
+   * 상성표 분홍(약점)·파랑(반감) 1~3단계 다크 값 (2026-12-10 사용자 목업 선택). 라이트는 단계가 오를수록 진함 →
+   * 다크는 단계가 오를수록 바탕을 밝고 진하게(표면 1 에 기준색을 bg 비율만큼), 글자를 흰색 쪽으로 text 비율만큼.
+   * bg 비율 = 이웃 단계 대비가 라이트(분홍 1.12·1.26·1.45 / 파랑 1.10·1.18·1.31) 이상인 최소값, 파랑 2단계(0.25배)만
+   * 0.5배와 확실히 갈리게 조금 더 (사용자). 글자는 흰색에 가깝게 (사용자 — "숫자는 밝은 게 낫다").
+   * 탈락안 = 바탕을 라이트 진한 글자색의 물들임으로 (단계가 오를수록 어두워져 4배 < 2배로 역전).
+   * smoke-theme 가 순서·이웃 대비를 검사.
+   */
+  var MATCHUP_SCALE = {
+    p: { base: '#e4007f', bg: [0.19, 0.385, 0.62] },
+    b: { base: '#4184f3', bg: [0.09, 0.25, 0.45] },
+    text: [0.82, 0.92, 0.97]
+  };
 
   /**
    * 파티 카드 타입 파스텔 — 사이트 번들 list 컴포넌트 규칙 그대로 (sampleLibrary 박스 카드도 이 표를 씀).
@@ -299,9 +316,19 @@
     return 'light';
   }
 
+  /** 표면 1 에 hex 를 t 만큼 섞은 #rrggbb (다크 물들임). */
+  function tint(hex, t) {
+    return toHex(mix(parseColor(DARK.surface1), parseColor(hex), t));
+  }
+
+  /** hex 를 흰색 쪽으로 t 만큼 섞은 #rrggbb. */
+  function lighten(hex, t) {
+    return toHex(mix(parseColor(hex), parseColor('#ffffff'), t));
+  }
+
   /** 파티 카드 파스텔 → 다크 물들인 색 #rrggbb. */
   function cardTint(hex) {
-    return toHex(mix(parseColor(DARK.surface1), parseColor(hex), CARD_TINT));
+    return tint(hex, CARD_TINT);
   }
 
   var SCOPE = 'html[data-nuo-theme="dark"]';
@@ -330,6 +357,8 @@
       out.push(SCOPE + ' [style*="background: rgb(' + c.r + ', ' + c.g + ', ' + c.b + ')"]{background:' + cardTint(TYPE_CARD_BG[t]) + ' !important}');
     });
     out.push(SCOPE + ' [style*="solid rgb(224, 224, 224)"]{border-color:' + DARK.border + ' !important}');
+    // 카드 능력치 숫자 = 인라인 `color: rgb(39, 39, 39)` (32 = 분홍, 0 = 파랑, 그 밖 = 이 색 — 2026-12-10 실측). 인라인이라 생성기가 못 봄.
+    out.push(SCOPE + ' [style*="color: rgb(39, 39, 39)"]{color:' + DARK.text + ' !important}');
     // 사이트 카드 배경 = TYPE[first_type] || "white" — 새로고침 직후 도감이 오기 전 ~1초 흰 카드 (2026-12-09 사용자 실측).
     out.push(SCOPE + ' [style*="background: white"]{background:' + DARK.surface1 + ' !important}');
     // 빈 슬롯 그림 = 흰 바탕 + #f2f2f2 1px 모눈(13px 간격) PNG 680×240, `url(…) center / cover` — 빈 칸, 그리고 새로고침 직후
@@ -345,6 +374,7 @@
   g.nuoThemePalette = {
     DARK: DARK,
     CARD_TINT: CARD_TINT,
+    MATCHUP_SCALE: MATCHUP_SCALE,
     TYPE_CARD_BG: TYPE_CARD_BG,
     SITE_MAP: SITE_MAP,
     KEEP: KEEP,
@@ -357,6 +387,8 @@
     mapSiteColor: mapSiteColor,
     buildOverrideCss: buildOverrideCss,
     resolveTheme: resolveTheme,
+    tint: tint,
+    lighten: lighten,
     cardTint: cardTint,
     buildStaticCss: buildStaticCss
   };
