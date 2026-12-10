@@ -138,6 +138,17 @@ assert(tw.css.includes(D + ' .bg-white{background-color:' + P.DARK.surface1 + '}
 assert(!tw.css.includes('.text-white'), 'var(--color-white) 글자 = 유지');
 assert(tw.css.includes(D + ' .text-black{color:' + P.DARK.text + '}'), 'var(--color-black) 글자');
 assert(!tw.css.includes('.bd{'), 'SITE_VARS 변수는 정적 CSS 가 바꾸므로 안 건드림');
+// 순서 유지 (2026-12-10 사용자 실측): 바깥 틀 bg-white pc:bg-[var(--front-bg)] — 다크에서도 pc: 규칙이 뒤에서 이겨야 함
+{
+  const fr = P.buildOverrideCss([
+    S('.bg-white', 'background-color', 'var(--color-white)'),
+    { type: 'group', prelude: '', rules: [S('*, ::backdrop', 'border-color', 'currentcolor')] },
+    { type: 'group', prelude: '@media (width >= 820px)', rules: [S('.pc\\:bg-\\[var\\(--front-bg\\)\\]', 'background-color', 'var(--front-bg)')] },
+  ], { '--color-white': '#fff' }).css;
+  const a = fr.indexOf(D + ' .bg-white{'), b = fr.indexOf(D + ' .pc\\:bg-\\[var\\(--front-bg\\)\\]{background-color:var(--front-bg)}');
+  assert(a >= 0 && b > a, 'pc:bg-[var(--front-bg)] 가 같은 스코프로 bg-white 뒤에 (순서 유지)');
+  assert(fr.indexOf('currentcolor') < 0, 'preflight 테두리(currentcolor)는 안 냄 — 레이어 밖으로 나오면 입력칸 테두리를 이김');
+}
 assert(tw.css.includes(D + ' .t{border:1px solid ' + P.DARK.border + '}'), '단축 속성 안 색만 바꿈');
 
 // CSS 중첩 (Tailwind v4 hover: = .x{&:hover{@media (hover:hover){…}}}) + :root·html 셀렉터

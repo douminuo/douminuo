@@ -300,10 +300,14 @@
           var kind = kindOf(d.prop);
           if (!kind) continue;
           var raw = resolveVar(d.value, vars);
-          if (raw == null) continue;
-          var v = mapValue(raw, kind, notes);
-          if (v == null) continue;
-          decls.push(d.prop + ':' + v + (d.important ? ' !important' : ''));
+          var v = raw == null ? null : mapValue(raw, kind, notes);
+          // Tailwind 변형 클래스(셀렉터에 `\:` — pc:·hover:·focus: …)는 안 바꾸는 색도 원래 값 그대로 같은 스코프로 냄.
+          // 바꾼 규칙만 다크 속성으로 구체성이 올라가면 변형이 기본 클래스에 짐. 실례 (2026-12-10 사용자): 바깥 틀
+          // `bg-white pc:bg-[var(--front-bg)]` 에서 다크 .bg-white 만 이겨 틀이 패널과 같은 색 (라이트 = 하늘 틀 위 흰 패널·헤더).
+          // 버린 대안: 모든 색 선언을 냄 — @layer base 의 preflight `*{border-color:currentcolor}` 가 레이어 밖으로 나와
+          // PrimeVue 입력칸 테두리를 이김 (전부 글자색), CSS 569KB (실측).
+          if (v == null && !/\\:/.test(sel)) continue;
+          decls.push(d.prop + ':' + (v == null ? d.value.trim() : v) + (d.important ? ' !important' : ''));
         }
         if (decls.length) out += scopeSelector(sel) + '{' + decls.join(';') + '}';
         if (r.rules && r.rules.length) out += walk(r.rules, sel);
