@@ -23,3 +23,4 @@ html[data-nuo-theme="dark"] [style*="solid rgb(224, 224, 224)"]{border-color:#2a
 html[data-nuo-theme="dark"] [style*="color: rgb(39, 39, 39)"]{color:#e8ecf0 !important}
 html[data-nuo-theme="dark"] [style*="background: white"]{background:#161c22 !important}
 html[data-nuo-theme="dark"] [style*="data:image/png"][style*="cover"]{background:linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 5.8px 5.8px,linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 5.8px 5.8px,#161c22 !important}
+html[data-nuo-theme-switching] *,html[data-nuo-theme-switching] *::before,html[data-nuo-theme-switching] *::after{transition:none !important}

@@ -14,6 +14,7 @@
   --nuo-text-muted: #626262;
   --nuo-surface: #fff;
   --nuo-chip: #fff;
+  --nuo-on-fill: #fff;
   color-scheme: light;
 }
 /* sync: extension/themePalette.js DARK (scripts/smoke-theme.js 가 대조). 속성은 popupTheme.js 가 붙임. */
@@ -26,8 +27,12 @@ html[data-nuo-theme="dark"] {
   --nuo-text-strong: #e8ecf0;
   --nuo-text-muted: #8b949e;
   --nuo-surface: #161c22;
+  --nuo-primary-focus: #e4007f;
   color-scheme: dark;
 }
+
+/* 테마 바뀌는 순간 한 프레임 transition 끔 — themePalette.setDarkAttr */
+html[data-nuo-theme-switching] *, html[data-nuo-theme-switching] *::before, html[data-nuo-theme-switching] *::after { transition: none !important; }
 
 * { box-sizing: border-box; }
 
@@ -97,7 +102,7 @@ body.embed .popup-head { padding-right: 40px; }
   font-size: 10px;
   transition: background-color 0.15s, color 0.15s;
 }
-#panelSettings .settings-option-row input:checked + span { background: var(--nuo-primary); color: #fff; }
+#panelSettings .settings-option-row input:checked + span { background: var(--nuo-primary); color: var(--nuo-on-fill); }
 #panelSettings .settings-option-row input:focus-visible + span { outline: 2px solid var(--nuo-primary-focus); outline-offset: 1px; }
 #panelSettings .settings-option-row.is-muted { cursor: default; }
 #panelSettings .settings-option-row.is-muted span { opacity: 0.4; }

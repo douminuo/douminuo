@@ -18,8 +18,7 @@
 
   function apply() {
     var root = document.documentElement;
-    if (P.resolveTheme(pref, !!(mq && mq.matches)) === 'dark') root.setAttribute('data-nuo-theme', 'dark');
-    else root.removeAttribute('data-nuo-theme');
+    P.setDarkAttr(root, P.resolveTheme(pref, !!(mq && mq.matches)) === 'dark');
     var radios = document.querySelectorAll('input[name="nuoTheme"]');
     for (var i = 0; i < radios.length; i++) radios[i].checked = radios[i].value === pref;
   }

@@ -2,7 +2,7 @@
  * 다크 테마 색 표 + 순수 함수 (스펙 docs/superpowers/specs/2026-12-09-dark-theme-design.md).
  * 다크 색은 전부 여기 한 곳 — 값 하나 바꾸면 사이트 재매핑·정적 CSS·우리 토큰이 같이 바뀜 (Q20).
  * 바꾼 뒤 = node scripts/generate-theme-css.js (styles/themeDark.css 재생성, smoke-theme 가 최신 여부 검사).
- * 콘텐츠(document_start)·팝업·Node 공용. DOM·chrome API 안 씀.
+ * 콘텐츠(document_start)·팝업·Node 공용. chrome API 안 씀, DOM 은 setDarkAttr 가 받은 요소만.
  */
 (function (g) {
   'use strict';
@@ -24,6 +24,10 @@
     text2: '#c2c9d1',         // #434343
     textMuted: '#8b949e',     // #626262
     textDisabled: '#5a636d',  // #d9d9d9 글자
+    error: '#f2665c',         // --nuo-error #d93025 — 그대로면 surface1 위 3.60 (라이트 4.77) → 같은 빨강을 밝혀 5.58 (2026-12-10 디자인 리뷰)
+    focus: '#e4007f',         // 포커스 링 — 라이트 #e4007fb3(70%)는 칩 트랙 surface2 위 2.17 → 불투명 3.44 (WCAG 1.4.11 3:1, 2026-12-10 디자인 리뷰)
+    // 버린 대안 (2026-12-10 목업 후 사용자 철회): 분홍 글자만 밝힘(#ec4da5, 3.76→5.04)·카드 위 분홍/파랑 숫자 밝힘 —
+    // 채움 분홍(칩·버튼)과 글자 분홍이 눈에 띄게 달라짐. 사이트 라이트도 카드 숫자 2.70 이라 그대로 둠.
     dim: 'rgba(0, 0, 0, 0.6)' // 다이얼로그 뒤 어둡게
   };
 
@@ -342,6 +346,22 @@
   var SCOPE = 'html[data-nuo-theme="dark"]';
 
   /**
+   * 테마가 바뀌는 순간 이 속성을 한 프레임 붙여 transition 을 끔 — 안 끄면 사이트·우리 칩의 색 transition 이 한꺼번에 돌아
+   * 전환이 번져 보임 (2026-12-10 디자인 리뷰). 끄는 규칙 = buildStaticCss(사이트) · nuoTokensCss(우리 Shadow) · popup.css.
+   */
+  var SWITCH_ATTR = 'data-nuo-theme-switching';
+
+  /** root(<html>)에 다크 속성을 켜고 끔. 실제로 바뀔 때만 transition 을 두 프레임 뒤까지 끔 (바뀐 색이 그려진 다음 풂). */
+  function setDarkAttr(root, dark) {
+    if (dark === root.hasAttribute('data-nuo-theme')) return;
+    root.setAttribute(SWITCH_ATTR, '');
+    if (dark) root.setAttribute('data-nuo-theme', 'dark');
+    else root.removeAttribute('data-nuo-theme');
+    var raf = g.requestAnimationFrame || function (f) { setTimeout(f, 16); };
+    raf(function () { raf(function () { root.removeAttribute(SWITCH_ATTR); }); });
+  }
+
+  /**
    * 저장 키 (chrome.storage.local + 사이트 localStorage 사본). nuo_fmt_theme 는 못 씀 — ~2026-09-23 팝업 자체 테마가
    * 같은 이름·같은 값(light/dark/system)으로 쓰고 지우지 않아, 그때 다크를 고른 사용자가 업데이트하자마자 다크가 됨
    * (2026-12-09 개발 프로필 실측). 옛 키는 background onInstalled(update) 가 지움.
@@ -349,7 +369,7 @@
   var STORAGE_KEY = 'nuo_fmt_siteTheme';
   var ASKED_KEY = 'nuo_fmt_themeAsked';
 
-  /** 정적 다크 CSS (manifest content_scripts.css — DOM 생성 전 주입해 흰 번쩍임 방지). 전부 SCOPE 아래. */
+  /** 정적 다크 CSS (manifest content_scripts.css — DOM 생성 전 주입해 흰 번쩍임 방지). 전환 순간 규칙 하나 빼고 전부 SCOPE 아래. */
   function buildStaticCss() {
     var vars = Object.keys(SITE_VARS).map(function (k) {
       var v = SITE_VARS[k];
@@ -376,6 +396,8 @@
       'linear-gradient(' + grid + ' 1px, transparent 1px) 0 0 / 5.8px 5.8px,' +
       'linear-gradient(90deg, ' + grid + ' 1px, transparent 1px) 0 0 / 5.8px 5.8px,' +
       DARK.surface1 + ' !important}');
+    var sw = 'html[' + SWITCH_ATTR + ']';
+    out.push(sw + ' *,' + sw + ' *::before,' + sw + ' *::after{transition:none !important}');
     return out.join('\n') + '\n';
   }
 
@@ -389,6 +411,8 @@
     SITE_VARS: SITE_VARS,
     SCOPE: SCOPE,
     STORAGE_KEY: STORAGE_KEY,
+    SWITCH_ATTR: SWITCH_ATTR,
+    setDarkAttr: setDarkAttr,
     ASKED_KEY: ASKED_KEY,
     parseColor: parseColor,
     isNeutral: isNeutral,

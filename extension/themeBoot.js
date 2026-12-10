@@ -32,8 +32,7 @@
 
   function apply() {
     var dark = isDark();
-    if (dark) root.setAttribute('data-nuo-theme', 'dark');
-    else root.removeAttribute('data-nuo-theme');
+    P.setDarkAttr(root, dark);
     for (var i = 0; i < listeners.length; i++) {
       try { listeners[i](dark); } catch (e) {}
     }

@@ -48,7 +48,7 @@
     var T = g.nuoTheme;
     if (!LIB || !LIB.shell || !T) { settle(); return; }
     var opts = [['light', '라이트(기본)'], ['dark', '다크'], ['system', '시스템']];
-    var html = '<div class="hd">' + LIB.shell.title('테마를 골라 주세요') +
+    var html = '<div class="hd">' + LIB.shell.title('테마를 선택하세요') +
       '<button type="button" class="x" aria-label="닫기">' + LIB.shell.X_SVG + '</button></div>' +
       '<div class="tm" role="radiogroup" aria-label="테마">';
     for (var i = 0; i < opts.length; i++) {
@@ -56,7 +56,7 @@
         '><span>' + opts[i][1] + '</span></label>';
     }
     html += '</div><button type="button" class="wide ok">확인</button>' +
-      '<p class="tm-note">환경설정에서 언제든 바꿀 수 있어요</p>';
+      '<p class="tm-note">환경설정에서 언제든 바꿀 수 있습니다</p>';
 
     // X·Esc·바깥 클릭 = 라이트로 되돌리고 다시 묻지 않음 (Q13). preview(null) = 저장값(조건상 미설정 = 라이트)으로 —
     // preview('light') 로 두면 미리보기가 남아 이후 팝업에서 바꾼 테마가 이 탭에 안 먹음.

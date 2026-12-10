@@ -79,7 +79,25 @@ assert(css.includes('[style*="background: white"]{background:' + P.DARK.surface1
 assert(/\[style\*="data:image\/png"\]\[style\*="cover"\]\{background:[^}]*linear-gradient[^}]*!important\}/.test(css), '빈 슬롯 그림(흰 모눈 PNG, 새로고침 직후 데이터 오기 전에도 깔림) = 다크 모눈');
 assert(css.includes('--p-surface-700:'), 'PrimeVue slate 변수 덮어씀 (입력칸 글자)');
 const blocks = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((b) => b.trim()).filter(Boolean);
-assert(blocks.every((b) => b.startsWith('html[data-nuo-theme="dark"]')), '모든 규칙이 다크 속성 아래');
+const SW = 'html[' + P.SWITCH_ATTR + ']';
+assert(blocks.every((b) => b.startsWith('html[data-nuo-theme="dark"]') || b.startsWith(SW + ' *')), '모든 규칙이 다크 속성 아래 (전환 순간 규칙만 예외)');
+assert(blocks.some((b) => b.startsWith(SW + ' *') && b.indexOf('transition:none !important') > 0), '전환 순간 transition 끔 규칙');
+// setDarkAttr — 바뀔 때만 전환 속성, 두 프레임 뒤 풂
+{
+  const attrs = {};
+  const el = { hasAttribute: (k) => k in attrs, setAttribute: (k, v) => { attrs[k] = v; }, removeAttribute: (k) => { delete attrs[k]; } };
+  const frames = [];
+  const saved = ctx.requestAnimationFrame;
+  ctx.requestAnimationFrame = (f) => frames.push(f);
+  P.setDarkAttr(el, true);
+  eq(attrs['data-nuo-theme'], 'dark', 'setDarkAttr 다크 켬');
+  assert(P.SWITCH_ATTR in attrs, '바뀔 때 전환 속성');
+  frames.shift()(); assert(P.SWITCH_ATTR in attrs, '한 프레임 뒤엔 아직');
+  frames.shift()(); assert(!(P.SWITCH_ATTR in attrs), '두 프레임 뒤 풂');
+  P.setDarkAttr(el, true);
+  assert(!(P.SWITCH_ATTR in attrs) && frames.length === 0, '같은 값이면 아무것도 안 함');
+  ctx.requestAnimationFrame = saved;
+}
 
 // ── 사이트 스타일시트 재매핑 (생성기)
 const S = (sel, prop, value, important) => ({ type: 'style', selectorText: sel, style: [{ prop, value, important: !!important }] });
@@ -142,7 +160,7 @@ const darkBlock = (/html\[data-nuo-theme="dark"\]\s*\{([^}]*)\}/.exec(popupCss) 
 assert(darkBlock, 'popup.css 다크 블록');
 const POPUP_ROLE = {
   '--nuo-surface': 'surface1', '--nuo-border': 'border', '--nuo-chip-track': 'surface2', '--nuo-chip': 'surface1',
-  '--nuo-chip-off': 'borderStrong', '--nuo-text': 'text', '--nuo-text-strong': 'text', '--nuo-text-muted': 'textMuted',
+  '--nuo-chip-off': 'borderStrong', '--nuo-primary-focus': 'focus', '--nuo-text': 'text', '--nuo-text-strong': 'text', '--nuo-text-muted': 'textMuted',
 };
 Object.keys(POPUP_ROLE).forEach((k) => {
   const m = new RegExp(k + ':\\s*([^;]+);').exec(darkBlock);
@@ -211,7 +229,7 @@ eq(darkCss.trim(), ctx.nuoTokensDarkDecl, 'nuoTokensDarkDecl = 다크 블록');
 const D5 = P.DARK;
 const TOKEN_DARK = {
   'color-scheme': 'dark',
-  '--nuo-neutral-btn': D5.button, '--nuo-border': D5.border, '--nuo-field-border': D5.border, '--nuo-shadow': 'none',
+  '--nuo-neutral-btn': D5.button, '--nuo-error': D5.error, '--nuo-primary-focus': D5.focus, '--nuo-border': D5.border, '--nuo-field-border': D5.border, '--nuo-shadow': 'none',
   '--nuo-pill-bg': D5.surface2, '--nuo-pill-border': D5.border, '--nuo-pill-text': D5.textMuted, '--nuo-ink': D5.text,
   '--nuo-chip-track': D5.surface2, '--nuo-text-off': D5.textDisabled, '--nuo-text': D5.text, '--nuo-text-strong': D5.text,
   '--nuo-text-muted': D5.textMuted,

@@ -79,6 +79,8 @@
     var dark = [
       ['color-scheme', 'dark'], // UA 입력칸·스크롤바 — :host 의 all:initial 이 사이트 color-scheme 상속을 끊음
       ['--nuo-neutral-btn', D.button],
+      ['--nuo-error', D.error],
+      ['--nuo-primary-focus', D.focus],
       ['--nuo-border', D.border],
       ['--nuo-field-border', D.border],
       ['--nuo-shadow', 'none'], // Q18 — 다크는 그림자 대신 테두리
@@ -126,5 +128,7 @@
   g.nuoTokensDecl = DECL;
   g.nuoTokensDarkDecl = DARK_DECL;
   g.nuoTokensCss = ':host { ' + DECL + ' }' +
-    (DARK_DECL ? ' :host-context(html[data-nuo-theme="dark"]) { ' + DARK_DECL + ' }' : '');
+    (DARK_DECL ? ' :host-context(html[data-nuo-theme="dark"]) { ' + DARK_DECL + ' }' : '') +
+    // 테마 바뀌는 순간 한 프레임 transition 끔 (themePalette.setDarkAttr) — 문서 규칙은 Shadow 안까지 못 들어옴
+    ' :host-context(html[data-nuo-theme-switching]) *, :host-context(html[data-nuo-theme-switching]) *::before, :host-context(html[data-nuo-theme-switching]) *::after { transition: none !important; }';
 })(typeof globalThis !== 'undefined' ? globalThis : self);
