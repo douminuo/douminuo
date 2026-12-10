@@ -82,7 +82,7 @@ eq(P.darkenL('#808080', 0), '#808080', 'darkenL 0 = 그대로 (OKLab 왕복)');
 eq(P.mapSiteColor('#f2f5f8', 'bg'), '#1b2128', '랭크 아이콘 원 = 표의 직접 hex');
 
 // ── 정적 CSS (생성물이 최신인지)
-const css = fs.readFileSync(path.join(EXT, 'styles/themeDark.css'), 'utf8');
+const css = fs.readFileSync(path.join(EXT, 'styles/themeDark.css'), 'utf8').replace(/\r\n/g, '\n'); // 줄끝 무관 — Windows autocrlf 체크아웃은 CRLF
 eq(css, P.buildStaticCss(), 'themeDark.css 가 최신 (node scripts/generate-theme-css.js)');
 assert(css.includes('[style*="background: rgb(191, 217, 251)"]'), '카드 인라인 배경 셀렉터 (사이트 직렬화 형식 = rgb(r, g, b))');
 assert(css.includes('[style*="solid rgb(224, 224, 224)"]'), '카드 인라인 테두리');
