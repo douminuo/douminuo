@@ -56,7 +56,7 @@
       '.toast {',
       '  position: fixed; top: 20px; right: 20px; z-index: 2147483647;',
       '  display: flex; align-items: center; gap: 10px; max-width: 340px;',
-      '  padding: 10px 12px; background: #fff;',
+      '  padding: 10px 12px; background: var(--nuo-surface);',
       '  border: 1px solid var(--nuo-border); border-radius: 8px; box-shadow: var(--nuo-shadow);',
       '  font: 400 12px/1.5 var(--nuo-font); color: var(--nuo-text);',
       '}',

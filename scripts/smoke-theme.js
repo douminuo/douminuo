@@ -142,4 +142,107 @@ const popupHtml = fs.readFileSync(path.join(EXT, 'popup.html'), 'utf8');
 assert(popupHtml.indexOf('themePalette.js') >= 0 && popupHtml.indexOf('themePalette.js') < popupHtml.indexOf('popupTheme.js'), 'popup: themePalette → popupTheme 순서');
 ['light', 'dark', 'system'].forEach((v) => assert(new RegExp('name="nuoTheme" value="' + v + '"').test(popupHtml), 'popup 테마 라디오 ' + v));
 
+// ── 우리 UI 토큰 (Task 5) — 라이트 = Task 5 전(1e345a9) 각 파일에 박혀 있던 값 그대로 (라이트 픽셀 동일)
+vm.runInContext(fs.readFileSync(path.join(EXT, 'styles/nuoTokens.js'), 'utf8'), ctx);
+const parseDecl = (s) => {
+  const m = {};
+  String(s || '').split(';').map((d) => d.trim()).filter(Boolean).forEach((d) => {
+    const i = d.indexOf(':');
+    m[d.slice(0, i).trim()] = d.slice(i + 1).trim();
+  });
+  return m;
+};
+const TOKEN_BASELINE = {
+  // 기존 토큰 (값 그대로)
+  '--nuo-primary': 'var(--primary, #e4007f)', '--nuo-primary-hover': 'var(--p-primary-hover-color, #c70070)',
+  '--nuo-primary-focus': 'var(--primary-focus, #e4007fb3)', '--nuo-gold': '#e9c46a', '--nuo-green': '#66a945',
+  '--nuo-neutral-btn': 'var(--center-button-bg, #a1a4ba)', '--nuo-border': 'var(--panel-border, #ddd)',
+  '--nuo-field-border': '#d8d8d8', '--nuo-shadow': '0 0 6px var(--panel-shadow, #e1e1e1)',
+  '--nuo-pill-bg': '#f2f3f7', '--nuo-pill-border': '#e5e8ee', '--nuo-pill-text': '#657084', '--nuo-ink': '#10213a',
+  '--nuo-chip-track': '#f4f4f4', '--nuo-chip-off': '#d9d9d9', '--nuo-text': '#000', '--nuo-text-strong': '#272727',
+  '--nuo-text-muted': 'var(--menu-inactive, #626262)', '--nuo-error': '#d93025',
+  '--nuo-font': 'SCDream, "Noto Sans KR", sans-serif',
+  // 새 토큰 — 출처 = 옛 고정값
+  '--nuo-surface': '#fff',                 // calcPartyRow .fld/.ttl · speedPanel 패널·화살표·말풍선 · sampleCard 창·입력 · prefsModal .box · updateToast · matchup .c2
+  '--nuo-surface-2': '#f4f4f4',            // matchup span.sp
+  '--nuo-tile-empty': '#f5f5f5',           // sampleCard .tl.e
+  '--nuo-text-2': '#434343',               // sampleCard .line span · teamBuilderInlineAnnot 결정력·내구력
+  '--nuo-text-slate': '#334155',           // sampleCard 확인창 .q/.sub
+  '--nuo-text-faint': '#94a3b8',           // speedOutspeedCalc .table-note
+  '--nuo-placeholder': '#9e9e9e',          // sampleCard ::placeholder
+  '--nuo-icon': '#808080',                 // teamCopyIcons .ic.slot · sampleCard .cp/.del
+  '--nuo-divider': '#d0d0d0',              // sampleCard .tabs i
+  '--nuo-grid': '#d9d9d9',                 // matchup 표 선
+  '--nuo-grid-head': '#d9d9d9',            // matchup thead 바탕
+  '--nuo-btn-ghost': '#EBEBED',            // sampleCard .btn.ghost/.wide.back
+  '--nuo-slot-tint': '#ececec',            // teamBuilderFill SLOT_TINT
+  '--nuo-tip-bg': '#333',                  // 말풍선 (teamCopyIcons·sampleCard·matchup)
+  '--nuo-tip-text': '#fff',
+  '--nuo-hl-ring': '#333',                 // matchup .chip.hl
+  '--nuo-on-fill': '#fff',                 // 분홍·금색·초록·회색 채움 위 흰 글자
+  '--nuo-def': '#8FC31F',                  // sampleCard .side.def (사이트 계산 결과창 수비측)
+  '--nuo-dialog-border': 'var(--p-surface-200, #e2e8f0)', // prefsModal·sampleCard .box
+  '--nuo-mu-immune-bg': '#ececec',         // matchup .g-immune
+  '--nuo-mu-total': '#707070',             // matchup 총계 열
+  '--nuo-mu-p1-bg': '#FDEEF6', '--nuo-mu-p1': '#D60077',
+  '--nuo-mu-p2-bg': '#F9CDE4', '--nuo-mu-p2': '#B90067',
+  '--nuo-mu-p3-bg': '#F29AC9', '--nuo-mu-p3': '#8D004F',
+  '--nuo-mu-b1-bg': '#EEF4FE', '--nuo-mu-b1': '#356CC7',
+  '--nuo-mu-b2-bg': '#D3E2FC', '--nuo-mu-b2': '#3062B4',
+  '--nuo-mu-b3-bg': '#A9C7F9', '--nuo-mu-b3': '#285194',
+};
+eq(parseDecl(ctx.nuoTokensDecl), TOKEN_BASELINE, '라이트 토큰 = 옛 고정값');
+const DARK_PREFIX = ':host-context(html[data-nuo-theme="dark"])';
+assert(typeof ctx.nuoTokensCss === 'string' && ctx.nuoTokensCss.indexOf(':host { ' + ctx.nuoTokensDecl + ' }') === 0, 'nuoTokensCss 라이트 블록 먼저');
+const darkCss = (new RegExp(DARK_PREFIX.replace(/[()[\]"=]/g, '\\$&') + ' \\{([^}]*)\\}').exec(ctx.nuoTokensCss) || [])[1];
+assert(darkCss, 'nuoTokensCss 다크 블록 (:host-context)');
+eq(darkCss.trim(), ctx.nuoTokensDarkDecl, 'nuoTokensDarkDecl = 다크 블록');
+const D5 = P.DARK;
+const muDark = (bg, fg) => [P.cardTint(fg), bg]; // 다크 = 바탕은 진한 글자색 물들임, 글자는 라이트 바탕색
+const TOKEN_DARK = {
+  'color-scheme': 'dark',
+  '--nuo-neutral-btn': D5.button, '--nuo-border': D5.border, '--nuo-field-border': D5.border, '--nuo-shadow': 'none',
+  '--nuo-pill-bg': D5.surface2, '--nuo-pill-border': D5.border, '--nuo-pill-text': D5.textMuted, '--nuo-ink': D5.text,
+  '--nuo-chip-track': D5.surface2, '--nuo-chip-off': D5.textDisabled, '--nuo-text': D5.text, '--nuo-text-strong': D5.text,
+  '--nuo-text-muted': D5.textMuted,
+  '--nuo-surface': D5.surface1, '--nuo-surface-2': D5.surface2, '--nuo-tile-empty': D5.surface2,
+  '--nuo-text-2': D5.text2, '--nuo-text-slate': D5.text2, '--nuo-text-faint': D5.textMuted,
+  '--nuo-placeholder': D5.textDisabled, '--nuo-icon': D5.textMuted, '--nuo-divider': D5.borderStrong,
+  '--nuo-grid': D5.border, '--nuo-grid-head': D5.surface3, '--nuo-btn-ghost': D5.surface3,
+  '--nuo-slot-tint': D5.borderStrong, '--nuo-tip-bg': D5.borderStrong, '--nuo-tip-text': D5.text, '--nuo-hl-ring': D5.text,
+  '--nuo-dialog-border': D5.surface3, '--nuo-mu-immune-bg': D5.surface3, '--nuo-mu-total': D5.textDisabled,
+};
+['p1', 'p2', 'p3', 'b1', 'b2', 'b3'].forEach((k) => {
+  const v = muDark(TOKEN_BASELINE['--nuo-mu-' + k + '-bg'], TOKEN_BASELINE['--nuo-mu-' + k]);
+  TOKEN_DARK['--nuo-mu-' + k + '-bg'] = v[0];
+  TOKEN_DARK['--nuo-mu-' + k] = v[1];
+});
+eq(parseDecl(darkCss), TOKEN_DARK, '다크 토큰 = 팔레트 역할');
+
+// 남은 고정 hex = 허용 목록(KEEP + 타입 색 표 + nuoTokens 의 --nuo-* 정의부)만. 주석은 뺌.
+const UI_FILES = ['styles/nuoTokens.js', 'styles/calcPartyRow.js', 'styles/teamCopyIcons.js', 'styles/speedPanel.js',
+  'styles/sampleCard.js', 'styles/partyMatchup.js', 'styles/prefsModalCss.js', 'calcFill.js', 'partyMatchup.js',
+  'sampleLibrary.js', 'speedOutspeedCalc.js', 'teamBuilderFill.js', 'teamBuilderInlineAnnot.js', 'updateToast.js'];
+const allowHex = new Set(P.KEEP.concat(Object.values(P.TYPE_CARD_BG).map((h) => h.toLowerCase())));
+const pmSrc = fs.readFileSync(path.join(EXT, 'partyMatchup.js'), 'utf8');
+const chipTable = (/var CHIP = \{[\s\S]*?\};/.exec(pmSrc) || [''])[0];
+assert(chipTable, 'partyMatchup 타입 배지 표 CHIP');
+(chipTable.match(/#[0-9a-fA-F]{6}/g) || []).forEach((h) => allowHex.add(h.toLowerCase()));
+const strayHex = [];
+UI_FILES.forEach((f) => {
+  let src = fs.readFileSync(path.join(EXT, f), 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[\s,;])\/\/.*$/gm, '$1');
+  if (f === 'styles/nuoTokens.js') src = src.replace(/^\s*'--nuo-[\w-]+:.*$/gm, '');
+  (src.match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g) || []).forEach((h) => {
+    if (!allowHex.has(h.toLowerCase())) strayHex.push(f + ' ' + h);
+  });
+});
+eq(strayHex, [], '우리 UI 파일에 남은 고정 색');
+const slSrc = fs.readFileSync(path.join(EXT, 'sampleLibrary.js'), 'utf8');
+assert(!/TYPE_BG\s*=\s*\{/.test(slSrc) && /nuoThemePalette/.test(slSrc), 'sampleLibrary 박스 카드 = themePalette.TYPE_CARD_BG (사본 없음)');
+vm.runInContext(fs.readFileSync(path.join(EXT, 'styles/sampleCard.js'), 'utf8'), ctx);
+assert(ctx.nuoSampleCardCss.includes(DARK_PREFIX + ' [style*="--nuo-card-dk"]'), '박스 카드 다크 = 인라인 물들임 변수');
+assert(/html\[data-nuo-theme="dark"\] \.nuo-fmt-tb-ann/.test(fs.readFileSync(path.join(EXT, 'teamBuilderInlineAnnot.js'), 'utf8')), '파티 인라인 숫자 다크 (문서 <style>)');
+
 console.log('smoke-theme OK');

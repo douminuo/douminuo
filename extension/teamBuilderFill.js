@@ -153,7 +153,8 @@
   // 우리 두 아이콘만 옅은 배경으로 사이트 아이콘과 구분 (구분선은 초록 그룹이 길어져 `파티 리스트` 라벨에 붙음 — 2026-09-26 사용자 선택).
   // 음수 margin = 배경 padding 만큼 되돌려 줄 높이·그룹 폭을 거의 그대로.
   // 슬롯 줄 = 연회색 칸. 초록 그룹 = 칸 안의 칸이 아니라 그룹 왼쪽 끝까지 채운 연한 구역 (그룹 padding 4px 8px·radius 5 상쇄, 라벨 간격 10 → 8px).
-  var SLOT_TINT = 'border-radius:4px;padding:2px 3px;background:#ececec;margin:-2px 2px -2px -3px;';
+  // 배경 = 토큰 — Shadow 안 :host / :host-context 블록이 host 자신에 --nuo-* 를 정의하므로 host 인라인에서도 풀림 (다크 따라감).
+  var SLOT_TINT = 'border-radius:4px;padding:2px 3px;background:var(--nuo-slot-tint);margin:-2px 2px -2px -3px;';
   var PARTY_TINT = 'border-radius:5px 0 0 5px;padding:4px 4px 4px 6px;background:rgba(255,255,255,.28);margin:-4px 4px -4px -8px;';
 
   var bridgeReady = false;

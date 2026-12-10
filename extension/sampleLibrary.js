@@ -8,6 +8,7 @@
 
   var CS = g.nuoCsCommon || {};
   var SL = g.nuoSlotRead;
+  var PAL = g.nuoThemePalette; // 타입 카드 색·다크 물들임 (document_start 항목 — 사이트에선 항상 있음, Node smoke 엔 없음)
   var A = g.NUO_SAMPLE_CARD_ASSETS || { stat: [], move: {}, tera: {}, pokeball: '' };
   var KEY = 'nuo_fmt_sampleLibrary';
   var PARTY_KEY = 'nuo_fmt_partyLibrary';
@@ -67,12 +68,8 @@
     return n > 0;
   }
 
-  /* 사이트 번들 list 컴포넌트 규칙 (§3.3) — 수치·조건 그대로. */
-  var TYPE_BG = {
-    normal: '#E3E3E3', fire: '#F8BFBF', water: '#BFD9FB', grass: '#C6E3BF', electric: '#FEEDB3', ice: '#C6F4FF',
-    fighting: '#FFD9B3', poison: '#DEC6F0', ground: '#DECBBD', flying: '#DAEAFB', psychic: '#FBC6D7', bug: '#DEE3BA',
-    rock: '#E7E6DA', ghost: '#D5C6D5', dragon: '#CBD0F6', dark: '#CBC6C6', steel: '#D0E3EA', fairy: '#FBD5FB'
-  };
+  /* 사이트 번들 list 컴포넌트 규칙 (§3.3) — 수치·조건 그대로. 타입 색 표 = themePalette.TYPE_CARD_BG (사이트 카드 다크 매핑과 공용, 2026-12-09). */
+  var TYPE_BG = (PAL && PAL.TYPE_CARD_BG) || {};
   var STAT_KEYS = ['hp', 'attack', 'defense', 'special_attack', 'special_defense', 'speed'];
   var NATURE_KEY = { 공격: 'attack', 방어: 'defense', 특공: 'special_attack', 특방: 'special_defense', 스피드: 'speed' };
 
@@ -80,10 +77,17 @@
     return TYPE_BG[t] || 'white';
   }
 
+  /** 카드 인라인 배경 — 라이트 = typeBg, 다크 = --nuo-card-dk (styles/sampleCard.js 다크 규칙이 씀). 타입 없음 = 표면. */
+  function cardBgStyle(t) {
+    var bg = typeBg(t);
+    var dk = TYPE_BG[t] && PAL ? PAL.cardTint(bg) : 'var(--nuo-surface)';
+    return 'background:' + bg + ';--nuo-card-dk:' + dk;
+  }
+
   /** 스탯 포인트 색 — 사이트 Se(): 0 파랑, 32 이상 핑크, 그 외 검정. */
   function spColor(v) {
     var n = Number(v) || 0;
-    return n === 0 ? '#4184F3' : n >= 32 ? '#E4007F' : '#272727';
+    return n === 0 ? '#4184F3' : n >= 32 ? '#E4007F' : 'var(--nuo-text-strong)'; // 그 외 = 라이트 #272727 (토큰 — 다크 따라감)
   }
 
   /** 성격 점 — 사이트 ve(): 상승 스탯 핑크, 하락 스탯 파랑. object 가 아니면 점 없음. */
@@ -131,7 +135,7 @@
     var h = '<div class="head"><span class="nm">' + esc(item.name) + '</span><span class="acts">' +
       '<button type="button" class="cp" data-id="' + id + '" aria-label="샘플 복사">' + COPY_SVG + '</button>' +
       '<button type="button" class="del" data-id="' + id + '" aria-label="삭제">' + TRASH_SVG + '</button></span></div>' +
-      '<div class="card" role="button" tabindex="0" data-id="' + id + '" style="background:' + typeBg(p.first_type) + '">' +
+      '<div class="card" role="button" tabindex="0" data-id="' + id + '" style="' + cardBgStyle(p.first_type) + '">' +
       '<div class="info"><div class="line"><b>' + esc(species) + '</b>' +
       (nat ? '<span>' + esc(nat) + '</span>' : '') +
       (ability ? '<span>| ' + esc(ability) + '</span>' : '') +
@@ -182,7 +186,7 @@
       if (!p) { h += '<div class="tl e"><span class="no">' + (k + 1) + '</span></div>'; continue; }
       var equip = SL.item(slots[k]);
       var art = safeUrl(arts[k]) || SL.sprite(slots[k]);
-      h += '<div class="tl" style="background:' + typeBg(p.first_type) + '">' +
+      h += '<div class="tl" style="' + cardBgStyle(p.first_type) + '">' +
         '<span class="pn">' + esc(SL.speciesKo(slots[k])) + '</span><span class="ab">' +
         (art ? '<img class="a" src="' + esc(art) + '" alt="">' : '') +
         (equip ? '<img class="it" src="/data/party/equipment/' + encodeURIComponent(equip) + '.png" alt="">' : '') +
