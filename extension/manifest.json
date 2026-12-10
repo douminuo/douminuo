@@ -29,6 +29,12 @@
   "content_scripts": [
     {
       "matches": ["https://smartnuo.com/*", "https://www.smartnuo.com/*"],
+      "css": ["styles/themeDark.css"],
+      "js": ["themePalette.js", "themeBoot.js", "themeSiteRemap.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://smartnuo.com/*", "https://www.smartnuo.com/*"],
       "js": [
         "styles/nuoTokens.js",
         "styles/prefsModalCss.js",

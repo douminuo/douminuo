@@ -725,6 +725,7 @@ importScripts('showdownImport.js');
     if (details.reason !== 'update') return;
     // 2.0.1: 옛 번들 storage 미러 정리 — fetch 성공마다 쓰기만 하던 사본 (ARCH_REVIEW 후보 3).
     // 2.0.2: 계산기 기술 PokéAPI 조회 캐시 — 기술 고르기 = 슬롯만 (calcPayload firstDamagingMoveFromSlot).
+    // 다크 테마: 옛 팝업 자체 테마 키 (~2026-09-23 제거, 값이 남아 있으면 새 사이트 테마로 오해 — 새 키 = nuo_fmt_siteTheme).
     chrome.storage.local.remove(
       [
         'nuo_fmt_modifiersCache',
@@ -733,6 +734,7 @@ importScripts('showdownImport.js');
         'nuo_fmt_pokemonTypeCache',
         'nuo_fmt_moveMetaCache',
         'nuo_calc_move_ko_slug_map',
+        'nuo_fmt_theme',
       ],
       function () {
         return chrome.runtime.lastError;

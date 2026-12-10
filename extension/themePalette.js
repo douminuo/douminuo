@@ -1,0 +1,363 @@
+/**
+ * 다크 테마 색 표 + 순수 함수 (스펙 docs/superpowers/specs/2026-12-09-dark-theme-design.md).
+ * 다크 색은 전부 여기 한 곳 — 값 하나 바꾸면 사이트 재매핑·정적 CSS·우리 토큰이 같이 바뀜 (Q20).
+ * 바꾼 뒤 = node scripts/generate-theme-css.js (styles/themeDark.css 재생성, smoke-theme 가 최신 여부 검사).
+ * 콘텐츠(document_start)·팝업·Node 공용. DOM·chrome API 안 씀.
+ */
+(function (g) {
+  'use strict';
+
+  /**
+   * 시안 b (살짝 푸른 어두운 회색) — 2026-12-09 실제 사이트 목업으로 시안 a 와 비교 후 사용자 확정.
+   * 버린 시안 a (중성 검정, Linear 식): bg #0f1011 · surface #17181a → #1e2023 → #26282b · border #2a2c30.
+   * 원칙 (Linear·GitHub 다크): 높이 = 표면 단계 + 가는 테두리 (그림자 안 씀), 글자는 순백 대신 4단계.
+   */
+  var DARK = {
+    bg: '#0f1419',            // 사이트 --front-bg 자리
+    surface1: '#161c22',      // 패널·카드 (bg-white)
+    surface2: '#1d242b',      // 입력·떠 있는 것
+    surface3: '#252d35',      // hover·칩 트랙
+    border: '#2a323b',
+    borderStrong: '#3a444f',
+    button: '#3a434e',        // 가운데 버튼 (--center-button-bg #a1a4ba)
+    text: '#e8ecf0',          // #000 · #272727
+    text2: '#c2c9d1',         // #434343
+    textMuted: '#8b949e',     // #626262
+    textDisabled: '#5a636d',  // #d9d9d9 글자
+    dim: 'rgba(0, 0, 0, 0.6)' // 다이얼로그 뒤 어둡게
+  };
+
+  /** 파티 카드 물들임 비율 — 표면 1 에 타입 색을 이만큼 섞음 (2026-12-09 목업, 사용자 "카드는 물들임"). */
+  var CARD_TINT = 0.28;
+
+  /**
+   * 파티 카드 타입 파스텔 — 사이트 번들 list 컴포넌트 규칙 그대로 (sampleLibrary 박스 카드도 이 표를 씀).
+   * 사이트는 카드에 인라인 `background: rgb(r, g, b)` 로 넣음 (2026-12-09 실측).
+   */
+  var TYPE_CARD_BG = {
+    normal: '#E3E3E3', fire: '#F8BFBF', water: '#BFD9FB', grass: '#C6E3BF', electric: '#FEEDB3', ice: '#C6F4FF',
+    fighting: '#FFD9B3', poison: '#DEC6F0', ground: '#DECBBD', flying: '#DAEAFB', psychic: '#FBC6D7', bug: '#DEE3BA',
+    rock: '#E7E6DA', ghost: '#D5C6D5', dragon: '#CBD0F6', dark: '#CBC6C6', steel: '#D0E3EA', fairy: '#FBD5FB'
+  };
+
+  /**
+   * 사이트 색 매핑 (2026-12-09 /party·/ 실측). 키 = 소문자 #rrggbb, 값 = DARK 역할.
+   * 같은 색도 속성에 따라 역할이 다름 (#d9d9d9 글자 = 비활성, 테두리 = 테두리). 없는 무채색은 mapSiteColor 가 자동 처리.
+   */
+  var SITE_MAP = {
+    bg: {
+      '#ffffff': 'surface1', '#e6f1f5': 'bg', '#f8fafc': 'surface2', '#f1f5f9': 'surface2', '#f2f3f7': 'surface2',
+      '#f4f4f4': 'surface2', '#f5f5f5': 'surface2', '#e2e8f0': 'surface3', '#d9d9d9': 'surface3', '#a1a4ba': 'button'
+    },
+    fg: {
+      '#000000': 'text', '#272727': 'text', '#10213a': 'text', '#1e293b': 'text', '#0f172a': 'text',
+      '#434343': 'text2', '#334155': 'text2', '#475569': 'text2',
+      '#626262': 'textMuted', '#657084': 'textMuted', '#64748b': 'textMuted', '#94a3b8': 'textMuted',
+      '#d9d9d9': 'textDisabled'
+    },
+    border: {
+      '#dddddd': 'border', '#d8d8d8': 'border', '#d9d9d9': 'border', '#e0e0e0': 'border', '#e1e1e1': 'border',
+      '#e5e8ee': 'border', '#e2e8f0': 'border', '#ececec': 'border', '#cbd5e1': 'borderStrong'
+    }
+  };
+
+  /** 무채색이어도 바꾸지 않는 색 (유채색은 원래 안 바꿈 — 명시용). */
+  var KEEP = ['#e4007f', '#c70070', '#a8005c', '#e9c46a', '#66a945', '#4184f3'];
+
+  /** 사이트 :root 변수 → DARK 역할 이름 또는 값. 사이트 :root 보다 셀렉터가 구체적이라 이김. */
+  var SITE_VARS = {
+    '--front-bg': 'bg',
+    '--panel-border': 'border',
+    '--panel-shadow': 'transparent', // 다크 = 그림자 대신 테두리 (Q18)
+    '--center-button-bg': 'button',
+    '--menu-inactive': 'textMuted',
+    '--menu-separator': 'border',
+    '--p-surface-0': 'surface1',
+    '--p-surface-50': 'surface2',
+    '--p-surface-100': 'surface2',
+    '--p-surface-200': 'surface3',
+    '--p-surface-300': 'border',
+    '--p-surface-400': 'textMuted',
+    '--p-surface-500': 'textMuted',
+    '--p-surface-600': 'text2',
+    '--p-surface-700': 'text2',   // PrimeVue 입력칸 글자 #334155 (목업 실측)
+    '--p-surface-800': 'text',
+    '--p-surface-900': 'text',
+    '--p-surface-950': 'text'
+  };
+
+  var NAMED = { white: [255, 255, 255, 1], black: [0, 0, 0, 1], transparent: [0, 0, 0, 0] };
+
+  /** CSS 색 문자열 → {r,g,b,a} (0~255, a 0~1). 못 읽으면 null (oklch 등 — 그 색은 유지됨). */
+  function parseColor(str) {
+    if (typeof str !== 'string') return null;
+    var s = str.trim().toLowerCase();
+    var m, v;
+    if (NAMED[s]) { v = NAMED[s]; return { r: v[0], g: v[1], b: v[2], a: v[3] }; }
+    if ((m = /^#([0-9a-f]{3,8})$/.exec(s))) {
+      var h = m[1];
+      if (h.length === 3 || h.length === 4) h = h.replace(/./g, function (c) { return c + c; });
+      if (h.length !== 6 && h.length !== 8) return null;
+      return {
+        r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16),
+        a: h.length === 8 ? Math.round(parseInt(h.slice(6, 8), 16) / 255 * 1000) / 1000 : 1
+      };
+    }
+    if ((m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/.exec(s))) {
+      return { r: +m[1], g: +m[2], b: +m[3], a: alpha(m[4]) };
+    }
+    if ((m = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/.exec(s))) {
+      return { r: Math.round(m[1] * 255), g: Math.round(m[2] * 255), b: Math.round(m[3] * 255), a: alpha(m[4]) };
+    }
+    return null;
+  }
+
+  function alpha(t) {
+    if (t == null) return 1;
+    return t.charAt(t.length - 1) === '%' ? parseFloat(t) / 100 : +t;
+  }
+
+  function hex2(n) { var t = Math.max(0, Math.min(255, Math.round(n))).toString(16); return t.length < 2 ? '0' + t : t; }
+  function toHex(c) { return '#' + hex2(c.r) + hex2(c.g) + hex2(c.b); }
+
+  /** 알파 1 이면 #rrggbb, 아니면 rgba() — 원래 알파를 보존. */
+  function withAlpha(hex, a) {
+    if (a >= 1) return hex;
+    var c = parseColor(hex);
+    return 'rgba(' + c.r + ', ' + c.g + ', ' + c.b + ', ' + a + ')';
+  }
+
+  function luminance(c) { return (Math.max(c.r, c.g, c.b) + Math.min(c.r, c.g, c.b)) / 510; } // HSL L
+  /** 무채색 판정 = 채도(chroma) 0.08 이하. HSL 채도는 아주 밝은 색(#e6f1f5)에서 부풀어서 안 씀. */
+  function isNeutral(c) { return (Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b)) / 255 <= 0.08; }
+
+  function mix(a, b, t) {
+    return { r: a.r + (b.r - a.r) * t, g: a.g + (b.g - a.g) * t, b: a.b + (b.b - a.b) * t, a: 1 };
+  }
+
+  /**
+   * 사이트 라이트 색 → 다크 색. kind = 'bg' | 'fg' | 'border'. 바꾸지 않을 색이면 null.
+   * 순서: 못 읽음·투명 → null, KEEP → null, 표(SITE_MAP) → 역할 색, 유채색 → null, 무채색 → 자동.
+   * 자동 (Q17): 배경 = 밝은 회색만 표면 1~3 사이로 (어두운 배경·오버레이는 유지),
+   *            글자 = 어두운 회색만 밝게 (밝은 글자 = 채움 위 흰 글자라 유지), 테두리 = 밝은 회색만 테두리 색.
+   */
+  function mapSiteColor(str, kind) {
+    var r = mapSiteColorInfo(str, kind);
+    return r ? r.value : null;
+  }
+
+  /** mapSiteColor + 자동 처리 여부 ({ value, auto, hex }) — 생성기가 "매핑 안 된 색" 목록을 만들 때. */
+  function mapSiteColorInfo(str, kind) {
+    var c = parseColor(str);
+    if (!c || c.a === 0) return null;
+    var hex = toHex(c);
+    if (KEEP.indexOf(hex) >= 0) return null;
+    var table = SITE_MAP[kind] || SITE_MAP.bg;
+    if (table[hex]) return { value: withAlpha(DARK[table[hex]], c.a), auto: false, hex: hex };
+    if (!isNeutral(c)) return null;
+    var l = luminance(c);
+    var v;
+    if (kind === 'fg') {
+      if (l >= 0.5) return null;
+      v = DARK[l < 0.2 ? 'text' : l < 0.33 ? 'text2' : 'textMuted'];
+    } else {
+      if (l < 0.5) return null;
+      if (kind === 'border') v = DARK.border;
+      // 흰색(1.0) → 표면 1, 그보다 어두울수록 표면 3 쪽 (0.75 이하는 표면 3).
+      else v = toHex(mix(parseColor(DARK.surface1), parseColor(DARK.surface3), Math.min(1, (1 - l) / 0.25)));
+    }
+    return { value: withAlpha(v, c.a), auto: true, hex: hex };
+  }
+
+  /* ===== 사이트 스타일시트 재매핑 (스펙 §6.3 B) ===== */
+
+  var COLOR_TOKEN = /#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)|color\(srgb[^)]*\)|\b(?:white|black)\b/g;
+
+  /** 속성 → 매핑 종류. null = 안 다룸 (커스텀 속성 정의 등). */
+  function kindOf(prop) {
+    if (prop.charAt(0) === '-' && prop.charAt(1) === '-') return null;
+    if (prop === 'color' || prop === '-webkit-text-fill-color' || prop === 'caret-color' ||
+        prop === 'text-decoration-color' || prop === 'fill' || prop === 'stroke') return 'fg';
+    if (prop === 'background' || prop === 'background-color') return 'bg';
+    if (prop === 'box-shadow') return 'shadow';
+    if (prop === 'outline' || prop === 'outline-color' || prop === 'column-rule-color') return 'border';
+    if (/^border(-|$)/.test(prop) && !/radius|width|style|image|spacing|collapse/.test(prop)) return 'border';
+    return null;
+  }
+
+  /** 값 전체가 var(--x[, 폴백]) 이면 풀어 줌. SITE_VARS 변수 = 정적 CSS 가 바꾸므로 null (안 건드림). */
+  function resolveVar(value, vars) {
+    var m = /^var\(\s*(--[\w-]+)\s*(?:,\s*([\s\S]+))?\)$/.exec(value.trim());
+    if (!m) return value;
+    if (SITE_VARS[m[1]]) return null;
+    if (vars && vars[m[1]] != null) return String(vars[m[1]]).trim();
+    return m[2] ? m[2].trim() : null;
+  }
+
+  function mapValue(value, kind, notes) {
+    var toks = value.match(COLOR_TOKEN);
+    if (!toks) return null;
+    if (kind === 'shadow') {
+      // 밝은 회색 그림자 = 다크에선 뿌옇게 번짐 → 없앰 (Q18). 유채색·어두운 그림자는 그대로.
+      for (var i = 0; i < toks.length; i++) {
+        var c = parseColor(toks[i]);
+        if (!c || !isNeutral(c) || luminance(c) < 0.5) return null;
+      }
+      return 'none';
+    }
+    var changed = false;
+    var out = value.replace(COLOR_TOKEN, function (tok) {
+      var r = mapSiteColorInfo(tok, kind);
+      if (!r) return tok;
+      changed = true;
+      if (r.auto) {
+        var note = kind + ' ' + r.hex;
+        if (notes.indexOf(note) < 0) notes.push(note);
+      }
+      return r.value;
+    });
+    return changed ? out : null;
+  }
+
+  /** 최상위 쉼표로만 나눔 (:is(a, b) 안 쉼표는 그대로). */
+  function splitSelectors(sel) {
+    var parts = [], depth = 0, start = 0, i, ch;
+    for (i = 0; i < sel.length; i++) {
+      ch = sel.charAt(i);
+      if (ch === '(' || ch === '[') depth++;
+      else if (ch === ')' || ch === ']') depth--;
+      else if (ch === ',' && depth === 0) { parts.push(sel.slice(start, i).trim()); start = i + 1; }
+    }
+    parts.push(sel.slice(start).trim());
+    return parts.filter(function (p) { return p; });
+  }
+
+  /** 중첩 셀렉터 풀기: & = 부모, & 없으면 부모의 자손. */
+  function nestSelector(sel, parent) {
+    if (!parent) return sel;
+    var ps = splitSelectors(parent);
+    var p = ps.length > 1 ? ':is(' + parent + ')' : parent;
+    return splitSelectors(sel).map(function (s) {
+      return s.indexOf('&') >= 0 ? s.replace(/&/g, p) : p + ' ' + s;
+    }).join(', ');
+  }
+
+  function scopeSelector(sel) {
+    return splitSelectors(sel).map(function (s) {
+      if (s === ':root' || s === 'html') return SCOPE;
+      if (/^html(?=[\s.:[>+~#])/.test(s)) return SCOPE + s.slice(4);
+      if (s.indexOf(':root') === 0) return SCOPE + s.slice(5);
+      return SCOPE + ' ' + s;
+    }).join(',');
+  }
+
+  /**
+   * 사이트 규칙(CSSOM 모양 일반 객체) → 다크 덮어쓰기 CSS.
+   *   rules = [{ type:'style', selectorText, style:[{prop,value,important}], rules?:[…중첩] } | { type:'group', prelude:'@media …' | '' (@layer 펼침), rules }]
+   *   vars  = :root 커스텀 속성 값 (Tailwind v4 이름 색 = var(--color-white) 를 풀기 위함)
+   * → { css, unmapped: ['bg #f0f0f0', …] } — unmapped = 표(SITE_MAP)에 없어 자동 뒤집기로 처리한 색 (MAINTENANCE 점검용).
+   * 생성 규칙은 @layer 밖 → Tailwind @layer utilities 를 순서와 무관하게 이김.
+   */
+  function buildOverrideCss(rules, vars) {
+    var notes = [];
+    function walk(list, parentSel) {
+      var out = '';
+      for (var i = 0; i < list.length; i++) {
+        var r = list[i];
+        if (r.type === 'group') {
+          var inner = walk(r.rules || [], parentSel);
+          if (inner) out += r.prelude ? r.prelude + '{' + inner + '}' : inner;
+          continue;
+        }
+        if (r.type !== 'style' || !r.selectorText) continue;
+        if (/:host/.test(r.selectorText)) continue;
+        var sel = nestSelector(r.selectorText, parentSel);
+        var decls = [];
+        var style = r.style || [];
+        for (var j = 0; j < style.length; j++) {
+          var d = style[j];
+          var kind = kindOf(d.prop);
+          if (!kind) continue;
+          var raw = resolveVar(d.value, vars);
+          if (raw == null) continue;
+          var v = mapValue(raw, kind, notes);
+          if (v == null) continue;
+          decls.push(d.prop + ':' + v + (d.important ? ' !important' : ''));
+        }
+        if (decls.length) out += scopeSelector(sel) + '{' + decls.join(';') + '}';
+        if (r.rules && r.rules.length) out += walk(r.rules, sel);
+      }
+      return out;
+    }
+    return { css: walk(rules || [], ''), unmapped: notes };
+  }
+
+  /** 'light' | 'dark' | 'system' (+ OS 다크 여부) → 실제 적용 'dark' | 'light'. 모르는 값·미설정 = 라이트. */
+  function resolveTheme(pref, systemDark) {
+    if (pref === 'dark') return 'dark';
+    if (pref === 'system' && systemDark) return 'dark';
+    return 'light';
+  }
+
+  /** 파티 카드 파스텔 → 다크 물들인 색 #rrggbb. */
+  function cardTint(hex) {
+    return toHex(mix(parseColor(DARK.surface1), parseColor(hex), CARD_TINT));
+  }
+
+  var SCOPE = 'html[data-nuo-theme="dark"]';
+
+  /**
+   * 저장 키 (chrome.storage.local + 사이트 localStorage 사본). nuo_fmt_theme 는 못 씀 — ~2026-09-23 팝업 자체 테마가
+   * 같은 이름·같은 값(light/dark/system)으로 쓰고 지우지 않아, 그때 다크를 고른 사용자가 업데이트하자마자 다크가 됨
+   * (2026-12-09 개발 프로필 실측). 옛 키는 background onInstalled(update) 가 지움.
+   */
+  var STORAGE_KEY = 'nuo_fmt_siteTheme';
+  var ASKED_KEY = 'nuo_fmt_themeAsked';
+
+  /** 정적 다크 CSS (manifest content_scripts.css — DOM 생성 전 주입해 흰 번쩍임 방지). 전부 SCOPE 아래. */
+  function buildStaticCss() {
+    var vars = Object.keys(SITE_VARS).map(function (k) {
+      var v = SITE_VARS[k];
+      return k + ':' + (DARK[v] || v);
+    }).join(';');
+    var out = [
+      '/* 생성물 — node scripts/generate-theme-css.js (원본 = extension/themePalette.js). 손으로 고치지 말 것. */',
+      SCOPE + '{color-scheme:dark;background:' + DARK.bg + ';' + vars + '}',
+      SCOPE + ' body{background:' + DARK.bg + ';color:' + DARK.text + '}'
+    ];
+    Object.keys(TYPE_CARD_BG).forEach(function (t) {
+      var c = parseColor(TYPE_CARD_BG[t]);
+      out.push(SCOPE + ' [style*="background: rgb(' + c.r + ', ' + c.g + ', ' + c.b + ')"]{background:' + cardTint(TYPE_CARD_BG[t]) + ' !important}');
+    });
+    out.push(SCOPE + ' [style*="solid rgb(224, 224, 224)"]{border-color:' + DARK.border + ' !important}');
+    // 사이트 카드 배경 = TYPE[first_type] || "white" — 새로고침 직후 도감이 오기 전 ~1초 흰 카드 (2026-12-09 사용자 실측).
+    out.push(SCOPE + ' [style*="background: white"]{background:' + DARK.surface1 + ' !important}');
+    // 빈 슬롯 그림 = 흰 바탕 + #f2f2f2 1px 모눈(13px 간격) PNG 680×240, `url(…) center / cover` — 빈 칸, 그리고 새로고침 직후
+    // 슬롯 데이터가 오기 전 모든 카드에 깔림 (2026-12-09 실측). 다크 = 표면 + 옅은 모눈. 5.8px = 13px × 카드 축소비(~0.44).
+    var grid = 'rgba(255, 255, 255, 0.04)';
+    out.push(SCOPE + ' [style*="data:image/png"][style*="cover"]{background:' +
+      'linear-gradient(' + grid + ' 1px, transparent 1px) 0 0 / 5.8px 5.8px,' +
+      'linear-gradient(90deg, ' + grid + ' 1px, transparent 1px) 0 0 / 5.8px 5.8px,' +
+      DARK.surface1 + ' !important}');
+    return out.join('\n') + '\n';
+  }
+
+  g.nuoThemePalette = {
+    DARK: DARK,
+    CARD_TINT: CARD_TINT,
+    TYPE_CARD_BG: TYPE_CARD_BG,
+    SITE_MAP: SITE_MAP,
+    KEEP: KEEP,
+    SITE_VARS: SITE_VARS,
+    SCOPE: SCOPE,
+    STORAGE_KEY: STORAGE_KEY,
+    ASKED_KEY: ASKED_KEY,
+    parseColor: parseColor,
+    isNeutral: isNeutral,
+    mapSiteColor: mapSiteColor,
+    buildOverrideCss: buildOverrideCss,
+    resolveTheme: resolveTheme,
+    cardTint: cardTint,
+    buildStaticCss: buildStaticCss
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : self);

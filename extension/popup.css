@@ -12,7 +12,21 @@
   --nuo-text: #000;
   --nuo-text-strong: #272727;
   --nuo-text-muted: #626262;
+  --nuo-surface: #fff;
+  --nuo-chip: #fff;
   color-scheme: light;
+}
+/* sync: extension/themePalette.js DARK (scripts/smoke-theme.js 가 대조). 속성은 popupTheme.js 가 붙임. */
+html[data-nuo-theme="dark"] {
+  --nuo-border: #2a323b;
+  --nuo-chip-track: #1d242b;
+  --nuo-chip: #161c22;
+  --nuo-chip-off: #3a444f;
+  --nuo-text: #e8ecf0;
+  --nuo-text-strong: #e8ecf0;
+  --nuo-text-muted: #8b949e;
+  --nuo-surface: #161c22;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -25,7 +39,7 @@ body {
   font-size: 14px;
   line-height: 1.5;
   color: var(--nuo-text);
-  background: #fff;
+  background: var(--nuo-surface);
 }
 body.embed { min-width: 0; }
 
@@ -78,7 +92,7 @@ body.embed .popup-head { padding-right: 40px; }
   height: 15px;
   padding: 0 12px;
   border-radius: 10px;
-  background: #fff;
+  background: var(--nuo-chip);
   color: var(--nuo-text-strong);
   font-size: 10px;
   transition: background-color 0.15s, color 0.15s;

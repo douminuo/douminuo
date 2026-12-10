@@ -60,9 +60,13 @@ function checkOrder(label, files) {
 }
 
 const manifest = JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8'));
-const csFiles = manifest.content_scripts[0].js;
-// nuoTokens 맨 앞 — 모든 Shadow CSS·토스트가 prepend.
-if (csFiles[0] !== 'styles/nuoTokens.js') fails.push('manifest: styles/nuoTokens.js 가 content_scripts 맨 앞이 아님');
+// 항목 여러 개 = 실행 순서(document_start → document_end → document_idle)대로 이어 한 목록으로 검사 — 같은 isolated world.
+const RUN_AT = { document_start: 0, document_end: 1, document_idle: 2 };
+const csEntries = manifest.content_scripts.slice().sort((a, b) => RUN_AT[a.run_at || 'document_idle'] - RUN_AT[b.run_at || 'document_idle']);
+const csFiles = [].concat(...csEntries.map((e) => e.js || []));
+// nuoTokens = UI 항목(document_idle) 맨 앞 — 모든 Shadow CSS·토스트가 prepend.
+const uiEntry = manifest.content_scripts.find((e) => (e.js || []).includes('styles/nuoTokens.js'));
+if (!uiEntry || uiEntry.js[0] !== 'styles/nuoTokens.js') fails.push('manifest: styles/nuoTokens.js 가 UI content_scripts 항목 맨 앞이 아님');
 checkOrder('manifest content_scripts', csFiles);
 
 const bgSrc = fs.readFileSync(path.join(EXT, 'background.js'), 'utf8');
