@@ -59,14 +59,19 @@
     if (document.getElementById(TB_INLINE_STYLE_ID)) return;
     var st = document.createElement('style');
     st.id = TB_INLINE_STYLE_ID;
-    // 글자색 #434343 = 같은 카드의 사이트 보조 글자(성격·도구) 실측 (2026-10-29). 옛 #888 은 타입 배경 위 대비 2.1~3.0.
+    // 글자색 #434343(--nuo-text-2) = 같은 카드의 사이트 보조 글자(성격·도구) 실측 (2026-10-29). 옛 #888 은 타입 배경 위 대비 2.1~3.0.
+    // 문서 <style> 이라 Shadow 의 :host 토큰이 없음 → 우리 두 클래스에 토큰을 직접 정의, 다크는 html 속성 아래 (스펙 §6.5).
+    var ANN = '.nuo-fmt-tb-ann,.nuo-fmt-tb-bulk-corner';
+    var DARK_ANN = 'html[data-nuo-theme="dark"] .nuo-fmt-tb-ann,html[data-nuo-theme="dark"] .nuo-fmt-tb-bulk-corner';
     st.textContent =
-      '.nuo-fmt-tb-ann{font-size:9px;font-weight:400;color:#434343;display:inline;}' +
+      ANN + '{' + (globalThis.nuoTokensDecl || '') + '}' +
+      (globalThis.nuoTokensDarkDecl ? DARK_ANN + '{' + globalThis.nuoTokensDarkDecl + '}' : '') +
+      '.nuo-fmt-tb-ann{font-size:9px;font-weight:400;color:var(--nuo-text-2);display:inline;}' +
       '.nuo-fmt-tb-ann-num{white-space:nowrap;}' +
       // 두 줄로 꺾인 기술만: 사이트 행 높이(18.75px) 고정이라 줄간격 압축 + 결정력 글씨 축소로 옆 줄 겹침 방지
       '[data-nuo-tb-wrap]{line-height:10px !important;}' +
       '[data-nuo-tb-wrap] .nuo-fmt-tb-ann{display:block;font-size:8px;line-height:9px;}' +
-      '.nuo-fmt-tb-bulk-corner{position:absolute;top:8px;right:10px;font-size:9px;font-weight:400;color:#434343;line-height:1.2;text-align:right;white-space:nowrap;pointer-events:none;z-index:4;}';
+      '.nuo-fmt-tb-bulk-corner{position:absolute;top:8px;right:10px;font-size:9px;font-weight:400;color:var(--nuo-text-2);line-height:1.2;text-align:right;white-space:nowrap;pointer-events:none;z-index:4;}';
     document.head.appendChild(st);
   }
 

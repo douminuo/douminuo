@@ -17,11 +17,11 @@
     '.tab { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--nuo-text-muted); cursor: pointer; transition: color 0.15s; }',
     '.tab:hover { color: var(--nuo-text-strong); }',
     '.tab.on { color: var(--nuo-primary); cursor: default; }',
-    '.tabs i { display: block; width: 1px; height: 12px; margin: 0 10px; background: #d0d0d0; }',
+    '.tabs i { display: block; width: 1px; height: 12px; margin: 0 10px; background: var(--nuo-divider); }',
     '.tab:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: 2px; }',
     // 개수 뱃지 = 사이트 파티 탭 "SP 66/66" 뱃지 실측(2026-09-24: 9px/300 lh13.5, padding 2px 8px, radius 5) — 색만 회색.
-    '.badge { grid-column: 3; justify-self: end; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 5px; background: var(--nuo-neutral-btn); font-size: 9px; font-weight: 300; line-height: 13.5px; color: #fff; }',
-    '.badge svg { width: 10px; height: 10px; fill: #fff; }',
+    '.badge { grid-column: 3; justify-self: end; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 5px; background: var(--nuo-neutral-btn); font-size: 9px; font-weight: 300; line-height: 13.5px; color: var(--nuo-on-fill); }',
+    '.badge svg { width: 10px; height: 10px; fill: var(--nuo-on-fill); }',
     '.empty { padding: 8px 0 2px; font-size: 11px; color: var(--nuo-text-muted); text-align: center; word-break: keep-all; }',
     '.msg { margin-bottom: 6px; font-size: 11px; color: var(--nuo-primary); }',
     '.msg:empty { display: none; }',
@@ -34,29 +34,32 @@
     '.sb.show { opacity: 1; pointer-events: auto; }',
     '.thumb { position: absolute; left: 1px; right: 1px; border-radius: 3px; background: rgba(148, 163, 184, 0.55); cursor: pointer; }',
     '.thumb:hover { background: rgba(148, 163, 184, 0.8); }',
-    '.head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 12px; color: #272727; }',
+    '.head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 12px; color: var(--nuo-text-strong); }',
     '.head .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
     '.head .acts { flex: none; display: flex; align-items: center; gap: 6px; }',
     // 복사 = 파티 탭 슬롯 아이콘 줄 요약 아이콘(styles/teamCopyIcons.js .ic.slot)과 같은 12px 회색.
-    '.cp { flex: none; width: 12px; height: 12px; padding: 0; border: 0; background: none; color: #808080; cursor: pointer; line-height: 0; transition: color 0.15s, opacity 0.15s; }',
+    '.cp { flex: none; width: 12px; height: 12px; padding: 0; border: 0; background: none; color: var(--nuo-icon); cursor: pointer; line-height: 0; transition: color 0.15s, opacity 0.15s; }',
     '.cp:hover { color: var(--nuo-primary); }',
     '.cp svg { width: 12px; height: 12px; display: block; }',
     '.cp.busy { opacity: 0.5; cursor: default; }',
     // 복사 결과 말풍선 — .list 가 overflow 로 자르므로 .shell 에 두고 JS 가 버튼 위치(left/top)를 줌. 모양은 styles/teamCopyIcons.js .tip 과 같음.
-    '.shell > .tip { position: absolute; transform: translate(-50%, calc(-100% - 4px)); z-index: 30; white-space: nowrap; pointer-events: none; padding: 4px 8px; border-radius: 4px; background: #333; font: 400 11px/1.5 var(--nuo-font); color: #fff; }',
+    '.shell > .tip { position: absolute; transform: translate(-50%, calc(-100% - 4px)); z-index: 30; white-space: nowrap; pointer-events: none; padding: 4px 8px; border-radius: 4px; background: var(--nuo-tip-bg); font: 400 11px/1.5 var(--nuo-font); color: var(--nuo-tip-text); }',
     '.shell > .tip[hidden] { display: none; }',
-    '.del { flex: none; width: 12px; height: 12px; padding: 0; border: 0; background: none; color: #808080; cursor: pointer; line-height: 0; }',
+    '.del { flex: none; width: 12px; height: 12px; padding: 0; border: 0; background: none; color: var(--nuo-icon); cursor: pointer; line-height: 0; }',
     '.del:hover { color: var(--nuo-primary); }',
     '.del svg { width: 12px; height: 12px; fill: currentColor; }',
     '.card { position: relative; display: flex; align-items: center; height: 120px; padding: 10px; margin-bottom: 10px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; user-select: none; }',
     '.card:hover, .card:focus-visible { border-color: #E4007F; outline: none; }',
+    // 다크 = 타입 파스텔 대신 물들인 색 (사이트 파티 카드와 같은 규칙 — themePalette.cardTint). 라이트 인라인 background 는 그대로 두고
+    // sampleLibrary cardBgStyle 이 같이 넣는 --nuo-card-dk 로 덮음 (!important = 인라인 이김) — 창이 열린 채 테마를 바꿔도 따라감.
+    ':host-context(html[data-nuo-theme="dark"]) [style*="--nuo-card-dk"] { background: var(--nuo-card-dk) !important; }',
     '.info { flex: 1; min-width: 0; }',
     '.line { display: flex; align-items: center; margin-top: -3px; font-size: 10px; font-weight: 400; white-space: nowrap; }',
-    '.line b { font-size: 14px; font-weight: 500; color: #000; }',
-    '.line span { margin-left: 4px; color: #434343; }',
+    '.line b { font-size: 14px; font-weight: 500; color: var(--nuo-text); }',
+    '.line span { margin-left: 4px; color: var(--nuo-text-2); }',
     '.line .tera { width: 12px; height: 12px; margin-left: 4px; }',
     '.moves { display: flex; flex-direction: column; width: 120px; height: 75px; margin-top: 7px; }',
-    '.mv { display: flex; align-items: center; height: 18.75px; font-size: 10px; font-weight: 500; line-height: 13px; color: #000; }',
+    '.mv { display: flex; align-items: center; height: 18.75px; font-size: 10px; font-weight: 500; line-height: 13px; color: var(--nuo-text); }',
     '.mv img { width: 15px; height: 15px; margin-right: 3px; }',
     '.mv span { word-break: keep-all; }',
     '.art { position: absolute; right: 120px; bottom: 10px; height: 75px; display: flex; align-items: center; justify-content: center; }',
@@ -67,7 +70,7 @@
     '.st i { display: block; flex: none; width: 4px; height: 4px; margin: 0 4px 1px 0; }',
     '.st img { width: 12px; height: 11px; margin-right: 4px; }',
     '.st .r, .st .v { display: inline-block; width: 20px; text-align: right; }',
-    '.st .r { color: #272727; }',
+    '.st .r { color: var(--nuo-text-strong); }',
     '.st .v { font-weight: 500; }',
     // 파티 카드 (PARTY_PRESET_PLAN §4.4) — .card 의 hover·클릭·키보드 규칙 재사용, 높이·여백만 덮음.
     // 3×2 (사용자 요청 2026-09-26) — 옛 1열 6칸은 git 태그 party-card-1row.
@@ -77,9 +80,9 @@
     '.tl { min-width: 0; height: 74px; padding: 5px 6px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }',
     // 이름 = 샘플 카드 종 이름(.line b 14px/500 #000)을 타일 폭(≈106px)에 맞춰 11px — "메가한카리아스Z" 가 한 줄에 들어가는 크기.
     // 왼쪽 정렬 = 샘플 카드 최소화판 (사용자 요청 2026-09-26). 일러는 가운데 유지.
-    '.tl .pn { align-self: flex-start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 500; line-height: 14px; color: #000; }',
+    '.tl .pn { align-self: flex-start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 500; line-height: 14px; color: var(--nuo-text); }',
     // 빈 칸 = 연회색 + 가운데 슬롯 번호 (사용자 선택). 번호 색 = 박스 비활성 탭과 같은 --nuo-text-muted, 노말 타입(#E3E3E3)보다 옅은 배경.
-    '.tl.e { justify-content: center; padding: 0; background: #f5f5f5; }',
+    '.tl.e { justify-content: center; padding: 0; background: var(--nuo-tile-empty); }',
     '.tl .no { font-size: 14px; font-weight: 500; color: var(--nuo-text-muted); }',
     // 물건 = 일러 상자 오른쪽 아래 겹침 — 사이트 카드(일러 75 · 물건 30)와 같은 0.4 비율·위치.
     '.tl .ab { position: relative; flex: none; width: 50px; height: 50px; }',
@@ -95,7 +98,7 @@
     // safe center + 스크롤 = 화면이 창보다 낮을 때(200% 확대 등) 위가 잘리지 않고 저장 버튼까지 닿음 (디자인 리뷰 2026-11-20). 평소엔 그대로 가운데.
     '.backdrop { position: fixed; inset: 0; z-index: 2147483646; display: flex; align-items: safe center; justify-content: center; overflow-y: auto; overscroll-behavior: contain; background: rgba(0, 0, 0, 0); transition: background-color 0.15s ease; font-family: var(--nuo-font); }',
     '.backdrop.on { background: rgba(0, 0, 0, 0.5); }',
-    '.box { position: relative; padding: 0 20px 20px; background: #fff; border: 1px solid var(--p-surface-200, #e2e8f0); border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); opacity: 0; scale: 0.75; transition: opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1), scale 0.15s cubic-bezier(0.4, 0, 0.2, 1); }',
+    '.box { position: relative; padding: 0 20px 20px; background: var(--nuo-surface); border: 1px solid var(--nuo-dialog-border); border-radius: 12px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); opacity: 0; scale: 0.75; transition: opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1), scale 0.15s cubic-bezier(0.4, 0, 0.2, 1); }',
     '.backdrop.on .box { opacity: 1; scale: 1; transition-timing-function: cubic-bezier(0, 0, 0.2, 1); }',
     '.box:focus { outline: none; }', // 열 때 포커스만 받아 둠 (openShell) — 표시용 테두리 없음
 
@@ -106,7 +109,7 @@
     '.hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }',
     '.ttl { display: flex; align-items: center; font-size: 15px; font-weight: 500; color: #E4007F; }',
     '.ttl img { width: 24px; height: 24px; margin-right: 6px; }',
-    '.x { width: 18px; height: 18px; padding: 0; border: 0; background: none; color: #000; cursor: pointer; line-height: 0; }',
+    '.x { width: 18px; height: 18px; padding: 0; border: 0; background: none; color: var(--nuo-text); cursor: pointer; line-height: 0; }',
     '.hacts { display: flex; align-items: center; gap: 10px; }',
     '.gear { width: 16px; height: 16px; padding: 0; border: 0; background: none; color: var(--nuo-text-muted); cursor: pointer; line-height: 0; transition: color 0.15s; }',
     '.gear:hover { color: var(--nuo-primary); }',
@@ -114,25 +117,25 @@
     // 이름 창 = 사이트 '샘플 불러오기' 창(폭 320) + 사이트 라벨 필드(높이 50, #d8d8d8, radius 8, 라벨 9px).
     '.box.name-box { width: 320px; padding-top: 20px; }',
     '.nf { position: relative; display: block; margin-bottom: 12px; }',
-    '.nl { position: absolute; top: -6px; left: 12px; padding: 0 4px; background: #fff; font-size: 9px; line-height: 1; color: var(--nuo-text-muted); white-space: nowrap; }',
-    '.nf input { display: block; width: 100%; height: 50px; padding: 8px 12px; border: 1px solid var(--nuo-field-border); border-radius: 8px; background: #fff; font: 400 14px var(--nuo-font); color: var(--nuo-text-strong); outline: none; box-sizing: border-box; }',
-    '.nf input::placeholder { color: #9e9e9e; }',
+    '.nl { position: absolute; top: -6px; left: 12px; padding: 0 4px; background: var(--nuo-surface); font-size: 9px; line-height: 1; color: var(--nuo-text-muted); white-space: nowrap; }',
+    '.nf input { display: block; width: 100%; height: 50px; padding: 8px 12px; border: 1px solid var(--nuo-field-border); border-radius: 8px; background: var(--nuo-surface); font: 400 14px var(--nuo-font); color: var(--nuo-text-strong); outline: none; box-sizing: border-box; }',
+    '.nf input::placeholder { color: var(--nuo-placeholder); }',
     '.nf input:focus { border-color: var(--nuo-primary); }',
     '.row { display: flex; justify-content: flex-end; gap: 6px; }',
-    '.btn.plain { background: transparent; color: #272727; }',
+    '.btn.plain { background: transparent; color: var(--nuo-text-strong); }',
     // 공격/수비 창 버튼 — 확인창 설명 줄 자리, 96×32 (사용자 요청: 보기 쉽게 크게).
     '.sides { display: flex; justify-content: center; gap: 8px; margin: 12px 0; }',
-    '.side { display: flex; align-items: center; justify-content: center; gap: 6px; width: 96px; height: 32px; padding: 0; border: 0; border-radius: 8px; font: 400 14px var(--nuo-font); color: #fff; cursor: pointer; }',
-    '.side.atk { background: #E9C46A; }',
-    '.side.def { background: #8FC31F; }',
+    '.side { display: flex; align-items: center; justify-content: center; gap: 6px; width: 96px; height: 32px; padding: 0; border: 0; border-radius: 8px; font: 400 14px var(--nuo-font); color: var(--nuo-on-fill); cursor: pointer; }',
+    '.side.atk { background: var(--nuo-gold); }',
+    '.side.def { background: var(--nuo-def); }',
     '.side img { width: 16px; height: 16px; filter: brightness(0) invert(1); }',
     // Showdown 가져오기 창 (F2) — 박스와 같은 바깥 크기 (폭 380, 위 20 + 머리 + 본문 420 + 아래 20).
     // 오류 줄 높이 고정 = 문구가 떠도 배치 불변 (사용자 2026-11-20).
     '.box.import-box { width: 380px; padding-top: 20px; }',
     '.imp { display: flex; flex-direction: column; height: 420px; }',
     '.imp .q2 { grid-column: 1 / -1; margin: 0; font-size: 14px; font-weight: 500; letter-spacing: -0.35px; line-height: 19px; color: var(--nuo-text-strong); text-align: center; }',
-    '.imp textarea { flex: 1; min-height: 0; margin-top: 2px; padding: 10px 12px; border: 1px solid var(--nuo-field-border); border-radius: 8px; resize: none; overscroll-behavior: contain; font: 400 12px/18px var(--nuo-font); color: var(--nuo-text-strong); outline: none; box-sizing: border-box; }',
-    '.imp textarea::placeholder { color: #9e9e9e; }',
+    '.imp textarea { flex: 1; min-height: 0; margin-top: 2px; padding: 10px 12px; border: 1px solid var(--nuo-field-border); border-radius: 8px; background: var(--nuo-surface); resize: none; overscroll-behavior: contain; font: 400 12px/18px var(--nuo-font); color: var(--nuo-text-strong); outline: none; box-sizing: border-box; }',
+    '.imp textarea::placeholder { color: var(--nuo-placeholder); }',
     '.imp textarea:focus { border-color: var(--nuo-primary); }',
     '.imp .err { flex: none; height: 18px; margin: 6px 0; font-size: 11px; line-height: 18px; color: var(--nuo-error); text-align: center; }',
     '.imp .warn { flex: none; margin: 0 0 6px; font-size: 11px; line-height: 16px; color: var(--nuo-text-muted); word-break: keep-all; overflow-wrap: anywhere; }', // 줄바꿈해 전부 보임 (사용자 2026-11-20) — 미리보기 목록이 줄어듦
@@ -145,8 +148,8 @@
     // 파티 미리보기 카드 머리 = 입력한 이름 실시간 — 비어 있어도 한 줄 높이 유지 (이름 칠 때 카드가 밀리지 않게, 사용자 2026-11-20)
     '.imp .head .nm:empty::before { content: "\\00a0"; }',
     '.wide { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 32px; padding: 0; border: 0; border-radius: 8px; font: 400 14px var(--nuo-font); cursor: pointer; transition: opacity 0.15s; }', // 비활성 ↔ 활성 페이드 (사용자 2026-11-20)
-    '.wide.ok { background: #E9C46A; color: #fff; }',
-    '.wide.back { background: #EBEBED; color: #272727; }',
+    '.wide.ok { background: var(--nuo-gold); color: var(--nuo-on-fill); }',
+    '.wide.back { background: var(--nuo-btn-ghost); color: var(--nuo-text-strong); }',
     // 비활성 = 같은 금색을 흐리게 ("white out") — 회색이면 옆 `수정` 버튼과 헷갈림 (사용자 2026-11-20)
     '.wide.ok:disabled { opacity: 0.45; cursor: default; }',
     '.wide svg { width: 16px; height: 16px; fill: currentColor; }',
@@ -156,12 +159,12 @@
     '.imp-btn:hover { color: var(--nuo-primary); }',
     '.imp-btn svg { width: 16px; height: 16px; fill: currentColor; }',
     '.box.confirm { width: 360px; padding: 16px 36px 36px; text-align: center; }',
-    '.q { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 24px; color: #334155; word-break: keep-all; }',
-    '.sub { margin: 0 0 12px; font-size: 11px; line-height: 16.5px; color: #334155; word-break: keep-all; }',
+    '.q { margin: 0 0 4px; font-size: 16px; font-weight: 600; line-height: 24px; color: var(--nuo-text-slate); word-break: keep-all; }',
+    '.sub { margin: 0 0 12px; font-size: 11px; line-height: 16.5px; color: var(--nuo-text-slate); word-break: keep-all; }',
     '.acts { display: flex; justify-content: center; gap: 6px; }',
     '.btn { width: 50px; height: 20px; padding: 0; border: 0; border-radius: 5px; font: 300 10px var(--nuo-font); cursor: pointer; }',
-    '.btn.ghost { background: #EBEBED; color: #272727; }',
-    '.btn.ok { background: #E9C46A; color: #fff; }',
+    '.btn.ghost { background: var(--nuo-btn-ghost); color: var(--nuo-text-strong); }',
+    '.btn.ok { background: var(--nuo-gold); color: var(--nuo-on-fill); }',
     '.x:focus-visible, .btn:focus-visible, .gear:focus-visible, .side:focus-visible, .wide:focus-visible, .imp-btn:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: 1px; }',
     '@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }'
   ].join('\n');

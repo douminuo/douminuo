@@ -1,0 +1,29 @@
+/* 생성물 — node scripts/generate-theme-css.js (원본 = extension/themePalette.js). 손으로 고치지 말 것. */
+html[data-nuo-theme="dark"]{color-scheme:dark;background:#0f1419;--front-bg:#0f1419;--panel-border:#2a323b;--panel-shadow:transparent;--center-button-bg:#3a434e;--menu-inactive:#8b949e;--menu-separator:#2a323b;--p-surface-0:#161c22;--p-surface-50:#1d242b;--p-surface-100:#1d242b;--p-surface-200:#252d35;--p-surface-300:#2a323b;--p-surface-400:#8b949e;--p-surface-500:#8b949e;--p-surface-600:#c2c9d1;--p-surface-700:#c2c9d1;--p-surface-800:#e8ecf0;--p-surface-900:#e8ecf0;--p-surface-950:#e8ecf0}
+html[data-nuo-theme="dark"] body{background:#0f1419;color:#e8ecf0}
+html[data-nuo-theme="dark"] [style*="background: rgb(227, 227, 227)"]{background:#2e3338 !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(248, 191, 191)"]{background:#322c31 !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(191, 217, 251)"]{background:#27313c !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(198, 227, 191)"]{background:#293331 !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(254, 237, 179)"]{background:#33352f !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(198, 244, 255)"]{background:#29363d !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(255, 217, 179)"]{background:#33312f !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(222, 198, 240)"]{background:#2d2e3a !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(222, 203, 189)"]{background:#2d2f31 !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(218, 234, 251)"]{background:#2c343c !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(251, 198, 215)"]{background:#322e36 !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(222, 227, 186)"]{background:#2d3330 !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(231, 230, 218)"]{background:#2f3336 !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(213, 198, 213)"]{background:#2b2e35 !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(203, 208, 246)"]{background:#2a2f3b !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(203, 198, 198)"]{background:#2a2e33 !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(208, 227, 234)"]{background:#2a3339 !important}
+html[data-nuo-theme="dark"] [style*="background: rgb(251, 213, 251)"]{background:#32303c !important}
+html[data-nuo-theme="dark"] [style*="solid rgb(224, 224, 224)"]{border-color:#2a323b !important}
+html[data-nuo-theme="dark"] [style*="color: rgb(39, 39, 39)"]{color:#e8ecf0 !important}
+html[data-nuo-theme="dark"] [style*="background: white"]{background:#161c22 !important}
+html[data-nuo-theme="dark"] [style*="data:image/png"][style*="cover"]{background:linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 5.8px 5.8px,linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 5.8px 5.8px,#161c22 !important}
+html[data-nuo-theme="dark"] [style*="--hp-fill"][style*="#8fc31f" i]{--hp-fill:#7daa1f !important;--hp-bg:#2e3d21 !important}
+html[data-nuo-theme="dark"] [style*="--hp-fill"][style*="#f9b014" i]{--hp-fill:#d79a16 !important;--hp-bg:#433a1f !important}
+html[data-nuo-theme="dark"] [style*="--hp-fill"][style*="#ce394c" i]{--hp-fill:#b23546 !important;--hp-bg:#3b222a !important}
+html[data-nuo-theme-switching] *,html[data-nuo-theme-switching] *::before,html[data-nuo-theme-switching] *::after{transition:none !important}

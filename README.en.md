@@ -119,6 +119,8 @@ Settings lets you choose what goes in:
 Open Settings from the gear button at the top right of the Box, or click the Douminuo icon in Chrome's toolbar.
 You can turn each feature on or off there.
 
+Under **Theme (테마)** you can pick Light, Dark or System (follows your computer's setting). Dark applies to both smartnuo's pages and Douminuo's own panels.
+
 ---
 
 ## Privacy and permissions

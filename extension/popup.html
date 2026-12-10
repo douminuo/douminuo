@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>도우미누오 · 환경설정</title>
   <link rel="stylesheet" href="popup.css" />
+  <!-- 테마는 head 에서 — 본문이 그려지기 전에 다크 속성을 붙여 흰 번쩍임 방지 -->
+  <script src="themePalette.js"></script>
+  <script src="popupTheme.js"></script>
 </head>
 <body>
   <div class="wrap">
@@ -19,6 +22,16 @@
     </header>
 
     <section id="panelSettings" role="region" aria-label="환경설정">
+
+      <section class="options-section" aria-labelledby="theme-heading">
+        <h3 id="theme-heading" class="options-heading">테마</h3>
+        <p class="sub options-desc">시스템은 컴퓨터의 다크 모드 설정을 따릅니다.</p>
+        <div class="settings-options-row" role="radiogroup" aria-labelledby="theme-heading">
+          <label class="settings-option-row"><input type="radio" name="nuoTheme" value="light" /><span>라이트</span></label>
+          <label class="settings-option-row"><input type="radio" name="nuoTheme" value="dark" /><span>다크</span></label>
+          <label class="settings-option-row"><input type="radio" name="nuoTheme" value="system" /><span>시스템</span></label>
+        </div>
+      </section>
 
       <section class="options-section" aria-labelledby="copy-heading">
         <h3 id="copy-heading" class="options-heading">샘플 텍스트 복사</h3>
