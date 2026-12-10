@@ -58,15 +58,11 @@
     html += '</div><button type="button" class="wide ok">확인</button>' +
       '<p class="tm-note">환경설정에서 언제든 바꿀 수 있습니다</p>';
 
-    // X·Esc·바깥 클릭 = 라이트로 되돌리고 다시 묻지 않음 (Q13). preview(null) = 저장값(조건상 미설정 = 라이트)으로 —
-    // preview('light') 로 두면 미리보기가 남아 이후 팝업에서 바꾼 테마가 이 탭에 안 먹음.
+    // X·Esc·페이지 이동 = 미리보기만 되돌리고 아무것도 저장 안 함 → 다음 스마트누오 로드 때 다시 물음.
+    // "다시 안 물음"은 확인(setPref)을 눌렀을 때만 (2026-12-10 사용자 — 스펙 Q13 의 "닫기 = 다시 안 물음"을 바꿈).
+    // preview(null) = 저장값(조건상 미설정 = 라이트)으로 — preview('light') 로 두면 미리보기가 남아 이후 팝업에서 바꾼 테마가 이 탭에 안 먹음.
     function onDismiss() {
       T.preview(null);
-      if (alive()) {
-        var o = {};
-        o[P.ASKED_KEY] = true;
-        chrome.storage.local.set(o, function () { void chrome.runtime.lastError; });
-      }
       settle();
     }
 
@@ -81,10 +77,7 @@
       if (e.target && e.target.name === 'nuoThemeAsk') T.preview(e.target.value); // 확인 전 즉시 미리보기 (Q12)
     });
     root.querySelector('.x').addEventListener('click', dismiss);
-    var bd = root.querySelector('.backdrop');
-    bd.addEventListener('click', function (e) {
-      if (e.target === bd) dismiss(); // 박스 창과 달리 바깥 클릭 = 닫기 (스펙 §6.6)
-    });
+    // 바깥 클릭 = 안 닫힘, 페이지 이동 = 셸이 닫음(onDismiss) — 박스·상성표 창과 같게 (2026-12-10 사용자, 스펙 §6.6 의 "바깥 클릭 = 닫기"를 바꿈).
     root.querySelector('.wide.ok').addEventListener('click', function () {
       if (sh.closed) return;
       var c = root.querySelector('input[name="nuoThemeAsk"]:checked');
