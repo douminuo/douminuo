@@ -277,7 +277,9 @@
     '  max-width: 100%; min-width: 0; width: 100%;',
     '  max-height: 32px;',
     '  text-align: center;',
-    '  color: var(--nuo-text-muted) !important;',
+    // 사이트 실수값 입력칸 글자 = PrimeVue .p-inputtext var(--p-surface-700) #334155 (2026-12-10 실측). 옛 #626262 는
+    // 2026-04 Vuetify 시절 값이 남은 것 — 사이트 실수값보다 흐려 보였음 (사용자 2026-12-10).
+    '  color: var(--nuo-text-slate) !important;',
     '  font-size: 14px !important;',
     '}',
     '.v-input-input:focus { outline: none; }',
