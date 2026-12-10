@@ -54,7 +54,12 @@ eq(P.mapSiteColor('#d9d9d9', 'fg'), P.DARK.textDisabled, '#d9d9d9 글자 = 비�
 eq(P.mapSiteColor('#d9d9d9', 'border'), P.DARK.border, '#d9d9d9 테두리');
 eq(P.mapSiteColor('#000', 'bg'), null, '검정 배경(오버레이 등) 유지');
 eq(P.mapSiteColor('#E4007F', 'fg'), null, '분홍 유지 (대소문자 무관)');
-eq(P.mapSiteColor('#e9c46a', 'bg'), null, '금색 유지');
+eq(P.mapSiteColor('#E9C46A', 'bg'), P.tint('#e9c46a', 0.85), '금색 채움 = 15% 줄임');
+eq(P.mapSiteColor('#8fc31f', 'border'), P.tint('#8fc31f', 0.85), '연두 테두리 = 15% 줄임');
+eq(P.mapSiteColor('#8fc31f', 'fg'), null, '연두 글자 = 그대로');
+eq(P.mapSiteColor('#66A945', 'bg'), P.tint('#66a945', 0.85), 'SP 배지·파티 복사 초록 = 15% 줄임');
+eq(P.mapSiteColor('#e4007f', 'bg'), null, '분홍 채움 = 그대로');
+eq(P.mapSiteColor('#e9c46a', 'fg'), null, '금색 글자 = 그대로');
 eq(P.mapSiteColor('#3062b4', 'fg'), null, '모르는 유채색 = 유지');
 assert(P.parseColor(P.mapSiteColor('#f0f0f0', 'bg')).r < 40, '모르는 밝은 회색 배경 → 어둡게');
 assert(P.parseColor(P.mapSiteColor('#333333', 'fg')).r > 180, '모르는 어두운 회색 글자 → 밝게');
@@ -68,6 +73,13 @@ eq(Object.keys(P.TYPE_CARD_BG).length, 18, '타입 카드 18색');
 eq(P.cardTint('#BFD9FB'), P.cardTint('#bfd9fb'), '대소문자 무관');
 assert(P.parseColor(P.cardTint('#BFD9FB')).b > P.parseColor(P.cardTint('#BFD9FB')).r, '물 카드 = 푸른 기 유지');
 assert(P.parseColor(P.cardTint('#BFD9FB')).b < 110, '물 카드 = 어두움');
+eq(P.darkenL('#808080', 0), '#808080', 'darkenL 0 = 그대로 (OKLab 왕복)');
+{
+  const lumC = (h) => { const c = P.parseColor(h); const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+  const minTxt = Math.min(...Object.values(P.TYPE_CARD_BG).map((h) => (lumC(P.DARK.text) + 0.05) / (lumC(P.cardTint(h)) + 0.05)));
+  assert(minTxt >= 10, '카드 위 흰 글자 대비 10 이상 (B, 2026-12-10)');
+}
+eq(P.mapSiteColor('#f2f5f8', 'bg'), '#1b2128', '랭크 아이콘 원 = 표의 직접 hex');
 
 // ── 정적 CSS (생성물이 최신인지)
 const css = fs.readFileSync(path.join(EXT, 'styles/themeDark.css'), 'utf8');
@@ -78,6 +90,7 @@ assert(css.includes('[style*="color: rgb(39, 39, 39)"]{color:' + P.DARK.text), '
 assert(css.includes('[style*="background: white"]{background:' + P.DARK.surface1 + ' !important}'), '타입 없는 카드 = "white" (사이트 규칙 TYPE[first_type] || "white")');
 assert(/\[style\*="data:image\/png"\]\[style\*="cover"\]\{background:[^}]*linear-gradient[^}]*!important\}/.test(css), '빈 슬롯 그림(흰 모눈 PNG, 새로고침 직후 데이터 오기 전에도 깔림) = 다크 모눈');
 assert(css.includes('--p-surface-700:'), 'PrimeVue slate 변수 덮어씀 (입력칸 글자)');
+['#8fc31f', '#f9b014', '#ce394c'].forEach((h) => assert(css.includes('[style*="--hp-fill"][style*="' + h + '" i]{--hp-fill:' + P.tint(h, 0.85) + ' !important;--hp-bg:' + P.tint(h, 0.2) + ' !important}'), '체력 슬라이더 인라인 변수 ' + h));
 const blocks = css.replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((b) => b.trim()).filter(Boolean);
 const SW = 'html[' + P.SWITCH_ATTR + ']';
 assert(blocks.every((b) => b.startsWith('html[data-nuo-theme="dark"]') || b.startsWith(SW + ' *')), '모든 규칙이 다크 속성 아래 (전환 순간 규칙만 예외)');
@@ -216,6 +229,7 @@ const TOKEN_BASELINE = {
   '--nuo-grid-head': '#d9d9d9',            // matchup thead 바탕
   '--nuo-btn-ghost': '#EBEBED',            // sampleCard .btn.ghost/.wide.back
   '--nuo-slot-tint': '#ececec',            // teamBuilderFill SLOT_TINT
+  '--nuo-party-tint': 'rgba(255, 255, 255, 0.28)', // teamBuilderFill PARTY_TINT
   '--nuo-tip-bg': '#333',                  // 말풍선 (teamCopyIcons·sampleCard·matchup)
   '--nuo-tip-text': '#fff',
   '--nuo-hl-ring': '#333',                 // matchup .chip.hl
@@ -240,7 +254,7 @@ eq(darkCss.trim(), ctx.nuoTokensDarkDecl, 'nuoTokensDarkDecl = 다크 블록');
 const D5 = P.DARK;
 const TOKEN_DARK = {
   'color-scheme': 'dark',
-  '--nuo-neutral-btn': D5.button, '--nuo-error': D5.error, '--nuo-primary-focus': D5.focus, '--nuo-border': D5.border, '--nuo-field-border': D5.border, '--nuo-shadow': 'none',
+  '--nuo-neutral-btn': D5.button, '--nuo-gold': P.tint('#e9c46a', 0.85), '--nuo-def': P.tint('#8fc31f', 0.85), '--nuo-green': P.tint('#66a945', 0.85), '--nuo-error': D5.error, '--nuo-primary-focus': D5.focus, '--nuo-border': D5.border, '--nuo-field-border': D5.border, '--nuo-shadow': 'none',
   '--nuo-pill-bg': D5.surface2, '--nuo-pill-border': D5.border, '--nuo-pill-text': D5.textMuted, '--nuo-ink': D5.text,
   '--nuo-chip-track': D5.surface2, '--nuo-text-off': D5.textDisabled, '--nuo-text': D5.text, '--nuo-text-strong': D5.text,
   '--nuo-text-muted': D5.textMuted,
@@ -248,7 +262,7 @@ const TOKEN_DARK = {
   '--nuo-text-2': D5.text2, '--nuo-text-slate': D5.text2, '--nuo-text-faint': D5.textMuted,
   '--nuo-placeholder': D5.textDisabled, '--nuo-icon': D5.textMuted, '--nuo-divider': D5.borderStrong,
   '--nuo-grid': D5.border, '--nuo-grid-head': D5.surface3, '--nuo-btn-ghost': D5.surface3,
-  '--nuo-slot-tint': D5.borderStrong, '--nuo-tip-bg': D5.borderStrong, '--nuo-tip-text': D5.text, '--nuo-hl-ring': D5.text,
+  '--nuo-slot-tint': D5.borderStrong, '--nuo-party-tint': 'rgba(255, 255, 255, 0.2)', '--nuo-tip-bg': D5.borderStrong, '--nuo-tip-text': D5.text, '--nuo-hl-ring': D5.text,
   '--nuo-dialog-border': D5.surface3, '--nuo-mu-immune-bg': D5.surface3, '--nuo-mu-total': D5.textDisabled,
 };
 const MS = P.MATCHUP_SCALE;

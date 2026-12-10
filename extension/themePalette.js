@@ -36,6 +36,11 @@
    * 0.28 → 0.18 (2026-12-10 사용자): 카드 위 분홍 32·파랑 0 대비 1.6/2.0 → 2.2/2.8. 0.12 는 더 잘 보이지만 타입 색 차이가 사라져 탈락.
    */
   var CARD_TINT = 0.18;
+  /**
+   * 물들인 뒤 OKLab 밝기(L)만 이만큼 낮춤 — 색상·채도는 그대로 (2026-12-10 목업 후 사용자 선택 B).
+   * 흰 글자 최소 대비 8.58 → 10.46. 버린 대안 A = 물들임 0.12 (같은 어둡기지만 타입끼리 가장 가까운 쌍 차이 0.004 → 0.002 로 옅어짐).
+   */
+  var CARD_DARKEN = 0.05;
 
   /**
    * 상성표 분홍(약점)·파랑(반감) 1~3단계 다크 값 (2026-12-10 사용자 목업 선택). 라이트는 단계가 오를수록 진함 →
@@ -62,13 +67,16 @@
   };
 
   /**
-   * 사이트 색 매핑 (2026-12-09 /party·/ 실측). 키 = 소문자 #rrggbb, 값 = DARK 역할.
+   * 사이트 색 매핑 (2026-12-09 /party·/ 실측). 키 = 소문자 #rrggbb, 값 = DARK 역할 (드물게 직접 hex).
    * 같은 색도 속성에 따라 역할이 다름 (#d9d9d9 글자 = 비활성, 테두리 = 테두리). 없는 무채색은 mapSiteColor 가 자동 처리.
    */
   var SITE_MAP = {
     bg: {
       '#ffffff': 'surface1', '#e6f1f5': 'bg', '#f8fafc': 'surface2', '#f1f5f9': 'surface2', '#f2f3f7': 'surface2',
-      '#f4f4f4': 'surface2', '#f5f5f5': 'surface2', '#e2e8f0': 'surface3', '#d9d9d9': 'surface3', '#a1a4ba': 'button'
+      '#f4f4f4': 'surface2', '#f5f5f5': 'surface2',
+      // 랭크 카드 아이콘 원 (흰 카드 위 1.09). 자동 = 카드와 1.03 이라 안 보임, surface2 = 1.09 → 사이 1.06 (2026-12-10 사용자)
+      '#f2f5f8': '#1b2128',
+      '#e2e8f0': 'surface3', '#d9d9d9': 'surface3', '#a1a4ba': 'button'
     },
     fg: {
       '#000000': 'text', '#272727': 'text', '#10213a': 'text', '#1e293b': 'text', '#0f172a': 'text',
@@ -83,6 +91,25 @@
   };
 
   /** 무채색이어도 바꾸지 않는 색 (유채색은 원래 안 바꿈 — 명시용). */
+  /**
+   * 다크에서 채움(바탕·테두리)만 표면 쪽으로 줄이는 색 — 금색 ▲▼ 버튼 #e9c46a, 수비측 연두 #8fc31f,
+   * 파티 SP 배지·파티 복사 줄 초록 #66a945 (`bg-[#66A945]`). 사이트 풀 타입 칩은 #3fa129 인라인이라 무관 (2026-12-10 /rank 실측).
+   * 그대로면 다크 표면 위 금색 대비 10.27 로 화면에서 가장 튐 → 85% 만 남김 (2026-12-10 목업 후 사용자 선택 — 15%; 25% 는 황토색이 됨).
+   * 분홍 #e4007f 는 안 줄임 (글자 분홍과 달라짐 — 3번 철회와 같은 이유).
+   * 글자색(fg)은 그대로.
+   */
+  var FILL_DIM = 0.85;
+  var FILL = { gold: '#e9c46a', def: '#8fc31f', green: '#66a945' };
+  var DIM_FILLS = [FILL.gold, FILL.def, FILL.green];
+
+  /**
+   * 계산기 체력 슬라이더 — 사이트가 인라인 `--hp-fill`·`--hp-bg` 로 칠함 (번들 2026-12-10: >50 #8FC31F/#DFFF9B, >20 #f9b014/#f8d929,
+   * 그 밑 #ce394c/#ffdcdb). 다크 = 채움은 FILL_DIM, 빈 칸은 채움색을 표면에 HP_TRACK 만큼 (밝은 파스텔 빈 칸이 다크에서 튐).
+   * 채움/빈칸 대비: 초록 1.89→4.23, 노랑 1.33→4.57, 빨강 3.83→2.41 (빨강만 라이트보다 낮음 — 알면서 둠, 채움은 표면 위 3.0 으로 잘 보임).
+   */
+  var HP_FILLS = ['#8fc31f', '#f9b014', '#ce394c'];
+  var HP_TRACK = 0.2;
+
   var KEEP = ['#e4007f', '#c70070', '#a8005c', '#e9c46a', '#66a945', '#4184f3'];
 
   /** 사이트 :root 변수 → DARK 역할 이름 또는 값. 사이트 :root 보다 셀렉터가 구체적이라 이김. */
@@ -172,9 +199,10 @@
     var c = parseColor(str);
     if (!c || c.a === 0) return null;
     var hex = toHex(c);
+    if (kind !== 'fg' && DIM_FILLS.indexOf(hex) >= 0) return { value: withAlpha(tint(hex, FILL_DIM), c.a), auto: false, hex: hex };
     if (KEEP.indexOf(hex) >= 0) return null;
     var table = SITE_MAP[kind] || SITE_MAP.bg;
-    if (table[hex]) return { value: withAlpha(DARK[table[hex]], c.a), auto: false, hex: hex };
+    if (table[hex]) return { value: withAlpha(DARK[table[hex]] || table[hex], c.a), auto: false, hex: hex }; // 역할 이름 또는 직접 hex
     if (!isNeutral(c)) return null;
     var l = luminance(c);
     var v;
@@ -342,9 +370,32 @@
     return toHex(mix(parseColor(hex), parseColor('#ffffff'), t));
   }
 
-  /** 파티 카드 파스텔 → 다크 물들인 색 #rrggbb. */
+  function srgbToLin(v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }
+  function linToSrgb(v) { return 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055); }
+
+  /** #rrggbb 의 OKLab 밝기만 dL 낮춤 (색상·채도 유지). 변환 행렬 = Björn Ottosson OKLab. */
+  function darkenL(hex, dL) {
+    var c = parseColor(hex);
+    var r = srgbToLin(c.r), g = srgbToLin(c.g), b = srgbToLin(c.b);
+    var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    var m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    var s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    var L = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s - dL;
+    var A = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
+    var B = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
+    l = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3);
+    m = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3);
+    s = Math.pow(L - 0.0894841775 * A - 1.2914855480 * B, 3);
+    return toHex({
+      r: linToSrgb(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+      g: linToSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193872 * s),
+      b: linToSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s)
+    });
+  }
+
+  /** 파티 카드 파스텔 → 다크 물들인 색 #rrggbb (물들임 + 밝기만 낮춤). */
   function cardTint(hex) {
-    return tint(hex, CARD_TINT);
+    return darkenL(tint(hex, CARD_TINT), CARD_DARKEN);
   }
 
   var SCOPE = 'html[data-nuo-theme="dark"]';
@@ -400,6 +451,9 @@
       'linear-gradient(' + grid + ' 1px, transparent 1px) 0 0 / 5.8px 5.8px,' +
       'linear-gradient(90deg, ' + grid + ' 1px, transparent 1px) 0 0 / 5.8px 5.8px,' +
       DARK.surface1 + ' !important}');
+    HP_FILLS.forEach(function (h) {
+      out.push(SCOPE + ' [style*="--hp-fill"][style*="' + h + '" i]{--hp-fill:' + tint(h, FILL_DIM) + ' !important;--hp-bg:' + tint(h, HP_TRACK) + ' !important}');
+    });
     var sw = 'html[' + SWITCH_ATTR + ']';
     out.push(sw + ' *,' + sw + ' *::before,' + sw + ' *::after{transition:none !important}');
     return out.join('\n') + '\n';
@@ -408,6 +462,8 @@
   g.nuoThemePalette = {
     DARK: DARK,
     CARD_TINT: CARD_TINT,
+    FILL_DIM: FILL_DIM,
+    FILL: FILL,
     MATCHUP_SCALE: MATCHUP_SCALE,
     TYPE_CARD_BG: TYPE_CARD_BG,
     SITE_MAP: SITE_MAP,
@@ -427,6 +483,7 @@
     tint: tint,
     lighten: lighten,
     cardTint: cardTint,
+    darkenL: darkenL,
     buildStaticCss: buildStaticCss
   };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

@@ -155,7 +155,7 @@
   // 슬롯 줄 = 연회색 칸. 초록 그룹 = 칸 안의 칸이 아니라 그룹 왼쪽 끝까지 채운 연한 구역 (그룹 padding 4px 8px·radius 5 상쇄, 라벨 간격 10 → 8px).
   // 배경 = 토큰 — Shadow 안 :host / :host-context 블록이 host 자신에 --nuo-* 를 정의하므로 host 인라인에서도 풀림 (다크 따라감).
   var SLOT_TINT = 'border-radius:4px;padding:2px 3px;background:var(--nuo-slot-tint);margin:-2px 2px -2px -3px;';
-  var PARTY_TINT = 'border-radius:5px 0 0 5px;padding:4px 4px 4px 6px;background:rgba(255,255,255,.28);margin:-4px 4px -4px -8px;';
+  var PARTY_TINT = 'border-radius:5px 0 0 5px;padding:4px 4px 4px 6px;background:var(--nuo-party-tint);margin:-4px 4px -4px -8px;';
 
   var bridgeReady = false;
   var injectors = [];

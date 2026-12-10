@@ -126,7 +126,7 @@
     // 공격/수비 창 버튼 — 확인창 설명 줄 자리, 96×32 (사용자 요청: 보기 쉽게 크게).
     '.sides { display: flex; justify-content: center; gap: 8px; margin: 12px 0; }',
     '.side { display: flex; align-items: center; justify-content: center; gap: 6px; width: 96px; height: 32px; padding: 0; border: 0; border-radius: 8px; font: 400 14px var(--nuo-font); color: var(--nuo-on-fill); cursor: pointer; }',
-    '.side.atk { background: #E9C46A; }',
+    '.side.atk { background: var(--nuo-gold); }',
     '.side.def { background: var(--nuo-def); }',
     '.side img { width: 16px; height: 16px; filter: brightness(0) invert(1); }',
     // Showdown 가져오기 창 (F2) — 박스와 같은 바깥 크기 (폭 380, 위 20 + 머리 + 본문 420 + 아래 20).
@@ -148,7 +148,7 @@
     // 파티 미리보기 카드 머리 = 입력한 이름 실시간 — 비어 있어도 한 줄 높이 유지 (이름 칠 때 카드가 밀리지 않게, 사용자 2026-11-20)
     '.imp .head .nm:empty::before { content: "\\00a0"; }',
     '.wide { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 32px; padding: 0; border: 0; border-radius: 8px; font: 400 14px var(--nuo-font); cursor: pointer; transition: opacity 0.15s; }', // 비활성 ↔ 활성 페이드 (사용자 2026-11-20)
-    '.wide.ok { background: #E9C46A; color: var(--nuo-on-fill); }',
+    '.wide.ok { background: var(--nuo-gold); color: var(--nuo-on-fill); }',
     '.wide.back { background: var(--nuo-btn-ghost); color: var(--nuo-text-strong); }',
     // 비활성 = 같은 금색을 흐리게 ("white out") — 회색이면 옆 `수정` 버튼과 헷갈림 (사용자 2026-11-20)
     '.wide.ok:disabled { opacity: 0.45; cursor: default; }',
@@ -164,7 +164,7 @@
     '.acts { display: flex; justify-content: center; gap: 6px; }',
     '.btn { width: 50px; height: 20px; padding: 0; border: 0; border-radius: 5px; font: 300 10px var(--nuo-font); cursor: pointer; }',
     '.btn.ghost { background: var(--nuo-btn-ghost); color: var(--nuo-text-strong); }',
-    '.btn.ok { background: #E9C46A; color: var(--nuo-on-fill); }',
+    '.btn.ok { background: var(--nuo-gold); color: var(--nuo-on-fill); }',
     '.x:focus-visible, .btn:focus-visible, .gear:focus-visible, .side:focus-visible, .wide:focus-visible, .imp-btn:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: 1px; }',
     '@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }'
   ].join('\n');

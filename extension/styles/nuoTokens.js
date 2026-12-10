@@ -50,6 +50,8 @@
     '--nuo-grid-head: #d9d9d9;',
     '--nuo-btn-ghost: #EBEBED;',
     '--nuo-slot-tint: #ececec;',
+    // 파티 리스트 초록 그룹 안 우리 아이콘 칸 (teamBuilderFill PARTY_TINT) — 초록 위 흰 덧칠
+    '--nuo-party-tint: rgba(255, 255, 255, 0.28);',
     '--nuo-tip-bg: #333;',
     '--nuo-tip-text: #fff;',
     '--nuo-hl-ring: #333;',
@@ -79,6 +81,9 @@
     var dark = [
       ['color-scheme', 'dark'], // UA 입력칸·스크롤바 — :host 의 all:initial 이 사이트 color-scheme 상속을 끊음
       ['--nuo-neutral-btn', D.button],
+      ['--nuo-gold', P.tint(P.FILL.gold, P.FILL_DIM)], // 채움 줄임 — 사이트 재매핑(themePalette DIM_FILLS)과 같은 색
+      ['--nuo-def', P.tint(P.FILL.def, P.FILL_DIM)],
+      ['--nuo-green', P.tint(P.FILL.green, P.FILL_DIM)],
       ['--nuo-error', D.error],
       ['--nuo-primary-focus', D.focus],
       ['--nuo-border', D.border],
@@ -107,6 +112,8 @@
       ['--nuo-btn-ghost', D.surface3],
       // 물들인 파티 카드(밝기 ~#50) 위 칩 — 카드와 밝기가 비슷한 쪽 (라이트 #ececec 가 파스텔 카드 위인 것처럼)
       ['--nuo-slot-tint', D.borderStrong],
+      // 15% 줄인 초록 위에 .28 그대로면 칸만 튐 (2026-12-10 사용자) — 바탕 대비 라이트 1.38 에 맞춘 .2 (1.34)
+      ['--nuo-party-tint', 'rgba(255, 255, 255, 0.2)'],
       ['--nuo-tip-bg', D.borderStrong],
       ['--nuo-tip-text', D.text],
       ['--nuo-hl-ring', D.text],
