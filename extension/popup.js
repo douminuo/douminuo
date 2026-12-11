@@ -30,9 +30,9 @@
     updateNoticeEnabled: 'nuo_fmt_updateNoticeEnabled',
   };
 
-  /** 샘플 복사 옵션 — teamBuilderFill.readFormatOptions 와 같은 키·기본값 (URL 만 기본 on). */
+  /** 샘플 복사 옵션 — teamBuilderFill.readFormatOptions 와 같은 키·기본값 (전부 기본 off). */
   var FMT = [
-    { id: 'optUrls', key: 'nuo_fmt_includeUrls', def: true },
+    { id: 'optUrls', key: 'nuo_fmt_includeUrls', def: false }, // 기본 꺼짐 — 박스가 생겨 공유 URL 이 꼭 필요하지 않음 (사용자 2026-12-11)
     { id: 'optReal', key: 'nuo_fmt_includeRealStats', def: false },
     { id: 'optPow', key: 'nuo_fmt_includeMovePowers', def: false },
     { id: 'optBulk', key: 'nuo_fmt_includeBulkStats', def: false },

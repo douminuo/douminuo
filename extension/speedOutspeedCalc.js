@@ -1090,7 +1090,7 @@
   /** 변경 감지용 합성 키: `S|abName|abOn|itName|itOn`. */
   var lastKey = '';
   /** 토글·접힘 — 기본: 도구만 ON, 나머지 OFF·펼침; 이후 값은 `chrome.storage.local` 에서 복원. */
-  var abilityOn = false;
+  var abilityOn = true;
   var itemOn = true;
   var oppScarfOn = false;
   var collapsed = false;
@@ -1101,7 +1101,7 @@
   var simpleSpeedCalcEnabled = true;
 
   function applySpeedPrefsDefaults() {
-    abilityOn = false;
+    abilityOn = true; // 기본 켜짐 (사용자 2026-12-11)
     itemOn = true;
     oppScarfOn = false;
     collapsed = false;
@@ -1110,7 +1110,7 @@
 
   function applySpeedPrefsFromStorage(got) {
     got = got || {};
-    abilityOn = got[SK_SPEED.ability] === true;
+    abilityOn = got[SK_SPEED.ability] !== false;
     itemOn = got[SK_SPEED.item] !== false;
     oppScarfOn = got[SK_SPEED.oppScarf] === true;
     collapsed = got[SK_SPEED.collapsed] === true;

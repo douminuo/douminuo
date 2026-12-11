@@ -121,7 +121,7 @@
       chrome.storage.local.get(FORMAT_LOCAL_OPT_KEYS, function (got) {
         if (chrome.runtime.lastError) {
           callback({
-            includeUrls: true,
+            includeUrls: false,
             includeRealStats: false,
             includeMovePowers: false,
             includeBulkStats: false,
@@ -130,7 +130,7 @@
           return;
         }
         callback({
-          includeUrls: got[SK.includeUrls] !== false,
+          includeUrls: !!got[SK.includeUrls], // 기본 꺼짐 = popup.js FMT 와 같음 (사용자 2026-12-11)
           includeRealStats: !!got[SK.includeRealStats],
           includeMovePowers: !!got[SK.includeMovePowers],
           includeBulkStats: !!got[SK.includeBulkStats],
