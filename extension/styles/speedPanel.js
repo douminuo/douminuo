@@ -72,8 +72,8 @@
     '  flex: 0 0 auto;',
     '  height: 20px; padding: 0 7px;',
     '  border-radius: 10px;',
-    '  border: 1px solid rgb(233, 196, 106);',
-    '  background: rgb(233, 196, 106); color: var(--nuo-on-fill);',
+    '  border: 1px solid var(--nuo-gold);', // 다크 = 사이트 금색 ▲▼ 와 같은 85% 채움 (themePalette FILL_DIM)
+    '  background: var(--nuo-gold); color: var(--nuo-on-fill);',
     '  font-family: var(--nuo-font);',
     '  font-size: 10px; line-height: 1;',
     '  letter-spacing: -0.3px;',
