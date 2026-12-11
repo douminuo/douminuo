@@ -416,6 +416,8 @@
     box.addEventListener('keydown', function (e) {
       if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('card')) {
         e.preventDefault();
+        // 위에 확인 창이 떠 있으면 무시 — 없으면 Enter 연타만큼 확인 창이 쌓임 (2026-11-30 실측)
+        if (shells.length && shells[shells.length - 1].root !== box.getRootNode()) return;
         opts.selfClick(e.target);
       }
     });

@@ -120,6 +120,7 @@
 
   /** 박스 [샘플 | 파티] — 카드마다 확인창 후 쓰기 (샘플은 편집 슬롯이 비었으면 바로), 성공 시 박스 닫힘. 취소 = 박스로 돌아감. */
   function openTeamBox(kind) {
+    var picking = false; // 편집 슬롯 읽기 → 확인 창 사이 틈에 또 누르면 확인 창이 겹쳐 뜸
     LIB.openBox({
       kinds: ['sample', 'party'],
       kind: typeof kind === 'string' ? kind : null,
@@ -131,6 +132,8 @@
           }).catch(alertErr);
           return;
         }
+        if (picking) return;
+        picking = true;
         TBS.readInputFromBridge().then(function (r) {
           checkWrite(r);
           if (!r.slot) return true; // 편집 슬롯에 포켓몬 없음 = 잃을 내용 없음 → 확인창 생략
@@ -138,7 +141,7 @@
         }).then(function (yes) {
           if (!yes) return null;
           return TBS.writeInputToBridge(item.slot).then(function (r) { checkWrite(r); box.close(); });
-        }).catch(alertErr);
+        }).then(function () { picking = false; }, function (err) { picking = false; alertErr(err); });
       },
       // 가져오기 모듈이 없으면 버튼 없이 박스만 (박스 자체는 계속 떠야 함)
       // 창 전환 = dim 이어받기 모션 (CS.dimLeave/dimEnter): 박스가 사라지며 곧바로 가져오기 창, 닫거나 저장하면 곧바로 박스 (사용자 2026-11-20).
