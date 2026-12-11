@@ -56,8 +56,9 @@ function freshState(page, atkMove) {
     s['$sspeed.champions.attacker'] = {};
     s['$sspeed.champions.defender'] = {};
   } else {
-    s['$scalculator.champions.attacker'] = { move: atkMove || '' };
-    s['$scalculator.champions.defender'] = {};
+    // cc·hp_percent = 사이트 계산기 양쪽에 늘 있는 칸 (2026-12-11 실측) — bridge 는 있는 칸에만 씀
+    s['$scalculator.champions.attacker'] = { move: atkMove || '', cc: '', hp_percent: 100 };
+    s['$scalculator.champions.defender'] = { cc: '', hp_percent: 100 };
   }
   return s;
 }
@@ -66,11 +67,11 @@ function freshState(page, atkMove) {
  * calcFill.orchestrateCalcFillFromSlot 과 같은 흐름 (메시지 V31 { side, payload, page }).
  * @returns {Promise<{ err: string } | { ok: boolean, error?: string, side: object }>}
  */
-async function fill(slotData, side, page, atkMove) {
+async function fill(slotData, side, page, atkMove, prevState) {
   const bg = await sw.send({ type: 'GET_CALC_PAYLOADS_FROM_SLOT', slot: slotData, side, page });
   if (!bg || !bg.ok) return { err: (bg && bg.error) || 'no_bg' };
   if (!bg.payload) return { err: 'no_valid_payload' };
-  const state = freshState(page, atkMove);
+  const state = prevState || freshState(page, atkMove);
   const r = mountBridge(state, page === 'speed' ? '/speed' : '/')({
     source: 'nuo-calc-ext', type: 'NUO_APPLY_CALC_V31', requestId: 'r', side, payload: bg.payload, page,
   });
@@ -117,6 +118,27 @@ async function run() {
   assert(r.ok && r.side.effort === 32, 'dragonite speed attacker: ' + JSON.stringify(r.side && r.side.effort));
   r = await fill(F.dragonite, 'defender', 'speed');
   assert(r.ok && r.side.effort === 32, 'dragonite speed defender: ' + JSON.stringify(r.side && r.side.effort));
+
+  // 상태이상 구슬 (2026-12-11): cc = 구슬 상태 (면역이면 없음), 구슬 없으면 비움. hp_percent = 특성이 바뀔 때만 100.
+  const withMon = (base, pk) => Object.assign({}, base, { pokemon: Object.assign({}, base.pokemon, pk) });
+  const FLAME = { en: 'Flame Orb', kr: '화염구슬' };
+  const TOXIC = { en: 'Toxic Orb', kr: '맹독구슬' };
+  const site = freshState('calc');
+  Object.assign(site['$scalculator.champions.attacker'], { cc: { en: 'Toxic', kr: '맹독' }, hp_percent: 33, ability: { en: 'torrent', kr: '급류' } });
+  r = await fill(withMon(F.azumarill, { equipment: FLAME, ability: '근성' }), 'attacker', 'calc', null, site);
+  assert(r.ok && r.side.cc && r.side.cc.en === 'Burn' && r.side.hp_percent === 100, 'flame orb guts: ' + JSON.stringify([r.side.cc, r.side.hp_percent]));
+  r = await fill(F.azumarill, 'attacker', 'calc', null, site);
+  assert(r.ok && r.side.cc === '' && r.side.hp_percent === 100, 'no orb clears cc: ' + JSON.stringify([r.side.cc, r.side.hp_percent]));
+  site['$scalculator.champions.attacker'].hp_percent = 33; // 사이트 watcher 가 내린 것처럼
+  r = await fill(F.azumarill, 'attacker', 'calc', null, site);
+  assert(r.side.hp_percent === 33, 'same ability keeps hp 33: ' + r.side.hp_percent);
+  r = await fill(withMon(F.azumarill, { equipment: TOXIC }), 'defender', 'calc', ATK_MOVES.physical);
+  assert(r.ok && r.side.cc && r.side.cc.en === 'Toxic', 'toxic orb defender: ' + JSON.stringify(r.side.cc));
+  // 면역: 독 타입 니드킹 + 맹독구슬, 수의베일 + 화염구슬
+  r = await fill(withMon(F.nidoking, { equipment: TOXIC }), 'attacker', 'calc');
+  assert(r.ok && !r.side.cc, 'poison type immune: ' + JSON.stringify(r.side.cc));
+  r = await fill(withMon(F.azumarill, { equipment: FLAME, ability: '수의베일' }), 'attacker', 'calc');
+  assert(r.ok && !r.side.cc, 'water veil immune: ' + JSON.stringify(r.side.cc));
 
   // 공격 기술 고르기 = 슬롯만 (CALC_MOVE_PICK_PLAN): 위력 변동 → 그 기술 위력 40, 글자만 친 기술·변화기만 → 몸통박치기
   const atkMove = async (s) => (await fill(s, 'attacker', 'calc')).side;

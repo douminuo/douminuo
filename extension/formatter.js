@@ -121,8 +121,9 @@
         statMul(embodyBulkMulFromContext(c.speciesKo));
       } else if (arule.bulkHighestOfAtkFamily) {
         statMul(protoQuarkBulkMul(realByLetter, arule));
-      } else if (!(excludeConditional && arule.bulkConditional === true)) {
+      } else if (!(excludeConditional && (arule.bulkConditional === true || (arule.bulkStatusConditional === true && !c.status)))) {
         // F51: 풀체력 조건부 (bulkConditional) 는 인라인 컨텍스트(opts.excludeConditionalAbilities)에서 skip.
+        // 이상한비늘(bulkStatusConditional)도 인라인에선 구슬로 상태이상이 확정일 때만 (사용자 결정 2026-12-11 — 사이트는 늘 ×1.5).
         var am = bulkMultipliersFromRule(arule);
         // 탈(bulkHpLossFrac): 탈이 벗겨지면 최대 HP 1/8 잃음 → 남은 HP 로 (복사 버프 쪽만 — 사용자 결정 2026-10-24).
         if (arule.bulkHpLossFrac) hEff = h - Math.floor(h * Number(arule.bulkHpLossFrac));

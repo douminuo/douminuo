@@ -1,5 +1,5 @@
 {
-  "version": 23,
+  "version": 24,
   "items": {
     "choice-band": {
       "atkMulPhysical": 1.5,
@@ -464,6 +464,14 @@
         "진주몽"
       ],
       "nameKo": "심해의비늘"
+    },
+    "flame-orb": {
+      "statusOnHold": "burn",
+      "nameKo": "화염구슬"
+    },
+    "toxic-orb": {
+      "statusOnHold": "toxic",
+      "nameKo": "맹독구슬"
     }
   },
   "abilities": {
@@ -607,6 +615,9 @@
       "boostType": "water",
       "typedPowerMul": 2,
       "typedMulOnStat": true,
+      "statusImmune": [
+        "burn"
+      ],
       "nameKo": "수포"
     },
     "dark-aura": {
@@ -772,6 +783,7 @@
     },
     "marvel-scale": {
       "bulkDefMul": 1.5,
+      "bulkStatusConditional": true,
       "nameKo": "이상한비늘"
     },
     "grass-pelt": {
@@ -876,6 +888,7 @@
       "impliesStatus": true,
       "condPowerMul": 2,
       "condPowerClass": "physical",
+      "needsStatus": "toxic",
       "nameKo": "독폭주"
     },
     "special-order": {
@@ -885,11 +898,14 @@
     "flare-boost": {
       "condPowerMul": 1.5,
       "condPowerClass": "special",
+      "needsStatus": "burn",
       "nameKo": "열폭주"
     },
     "guts": {
       "impliesStatus": true,
       "condAtkMulPhysical": 1.5,
+      "needsStatus": "any",
+      "ignoresBurnAtk": true,
       "nameKo": "근성"
     },
     "stakeout": {
@@ -922,6 +938,44 @@
     "sniper": {
       "critMul": 2.25,
       "nameKo": "스나이퍼"
+    },
+    "immunity": {
+      "statusImmune": [
+        "toxic"
+      ],
+      "nameKo": "면역"
+    },
+    "water-veil": {
+      "statusImmune": [
+        "burn"
+      ],
+      "nameKo": "수의베일"
+    },
+    "thermal-exchange": {
+      "statusImmune": [
+        "burn"
+      ],
+      "nameKo": "열교환"
+    },
+    "pastel-veil": {
+      "statusImmune": [
+        "toxic"
+      ],
+      "nameKo": "파스텔베일"
+    },
+    "comatose": {
+      "statusImmune": [
+        "burn",
+        "toxic"
+      ],
+      "nameKo": "절대안깸"
+    },
+    "purifying-salt": {
+      "statusImmune": [
+        "burn",
+        "toxic"
+      ],
+      "nameKo": "정화의소금"
     }
   }
 }

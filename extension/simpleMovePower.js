@@ -257,6 +257,9 @@
     function rmul(v, m) {
       return ar.powerMulRound ? pokeRound(v, m) : Math.floor(v * m);
     }
+    // 근성 + 구슬 = 상태이상 확정 → 조건부 공격 배율을 base 에도 (buffed 는 lBase 를 이어받음). 사이트도 상태 칸이 차 있으면 곱함.
+    var condAtkInBase = ar.statusMet && atkStat && ar.condAtkMulPhysical != null;
+    if (condAtkInBase) lBase = rmul(lBase, num(ar.condAtkMulPhysical, 1));
     var lBuffed = lBase;
     if (isSpec && ar.spaBoostInSun != null) lBuffed = Math.floor(lBuffed * num(ar.spaBoostInSun, 1.5));
     // 타오르는불꽃: 사이트는 늘 곱하지만 게임은 불꽃기를 받아야 켜짐 → buffed 만 (사용자 결정 2026-11-13).
@@ -264,7 +267,7 @@
       lBuffed = Math.floor(lBuffed * num(ar.condTypedStatMul, 1.5));
     }
     // 조건부 실수치 (buffed 만): 근성(상태이상)·잠복(교체 직후 상대)·플러스/마이너스(더블 짝)·진홍빛고동·하드론엔진·슬로스타트·고대활성/쿼크차지.
-    if (atkStat && ar.condAtkMulPhysical != null) lBuffed = rmul(lBuffed, num(ar.condAtkMulPhysical, 1));
+    if (atkStat && ar.condAtkMulPhysical != null && !condAtkInBase) lBuffed = rmul(lBuffed, num(ar.condAtkMulPhysical, 1));
     if (isSpec && ar.condSpaMulSpecial != null) lBuffed = rmul(lBuffed, num(ar.condSpaMulSpecial, 1));
     function itemStat(l) {
       if (atkStat && ir.atkMulPhysical != null) l =Math.floor(l * num(ir.atkMulPhysical, 1));
@@ -273,13 +276,18 @@
     }
     lBase = itemStat(lBase);
     lBuffed = itemStat(lBuffed);
+    // 화염구슬 화상 = 물리기 실수치 ×0.5, 도구 배율 뒤 (사이트 "화상(근성 아님)" 자리). buffed 만 — base 는 사이트 결정력처럼
+    // 반감 없음 (사용자 결정 2026-12-11). 바디프레스도 반감 (게임·사이트 같음). 근성·객기는 반감 없음 — 객기는 6세대부터 게임 규칙,
+    // 사이트는 객기도 반감 (실측 2026-12-11 리자몽 객기 9520 → 화상 4760, 게임대로 둠). 사이트는 근성 바디프레스에도 ×1.5 — 게임은 공격만이라 안 따름.
+    if (ar.heldStatus === 'burn' && isPhys && !ar.ignoresBurnAtk && moveId !== 'facade') lBuffed = Math.floor(lBuffed * 0.5);
 
     // === Step 5: 위력 u — 사이트 G() 처럼 배율마다 floor. 특성은 하나라 그 안 순서는 무관 ===
     // 철주먹·이판사판·-스킨·노말스킨 = 사이트 aa: 위력 floor 를 다 끝낸 뒤 ×4915/4096 (정수화 없음, 2026-11-30).
     function powerG(c, buffed) {
       var aa = 1;
-      // 객기 = 상태이상이면 위력 2배 — 상태이상 상정 특성(근성·독폭주)의 buffed 만. 사이트는 smogon moveBP(140)를 위력 E 로 받으므로 다른 위력 보정보다 먼저.
-      if (buffed && ar.impliesStatus && moveId === 'facade') c *= 2;
+      // 객기 = 상태이상이면 위력 2배 — 구슬로 확정이면 base·buffed, 아니면 상태이상 상정 특성(근성·독폭주)의 buffed 만.
+      // 사이트는 smogon moveBP(140)를 위력 E 로 받으므로 다른 위력 보정보다 먼저.
+      if ((ar.heldStatus || (buffed && ar.impliesStatus)) && moveId === 'facade') c *= 2;
       if (ar.powerMul != null && !ar.ifSheerForceMove) {
         var cap = ar.ifBasePowerAtMost;
         if (cap == null || c <= cap) c = Math.floor(c * num(ar.powerMul, 1));
@@ -305,8 +313,8 @@
       // 일렉트릭빔은 부가효과 칸이 없지만 우격다짐 대상 (사이트·Showdown 같음, 2026-11-30)
       if (ar.ifSheerForceMove && (tags.sheerForceEligible || moveId === 'electroshot')) c = rmul(c, num(ar.sheerForcePowerMul, 1.3));
       // 조건부 위력 (buffed 만): 애널리틱(나중 행동)·독폭주(독, 물리 — 챔피언스 ×2, 1.3.0 설명문 2026-12-01)·열폭주(화상, 특수).
-      // 맹독구슬 지닌 것과 묶어 base 에도 넣는 도구·특성 조합 판정은 없음 — 사용자 결정으로 buffed 만 (2026-12-01).
-      if (buffed && ar.condPowerMul != null && (!ar.condPowerClass || (ar.condPowerClass === 'physical' ? isPhys : isSpec))) {
+      // 짝 맞는 구슬을 들면(statusMet) base 에도 (사용자 결정 2026-12-11).
+      if ((buffed || ar.statusMet) && ar.condPowerMul != null && (!ar.condPowerClass || (ar.condPowerClass === 'physical' ? isPhys : isSpec))) {
         c = rmul(c, num(ar.condPowerMul, 1));
       }
       if (buffed && ar.sandForce && (moveTypeEn === 'ground' || moveTypeEn === 'rock' || moveTypeEn === 'steel')) {
@@ -411,6 +419,15 @@
         condAtkMulPhysical: hi === 'A' ? abilityRule.condHighestStatMul : null,
         condSpaMulSpecial: hi === 'C' ? abilityRule.condHighestStatMul : null,
         powerMulRound: true,
+      });
+    }
+    // 구슬로 확정된 상태이상 (slotAnalysis.heldStatus, 사용자 결정 2026-12-11): heldStatus = 객기 ×2·화상 반감,
+    // statusMet = 짝 맞는 특성(근성 = 둘 다, 독폭주 = 맹독, 열폭주 = 화상)의 조건부 배율을 base 에도.
+    if (c.status) {
+      var needs = abilityRule && abilityRule.needsStatus;
+      abilityRule = Object.assign({}, abilityRule, {
+        heldStatus: c.status,
+        statusMet: needs === 'any' || needs === c.status,
       });
     }
     var atk = c.power.atk;

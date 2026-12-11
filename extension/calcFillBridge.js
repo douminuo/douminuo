@@ -17,8 +17,8 @@
  * 읽기 NUO_READ_CALC_V1 → NUO_CALC_READ_RESULT { attacker, defender } (F3 결과 한 줄 복사): 계산기 칸 값만, 쓰기 없음.
  */
 (function () {
-  if (window.__NUO_CALC_BRIDGE_V47__) return;
-  window.__NUO_CALC_BRIDGE_V47__ = true;
+  if (window.__NUO_CALC_BRIDGE_V48__) return;
+  window.__NUO_CALC_BRIDGE_V48__ = true;
 
   // 2026-11-30 사이트 챔피언스/9세대 모드 분리 — 키에 모드 접미 (`/calculator-gen9` 등 9세대 라우트는 확장 대상 아님).
   var KEY_POKE_LIST = '$spokemon_list.champions';
@@ -412,7 +412,17 @@
       target.move = buildMoveObject(findMoveRow(state, pl.attackerMove), pl.attackerMove, ix === 1);
     }
     var dexSide = page === 'speed' ? 'speed' : !isAtk;
-    target.ability = lookupAbilityObj(state, pl.abilityKo, dexSide);
+    var nextAbility = lookupAbilityObj(state, pl.abilityKo, dexSide);
+    if (page !== 'speed') {
+      // HP% 복원 (사용자 2026-12-11): 사이트는 특성이 맹화류로 "바뀔 때만" hp_percent 를 33 으로 내리고 다른 특성으로 바뀌어도 안 돌림
+      // (실측 2026-12-11 — 같은 특성 재대입은 watcher 안 돎). 특성이 바뀔 때만 100 으로 돌려 두면 새 특성이 맹화류면 사이트가 다시 33,
+      // 맹화류끼리면 33 유지.
+      var prevKr = target.ability && typeof target.ability === 'object' ? target.ability.kr : '';
+      if (prevKr !== nextAbility.kr && 'hp_percent' in target) target.hp_percent = 100;
+      // 상태이상 칸 = 구슬로 확정된 상태 (calcPayload.statusCc), 없으면 비움 — 앞 포켓몬 상태가 남지 않게 (사용자 2026-12-11).
+      if ('cc' in target) target.cc = pl.statusCc || '';
+    }
+    target.ability = nextAbility;
     target.equipment = lookupEquipmentObj(state, pl.itemKo, dexSide);
 
     return { ok: true };

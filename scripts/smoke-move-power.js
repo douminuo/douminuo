@@ -492,6 +492,23 @@ assert(guts.base === 70 * 136 * 1.5 && guts.buffed === 140 * 204 * 1.5, '근성 
 const tox = one6(facade, zard, '독폭주', ['normal']);
 assert(tox.base === 70 * 136 * 1.5 && tox.buffed === 280 * 136 * 1.5, '독폭주 ×2 + 객기 상태이상 ×2 = buffed 만 ×4: ' + JSON.stringify(tox));
 assert(one6(tbolt, pz, '독폭주', ['normal']).buffed === 16830, '독폭주 = 특수기 제외');
+// 상태이상 구슬 (사용자 결정 2026-12-11): 화염구슬 = 화상, 맹독구슬 = 맹독 확정 (면역 제외).
+// 짝 맞는 특성 배율·객기 ×2 = base 에도, 화상 물리 반감 = buffed 만 (근성·객기 제외).
+const bodySlam = { name: 'body-slam', power: '85', damage_class: 'physical', type: 'Normal' };
+const eq = (got, base, buffed, msg) => assert(got.base === base && got.buffed === buffed, msg + ': ' + JSON.stringify(got));
+eq(one6(facade, zard, '근성', ['normal'], '화염구슬'), 140 * 204 * 1.5, 140 * 204 * 1.5, '근성 + 화염구슬 객기 = base 에도');
+eq(one6(bodySlam, zard, '근성', ['normal'], '화염구슬'), 85 * 204 * 1.5, 85 * 204 * 1.5, '근성 + 화염구슬 = 반감 없음');
+eq(one6(bodySlam, zard, '', ['normal'], '화염구슬'), 85 * 136 * 1.5, 85 * 68 * 1.5, '화염구슬 물리 = buffed 만 반감');
+eq(one6(facade, zard, '', ['normal'], '화염구슬'), 140 * 136 * 1.5, 140 * 136 * 1.5, '화염구슬 객기 = ×2, 반감 없음');
+eq(one6(tbolt, pz, '', ['normal'], '화염구슬'), 16830, 16830, '화염구슬 특수기 = 반감 없음');
+// 사이트 실측 2026-12-11 (리자몽 방어 130): 바디프레스 10400 → 화상 5200
+eq(one6({ name: 'body-press', power: '80', damage_class: 'physical', type: 'Fighting' }, zard, '', ['normal'], '화염구슬'), 10400, 5200, '화염구슬 바디프레스 = buffed 반감 (사이트 5200)');
+eq(one6(facade, zard, '독폭주', ['normal'], '맹독구슬'), 280 * 136 * 1.5, 280 * 136 * 1.5, '독폭주 + 맹독구슬 객기 = base 에도 ×4');
+eq(one6(bodySlam, zard, '독폭주', ['normal'], '화염구슬'), 85 * 136 * 1.5, 170 * 68 * 1.5, '독폭주 + 화염구슬 = 짝 아님, 화상 반감은 buffed');
+eq(one6(tbolt, pz, '열폭주', ['normal'], '화염구슬'), 135 * 187, 135 * 187, '열폭주 + 화염구슬 = base 에도 ×1.5');
+eq(one6(bodySlam, zard, '근성', ['fire'], '화염구슬'), 85 * 136, 85 * 204, '불꽃 타입 = 화상 안 걸림 (근성 buffed 상정만)');
+eq(one6(bodySlam, zard, '수의베일', ['normal'], '화염구슬'), 85 * 136 * 1.5, 85 * 136 * 1.5, '수의베일 = 화상 안 걸림');
+eq(one6(bodySlam, zard, '근성', ['poison'], '맹독구슬'), 85 * 136, 85 * 204, '독 타입 = 맹독 안 걸림');
 // 특상 = 등장 시 특공 +1 → 상시 특공 ×1.5 (사이트 목록엔 아직 없음, 사용자 결정 2026-12-01)
 const so = one6(tbolt, pz, '특상', ['normal']);
 assert(so.base === 90 * Math.floor(187 * 1.5) && so.buffed === so.base, '특상 = 상시 특공 ×1.5: ' + JSON.stringify(so));

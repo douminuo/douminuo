@@ -114,6 +114,22 @@
     return { abilityWeatherKey: key(r.setsWeather), abilityTerrainKey: key(r.setsTerrain) };
   }
 
+  /** 사이트 계산기 상태이상 칸(cc) 값 — 2026-12-11 실측 (드롭다운 선택 후 state). */
+  var STATUS_CC = { burn: { en: 'Burn', kr: '화상' }, toxic: { en: 'Toxic', kr: '맹독' } };
+
+  /**
+   * 구슬로 확정되는 상태이상 → 계산기 cc 칸 값, 없으면 null (bridge 가 칸을 비움). 판정 = slotAnalysis.heldStatus.
+   * shortcut: 타입은 슬롯 도감 행(SL.types)만 — 행 없는 옛 샘플이면 타입 면역을 놓칠 수 있음, 그런 제보가 오면 background 타입 해석을 넘김.
+   */
+  function statusCcFromSlot(slot, names) {
+    var SA = globalThis.nuoSlotAnalysis;
+    if (!SA || typeof SA.heldStatus !== 'function') return null;
+    var item = names.itemRule(SL.item(slot));
+    var ability = names.abilityRule(SL.ability(slot));
+    var st = SA.heldStatus(item && item.rule, SL.types(slot), ability && ability.rule);
+    return st ? STATUS_CC[st] : null;
+  }
+
   function personalityScalar(mul) {
     if (mul > 1) return 1.1;
     if (mul < 1) return 0.9;
@@ -254,7 +270,7 @@
    * @param {'attacker'|'defender'} role
    * @param {'calc'|'speed'=} page — 기술은 계산기 공격측에만 붙음.
    * @returns {Promise<{ speciesKo, sp: number[], ivs: number[], nature: number[], level, abilityKo, itemKo,
-   *   abilityWeatherKey, abilityTerrainKey, attackerMove? }>} 빈 슬롯·종 없음 = reject (empty_slot / no_species)
+   *   abilityWeatherKey, abilityTerrainKey, statusCc, attackerMove? }>} 빈 슬롯·종 없음 = reject (empty_slot / no_species)
    */
   function buildOneSideFromFlatSlot(slot, docs, role, page) {
     if (SL.isEmpty(slot)) return Promise.reject(new Error('empty_slot'));
@@ -276,6 +292,7 @@
       itemKo: SL.item(slot),
       abilityWeatherKey: env.abilityWeatherKey,
       abilityTerrainKey: env.abilityTerrainKey,
+      statusCc: statusCcFromSlot(slot, docs.koNames),
     };
     if (page === 'speed' || role !== 'attacker') return Promise.resolve(out);
 
