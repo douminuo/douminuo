@@ -1,5 +1,5 @@
 /**
- * 첫 방문 테마 창·사용법 창 (스펙 docs/2026-12-10-popup-onboarding-redesign-design.md). sampleLibrary openShell 의 extraCss 로 들어감
+ * 첫 방문 테마 창·사용법 창 (스펙 docs/archive/2026-12-10-popup-onboarding-redesign-design.md). sampleLibrary openShell 의 extraCss 로 들어감
  * (토큰·셸 CSS 뒤) — 틀·제목·X·금색/회색 넓은 버튼(.wide.ok·.wide.back·.pair)은 셸 CSS 그대로, 여기는 본문만.
  * 카드 미리보기 그림은 "라이트 화면 / 다크 화면" 그림이라 지금 테마와 무관하게 고정 색 (토큰 쓰면 다크에서 라이트 그림이 어두워짐).
  * 다크 그림 = themePalette DARK 그대로(사본 없음), 라이트 그림 = 흰 바탕 + 옅은 회색 줄.

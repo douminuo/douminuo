@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * 첫 방문 안내·설정창 smoke (플랜 docs/2026-12-10-popup-onboarding-redesign.md).
+ * 첫 방문 안내·설정창 smoke (플랜 docs/archive/2026-12-10-popup-onboarding-redesign.md).
  *   node scripts/smoke-onboarding.js
  * 사용법 링크(README 앵커)·새 설치 표시 키가 세 곳(themePalette·background·README)에서 어긋나지 않게.
  */

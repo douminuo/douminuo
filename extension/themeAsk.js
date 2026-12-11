@@ -4,7 +4,7 @@
  * 틀 = sampleLibrary openShell (body 직계 Shadow·trustedOnly·dimEnter/dimLeave·Esc·Tab 가두기·닫을 때 포커스 복원).
  * 업데이트 토스트(updateToast.js)는 whenSettled 로 이 창이 끝난 뒤에 뜸 (Q14).
  * 확인 뒤 사용법 창은 누구에게나 같은 문구로 뜸. 다른 것은 첫 창 제목뿐 — 새 설치(themePalette FIRST_RUN_KEY, background onInstalled 가 둠)
- * = "도우미누오 시작하기", 기존 사용자 = "다크 모드가 새로 생겼어요" (사용자 2026-12-10, 스펙 docs/2026-12-10-popup-onboarding-redesign-design.md).
+ * = "도우미누오 시작하기", 기존 사용자 = "다크 모드가 새로 생겼어요" (사용자 2026-12-10, 스펙 docs/archive/2026-12-10-popup-onboarding-redesign-design.md).
  */
 (function (g) {
   'use strict';
