@@ -33,9 +33,9 @@
     fairy: { fire: 0.5, fighting: 2, poison: 0.5, dragon: 2, dark: 2, steel: 0.5 }
   };
 
-  /** 특성 → 0 이 되는 공격 타입. */
+  /** 특성 → 0 이 되는 공격 타입. 천정부지(메가저리더프) = 부유 포함 — 특공 상승은 상성과 무관 (사용자 2026-12-11). */
   var IMMUNE = {
-    부유: 'ground', 흙먹기: 'ground', 저수: 'water', 마중물: 'water', 건조피부: 'water',
+    부유: 'ground', 천정부지: 'ground', 흙먹기: 'ground', 저수: 'water', 마중물: 'water', 건조피부: 'water',
     축전: 'electric', 피뢰침: 'electric', 전기엔진: 'electric', 타오르는불꽃: 'fire', 노릇노릇바디: 'fire', 초식: 'grass'
   };
   /** 특성 → 공격 타입별 곱. 복슬복슬 접촉 반감은 타입 무관이라 뺌. */

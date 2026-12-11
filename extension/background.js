@@ -624,7 +624,7 @@ importScripts('showdownImport.js');
             moveTips: [0, 1, 2, 3].map(function (mi) {
               return TL ? TL.powerTip(mp[mi] || null) : null;
             }),
-            bulkTip: TL ? TL.bulkTip(a.bulkInline || null) : null,
+            bulkTip: TL ? TL.bulkTip(a.bulkInline || null, a.bulk || null) : null,
           });
         })
         .catch(function (err) {

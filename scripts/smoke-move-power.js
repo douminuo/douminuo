@@ -82,7 +82,8 @@ const flashFire = cmp(
   },
   ['fire', 'steel']
 );
-assert(flashFire[0].buffed === 36855, 'flash fire buffed (site 36855): got ' + flashFire[0].buffed);
+// 타오르는불꽃은 계산에서 뺌 (사용자 결정 2026-12-11) — 기본 = 버프
+assert(flashFire[0].buffed === 24570, 'flash fire removed: buffed = base 24570, got ' + flashFire[0].buffed);
 assert(flashFire[0].base === 24570, 'flash fire base (site no-ability 24570): got ' + flashFire[0].base);
 assert(flashFire[1].base === flashFire[1].buffed, 'flash fire skips non-fire move');
 
@@ -562,5 +563,28 @@ tipEq(one6(bodySlam, pqA, '쿼크차지', ['dragon']), [], [['쿼크차지', 'et
 const quarkBeSpa = one6(triAttack, pz, '쿼크차지', ['normal'], '부스트에너지');
 assert(quarkBeSpa.base === 29160 && quarkBeSpa.buffed === 29160, '쿼크차지 + 부스트에너지 특공 = base 에도 29160: ' + JSON.stringify(quarkBeSpa));
 tipEq(quarkBeSpa, [['쿼크차지', 'spa', MK]], [], '쿼크차지 + 부스트에너지 특공 tips');
+
+// 2026-12-11 감사로 추가 (사용자 확정 문구). 랭크 +1 = ×1.5, +2 = ×2 (실수치에 floor).
+eq(one6(tbolt, stats100, '발끈', ['normal']), 90 * 100, 90 * 150, '발끈 = buffed 만 특공 ×1.5');
+tipEq(one6(tbolt, stats100, '발끈', ['normal']), [], [['발끈', 'halfHpSpa', 1.5]], '발끈 tips');
+tipEq(one6(tbolt, stats100, '다운로드', ['normal']), [], [['다운로드', 'dlSpa', 1.5]], '다운로드 특수');
+tipEq(one6(bodySlam, stats100, '다운로드', ['dragon']), [], [['다운로드', 'dlAtk', 1.5]], '다운로드 물리');
+eq(one6(bodySlam, stats100, '불요의검', ['dragon']), 85 * 100, 85 * 150, '불요의검 = buffed 만 공격 ×1.5');
+tipEq(one6(bodySlam, stats100, '불요의검', ['dragon']), [], [['불요의검', 'onceAtk', 1.5]], '불요의검 tips');
+const gk = { name: 'giga-drain', power: '75', damage_class: 'special', type: 'Grass' };
+eq(one6(gk, stats100, '넘치는씨', ['bug']), 75 * 100, Math.floor(75 * 100 * 1.3), '넘치는씨 = buffed 만 풀 ×1.3');
+tipEq(one6(gk, stats100, '넘치는씨', ['bug']), [], [['넘치는씨', 'seedSower', 1.3]], '넘치는씨 tips');
+const lv = one6(hyperVoice, stats100, '촉촉보이스', ['water', 'fairy']);
+eq(lv, Math.floor(90 * 100 * 1.5), Math.floor(90 * 100 * 1.5), '촉촉보이스 하이퍼보이스 = 물 자속');
+tipEq(lv, [['촉촉보이스', 'stab', 1.5]], [], '촉촉보이스 tips');
+eq(one6(bodySlam, stats100, '', ['dragon'], '약점보험'), 85 * 100, 85 * 200, '약점보험 = buffed 만 ×2');
+tipEq(one6(tbolt, stats100, '', ['normal'], '약점보험'), [], [['약점보험', 'wpHit', 2]], '약점보험 tips');
+const flowerTrickKr = { name: 'flower-trick', name_kr: '트릭플라워', power: '70', damage_class: 'physical', type: 'Grass' };
+tipEq(one6(flowerTrickKr, stats100, '', ['grass']), [['트릭플라워', 'crit', 1.5]], [], '확정 급소 기술 줄 = 기술 이름');
+// 서투름: 도구 효과 없음, 말풍선은 그 도구 자리에 서투름 줄
+const klutzBand = one6(bodySlam, stats100, '서투름', ['dragon'], '구애머리띠');
+eq(klutzBand, 85 * 100, 85 * 100, '서투름 + 구애머리띠 = 도구 없음');
+tipEq(klutzBand, [['서투름', 'klutzAtk', 1]], [], '서투름 tips');
+assert(klutzBand.tips.base[0].p === '구애머리띠', '서투름 p = 도구');
 
 console.log('smoke-move-power: ok');

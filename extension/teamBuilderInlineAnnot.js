@@ -82,7 +82,9 @@
       '.nuo-fmt-tb-bulk-corner{position:absolute;top:8px;right:10px;font-size:9px;font-weight:400;color:var(--nuo-text-2);line-height:1.2;text-align:right;white-space:nowrap;z-index:4;cursor:default;}' +
       // 말풍선 (시안 2026-12-11 확정 값). 굵기/줄높이/정렬을 박아 body 상속과 무관하게.
       '.nuo-fmt-tb-tip{position:fixed;z-index:2147483647;pointer-events:none;display:none;box-sizing:border-box;margin:0;padding:6px 8px;border-radius:4px;background:var(--nuo-tip-bg);color:var(--nuo-tip-text);font:400 11px/1.5 var(--nuo-font);letter-spacing:normal;text-align:left;white-space:nowrap;}' +
-      '.nuo-fmt-tb-tip-h{font-size:10px;font-weight:500;color:var(--nuo-tip-muted);}' +
+      '.nuo-fmt-tb-tip-h{display:flex;gap:12px;justify-content:space-between;align-items:baseline;font-size:10px;font-weight:500;color:var(--nuo-tip-muted);}' +
+      // 미반영 묶음 제목 오른쪽 = 조건부까지 넣은 최종 내구력. 제목 줄 글자(10px, 회색)를 따르고 굵기만 400 (사용자 2026-12-11).
+      '.nuo-fmt-tb-tip-v{font-weight:400;font-variant-numeric:tabular-nums;}' +
       '.nuo-fmt-tb-tip-h+.nuo-fmt-tb-tip-r{margin-top:1px;}' +
       '.nuo-fmt-tb-tip-r+.nuo-fmt-tb-tip-h{margin-top:4px;}' +
       '.nuo-fmt-tb-tip-r{display:flex;gap:12px;justify-content:space-between;}' +
@@ -112,7 +114,15 @@
     tip.forEach(function (grp) {
       var h = document.createElement('div');
       h.className = 'nuo-fmt-tb-tip-h';
-      h.textContent = grp.h;
+      var ht = document.createElement('span');
+      ht.textContent = grp.h;
+      h.appendChild(ht);
+      if (grp.v) {
+        var hv = document.createElement('span');
+        hv.className = 'nuo-fmt-tb-tip-v';
+        hv.textContent = grp.v;
+        h.appendChild(hv);
+      }
       box.appendChild(h);
       (grp.rows || []).forEach(function (row) {
         var r = document.createElement('div');
@@ -140,6 +150,14 @@
     // 내구력은 카드 맨 위라 위로 띄우면 슬롯 머리 줄을 가림 → 아래.
     var x = isBulk ? rect.right - w : rect.left + rect.width / 2 - w / 2;
     var y = isBulk ? rect.bottom + 4 : rect.top - 4 - box.offsetHeight;
+    // 결정력 y 기준 = 기술 행(사이트 h-[18.75px] 줄) 가운데에 숫자가 놓였다고 친 위치. 한 줄이면 숫자 위치와 같고,
+    // 기술명 아래로 꺾였으면 기술명 위로 올라가 이름을 안 가림 (사용자 2026-12-11).
+    var ann = isBulk ? null : el.closest('.nuo-fmt-tb-ann');
+    var row = ann && ann.parentElement && ann.parentElement.parentElement;
+    if (row) {
+      var rr = row.getBoundingClientRect();
+      y = rr.top + rr.height / 2 - rect.height / 2 - 4 - box.offsetHeight;
+    }
     // 가로 clamp — clientWidth 는 세로 스크롤바를 뺀 폭이라 스크롤바 밑으로 안 들어감.
     var vw = document.documentElement.clientWidth || window.innerWidth;
     x = Math.max(4, Math.min(x, vw - w - 4));

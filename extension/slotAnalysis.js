@@ -46,7 +46,7 @@
    * @returns {{ speciesKo: string, types: string[], itemRule: object|null, ability: ({slug: string, rule: object}|null),
    *   real: { H: number, A: number, B: number, C: number, D: number, S: number },
    *   power: { atk: number|null, spa: number|null, def: number|null }, hasItem: boolean, status: ('burn'|'toxic'|null),
-   *   boosterEnergy: boolean }}
+   *   boosterEnergy: boolean, klutzItem: object|null }}
    *   real = 내구력용 (SL.stat, 없으면 0 · 실드폼 원본), power = 결정력용 (없으면 null · 공격·특공은 폼 보정 반영).
    */
   function buildContext(slot, docs) {
@@ -68,7 +68,15 @@
     var itemRule = itemHit && !nfeOff && FC.ruleFitsSpecies(itemHit.rule, speciesKo) ? itemHit.rule : null;
     var ability = names.abilityRule(SL.ability(slot));
     var types = docs.types || [];
+    // 서투름(ignoresItem): 도구 효과 없음 → 도구 규칙을 비우고 klutzItem 에 둠 (말풍선 "서투름 [도구] 미반영" 용, 사용자 결정 2026-12-11).
+    // hasItem 은 그대로 (애크러뱃은 도구를 "지니고" 있는지로 판정 — 게임 규칙).
+    var klutzItem = null;
+    if (itemRule && ability && ability.rule && ability.rule.ignoresItem) {
+      klutzItem = itemRule;
+      itemRule = null;
+    }
     return {
+      klutzItem: klutzItem,
       speciesKo: speciesKo,
       types: types,
       itemRule: itemRule,

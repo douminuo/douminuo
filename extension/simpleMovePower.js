@@ -163,6 +163,8 @@
   function condStatTag(ar, spa) {
     var s = spa ? 'Spa' : 'Atk';
     if (ar.needsStatus) return 'statusAtk';
+    // 규칙에 적힌 태그 (modifiers.json tipTag — 문자열 또는 { atk, spa }: 다운로드처럼 쪽마다 다른 문구)
+    if (ar.tipTag) return typeof ar.tipTag === 'string' ? ar.tipTag : ar.tipTag[spa ? 'spa' : 'atk'] || '';
     if (ar.tipCondStat) return ar.tipCondStat + s;
     if (ar.setsWeather === 'sun') return 'sun' + s;
     if (ar.setsTerrain === 'electric') return 'et' + s;
@@ -225,7 +227,7 @@
         // impliesWeather(엽록소 등)는 결정력 날씨 보정이 없으므로 웨더볼 계산에서만 깔린 것으로 둠.
         if (fixType) ar2 = Object.assign({}, ar0, { setsWeather: condW });
       } else if (moveId === 'terrainpulse') {
-        fixType = TERRAIN_PULSE_TYPE[ar0.setsTerrain] || '';
+        fixType = TERRAIN_PULSE_TYPE[ar0.setsTerrain || ar0.condTerrain] || '';
       }
       if (fixType) {
         var plain = oneMovePowerInternalDual(
@@ -306,6 +308,13 @@
     }
 
     var tags = getMoveTags(moveTagsBundle, mv, names, moveId);
+    // 촉촉보이스(soundToType): 소리 기술이 물 타입 — 이후 자속·도구·날씨는 물 기준 (게임 규칙, 2026-12-11 추가).
+    // 그래서 생긴 자속만 줄로 (원래 자속이면 평범한 자속이라 줄 없음).
+    if (ar.soundToType && tags.sound) {
+      var lvFrom = moveTypeEn;
+      moveTypeEn = String(ar.soundToType).toLowerCase().trim();
+      if (speciesTypesEn.indexOf(moveTypeEn) !== -1 && speciesTypesEn.indexOf(lvFrom) === -1) tipPush(tb, ar, 'stab', 1.5);
+    }
     var abBoostT = ar.boostType != null ? String(ar.boostType).toLowerCase().trim() : '';
     var abTypeHit = !!abBoostT && moveTypeEn === abBoostT;
 
@@ -347,12 +356,9 @@
       lBuffed = Math.floor(lBuffed * num(ar.spaBoostInSun, 1.5));
       tipPush(tc, ar, 'sunSpa', num(ar.spaBoostInSun, 1.5));
     }
-    // 타오르는불꽃: 사이트는 늘 곱하지만 게임은 불꽃기를 받아야 켜짐 → buffed 만 (사용자 결정 2026-11-13).
-    if (ar.condBoostType != null && moveTypeEn === String(ar.condBoostType).toLowerCase().trim()) {
-      lBuffed = Math.floor(lBuffed * num(ar.condTypedStatMul, 1.5));
-      tipPush(tc, ar, 'flashFire', num(ar.condTypedStatMul, 1.5));
-    }
-    // 조건부 실수치 (buffed 만): 근성(상태이상)·잠복(교체 직후 상대)·플러스/마이너스(더블 짝)·진홍빛고동·하드론엔진·슬로스타트·고대활성/쿼크차지.
+    // 타오르는불꽃은 뺌 — 피뢰침·초식처럼 받은 기술로 오르는 특성은 계산하지 않음 (사용자 결정 2026-12-11, 그 전엔 buffed 만 ×1.5).
+    // 조건부 실수치 (buffed 만): 근성(상태이상)·잠복(교체 직후 상대)·플러스/마이너스(더블 짝)·진홍빛고동·하드론엔진·슬로스타트·고대활성/쿼크차지·
+    // 발끈(체력 절반)·다운로드(상대 내구)·불요의검(등장 1회) — 2026-12-11 감사로 추가.
     if (atkStat && ar.condAtkMulPhysical != null && !condAtkInBase) {
       lBuffed = rmul(lBuffed, num(ar.condAtkMulPhysical, 1));
       tipPush(tc, ar, condStatTag(ar, false), num(ar.condAtkMulPhysical, 1));
@@ -375,6 +381,11 @@
     }
     lBase = itemStat(lBase, tb);
     lBuffed = itemStat(lBuffed, null);
+    // 약점보험(condStatMul): 약점을 맞으면 공격·특공 +2 → 그 기술이 쓰는 쪽 ×2, buffed 만 (사용자 결정 2026-12-11). 바디프레스(방어)는 제외.
+    if (ir.condStatMul != null && (atkStat || isSpec)) {
+      lBuffed = Math.floor(lBuffed * num(ir.condStatMul, 1));
+      tipPush(tc, ir, ir.tipTag || '', num(ir.condStatMul, 1));
+    }
     // 화염구슬 화상 = 물리기 실수치 ×0.5, 도구 배율 뒤 (사이트 "화상(근성 아님)" 자리). buffed 만 — base 는 사이트 결정력처럼
     // 반감 없음 (사용자 결정 2026-12-11). 바디프레스도 반감 (게임·사이트 같음). 근성·객기는 반감 없음 — 객기는 6세대부터 게임 규칙,
     // 사이트는 객기도 반감 (실측 2026-12-11 리자몽 객기 9520 → 화상 4760, 게임대로 둠). 사이트는 근성 바디프레스에도 ×1.5 — 게임은 공격만이라 안 따름.
@@ -457,7 +468,9 @@
     var itemTypes = ir.boostType == null ? [] : [].concat(ir.boostType);
     var selfWeatherKey = ar.selfWeather != null ? String(ar.selfWeather).toLowerCase().trim() : '';
     var weatherKey = ar.setsWeather != null ? String(ar.setsWeather).toLowerCase().trim() : '';
-    var terrainKey = ar.setsTerrain != null ? String(ar.setsTerrain).toLowerCase().trim() : '';
+    // condTerrain = 넘치는씨(맞으면 깔림) — 결정력만, 계산기 자동입력(calcPayload setsTerrain)엔 안 넣음 (2026-12-11).
+    var terrainSrc = ar.setsTerrain != null ? ar.setsTerrain : ar.condTerrain;
+    var terrainKey = terrainSrc != null ? String(terrainSrc).toLowerCase().trim() : '';
     function finalMul(buffed) {
       var d = 1;
       var tl = buffed ? tc : tb;
@@ -505,12 +518,14 @@
       var tm = buffed && TERRAIN_TYPE_POWER_MUL[terrainKey] && TERRAIN_TYPE_POWER_MUL[terrainKey][moveTypeEn];
       if (tm) {
         d *= tm;
-        tipPush(tl, ar, TERRAIN_TIP_TAG[terrainKey], tm);
+        // 넘치는씨는 맞아야 깔림 → 규칙 tipTag ('피격 시 그래스필드')
+        tipPush(tl, ar, typeof ar.tipTag === 'string' ? ar.tipTag : TERRAIN_TIP_TAG[terrainKey], tm);
       }
-      // 스나이퍼(critMul) = 급소 ×2.25 (사이트 gebso 와 같은 자리). 특성 없는 급소 ×1.5 는 항목 아님.
+      // 스나이퍼(critMul) = 급소 ×2.25 (사이트 gebso 와 같은 자리). 특성이 없으면 확정 급소 기술 ×1.5 — 줄 이름 = 기술 이름 (2026-12-11).
       if (tags.alwaysCrit) {
         d *= num(ar.critMul, CRIT_POWER_MUL);
         if (ar.critMul != null) tipPush(tl, ar, 'crit', num(ar.critMul, CRIT_POWER_MUL));
+        else tipPush(tl, { nameKo: SL.label(mv.name_kr) }, 'crit', CRIT_POWER_MUL);
       }
       // 재앙의검/구슬: 옛 사이트 support 자리. 2026-11-30 사이트는 결정력에서 빼고 수비 실수치 ×0.75 로 옮겼지만
       // 쓰는 쪽 화력이 오르는 게 맞아 유지 (사용자 결정 2026-11-30). 포톤게이저는 유효 물리/특수 기준.
@@ -620,6 +635,22 @@
     var atk = c.power.atk;
     var spa = c.power.spa;
     var def = c.power.def;
+    // 서투름: 숫자는 도구 없이 (slotAnalysis 가 itemRule 을 비우고 klutzItem 에 둠). 말풍선엔 그 도구가 걸렸을 자리마다
+    // 도구 줄 대신 "서투름 [도구] 미반영 ×1" — 도구를 넣고 한 번 더 계산해 그 도구 줄이 어디 생기는지로 정함 (사용자 결정 2026-12-11).
+    var klutzDry = c.klutzItem
+      ? computeMovePowers(moves, Object.assign({}, c, { itemRule: c.klutzItem, klutzItem: null }), names, moveTagsJson)
+      : null;
+    function klutzRows(dst, src) {
+      var j;
+      for (j = 0; j < src.length; j++) {
+        if (src[j].n !== c.klutzItem.nameKo) continue;
+        var kt = src[j].t === 'atk' ? 'klutzAtk' : src[j].t === 'spa' ? 'klutzSpa' : 'klutz';
+        var dup = false;
+        var q;
+        for (q = 0; q < dst.length; q++) if (dst[q].n === '서투름' && dst[q].t === kt) dup = true;
+        if (!dup) dst.push({ n: '서투름', t: kt, m: 1, p: src[j].n });
+      }
+    }
 
     var i;
     for (i = 0; i < 4 && i < moves.length; i++) {
@@ -650,6 +681,10 @@
         moveId
       );
       if (pair && acroNoItem) pair.tips.base.push({ n: '애크러뱃', t: 'acroNoItem', m: 2 });
+      if (pair && klutzDry && klutzDry[i]) {
+        klutzRows(pair.tips.base, klutzDry[i].tips.base);
+        klutzRows(pair.tips.cond, klutzDry[i].tips.cond);
+      }
       out[i] = pair;
     }
     return out;

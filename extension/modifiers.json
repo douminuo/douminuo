@@ -1,5 +1,5 @@
 {
-  "version": 25,
+  "version": 26,
   "items": {
     "choice-band": {
       "atkMulPhysical": 1.5,
@@ -127,39 +127,23 @@
     },
     "electric-seed": {
       "bulkDefMul": 1.5,
-      "nameKo": "일렉트릭시드"
+      "nameKo": "일렉트릭시드",
+      "tipTag": "fieldElectric"
     },
     "grassy-seed": {
       "bulkDefMul": 1.5,
-      "nameKo": "그래스시드"
+      "nameKo": "그래스시드",
+      "tipTag": "fieldGrassy"
     },
     "psychic-seed": {
       "bulkSpdMul": 1.5,
-      "nameKo": "사이코시드"
+      "nameKo": "사이코시드",
+      "tipTag": "fieldPsychic"
     },
     "misty-seed": {
       "bulkSpdMul": 1.5,
-      "nameKo": "미스트시드"
-    },
-    "ganlon-berry": {
-      "bulkDefMul": 1.5,
-      "bulkConditional": true,
-      "nameKo": "용아열매"
-    },
-    "apicot-berry": {
-      "bulkSpdMul": 1.5,
-      "bulkConditional": true,
-      "nameKo": "규살열매"
-    },
-    "kee-berry": {
-      "bulkDefMul": 1.5,
-      "bulkConditional": true,
-      "nameKo": "악키열매"
-    },
-    "maranga-berry": {
-      "bulkSpdMul": 1.5,
-      "bulkConditional": true,
-      "nameKo": "타라프열매"
+      "nameKo": "미스트시드",
+      "tipTag": "fieldMisty"
     },
     "booster-energy": {
       "activatesProtoQuark": true,
@@ -480,6 +464,19 @@
     "toxic-orb": {
       "statusOnHold": "toxic",
       "nameKo": "맹독구슬"
+    },
+    "weakness-policy": {
+      "condStatMul": 2,
+      "tipTag": "wpHit",
+      "nameKo": "약점보험"
+    },
+    "sitrus-berry": {
+      "bulkDefMul": 1.25,
+      "bulkSpdMul": 1.25,
+      "bulkConditional": true,
+      "bulkFinal": true,
+      "tipTag": "halfHpHeal",
+      "nameKo": "자뭉열매"
     }
   },
   "abilities": {
@@ -796,11 +793,15 @@
     },
     "grass-pelt": {
       "bulkDefMul": 1.5,
-      "nameKo": "풀모피"
+      "nameKo": "풀모피",
+      "bulkConditional": true,
+      "tipTag": "fieldGrassy"
     },
     "dauntless-shield": {
       "bulkDefMul": 1.5,
-      "nameKo": "불굴의방패"
+      "nameKo": "불굴의방패",
+      "bulkConditional": true,
+      "tipTag": "gem"
     },
     "ice-scales": {
       "bulkSpdMul": 2,
@@ -836,7 +837,8 @@
       "bulkDefMul": 2,
       "bulkConditional": true,
       "bulkFinal": true,
-      "nameKo": "파동의방호"
+      "nameKo": "파동의방호",
+      "tipTag": "contactHalf"
     },
     "tera-shell": {
       "bulkDefMul": 2,
@@ -854,11 +856,13 @@
     },
     "tablets-of-ruin": {
       "bulkDefMul": 1.3333333333333333,
-      "nameKo": "재앙의목간"
+      "nameKo": "재앙의목간",
+      "tipTag": "foeAtkDown"
     },
     "vessel-of-ruin": {
       "bulkSpdMul": 1.3333333333333333,
-      "nameKo": "재앙의그릇"
+      "nameKo": "재앙의그릇",
+      "tipTag": "foeSpaDown"
     },
     "sword-of-ruin": {
       "movePowerFoeDefenseRuinMul": 1.3333333333333333,
@@ -872,11 +876,6 @@
       "boostType": "rock",
       "typedPowerMul": 1.5,
       "nameKo": "바위나르기"
-    },
-    "flash-fire": {
-      "condBoostType": "fire",
-      "condTypedStatMul": 1.5,
-      "nameKo": "타오르는불꽃"
     },
     "slow-start": {
       "condAtkMulPhysical": 0.5,
@@ -984,6 +983,58 @@
         "toxic"
       ],
       "nameKo": "정화의소금"
+    },
+    "intimidate": {
+      "bulkDefMul": 1.5,
+      "bulkConditional": true,
+      "bulkFinal": true,
+      "tipTag": "foeAtkDown",
+      "nameKo": "위협"
+    },
+    "fluffy": {
+      "bulkDefMul": 2,
+      "bulkConditional": true,
+      "bulkFinal": true,
+      "tipTag": "contactHalf",
+      "nameKo": "복슬복슬"
+    },
+    "water-compaction": {
+      "bulkDefMul": 2,
+      "bulkConditional": true,
+      "tipTag": "hitWater",
+      "nameKo": "꾸덕꾸덕굳기"
+    },
+    "liquid-voice": {
+      "soundToType": "water",
+      "nameKo": "촉촉보이스"
+    },
+    "berserk": {
+      "condSpaMulSpecial": 1.5,
+      "tipTag": "halfHpSpa",
+      "nameKo": "발끈"
+    },
+    "download": {
+      "condAtkMulPhysical": 1.5,
+      "condSpaMulSpecial": 1.5,
+      "tipTag": {
+        "atk": "dlAtk",
+        "spa": "dlSpa"
+      },
+      "nameKo": "다운로드"
+    },
+    "seed-sower": {
+      "condTerrain": "grassy",
+      "tipTag": "seedSower",
+      "nameKo": "넘치는씨"
+    },
+    "intrepid-sword": {
+      "condAtkMulPhysical": 1.5,
+      "tipTag": "onceAtk",
+      "nameKo": "불요의검"
+    },
+    "klutz": {
+      "ignoresItem": true,
+      "nameKo": "서투름"
     }
   }
 }

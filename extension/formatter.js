@@ -150,7 +150,8 @@
         // 이상한비늘(bulkStatusConditional)도 인라인에선 구슬로 상태이상이 확정일 때만 (사용자 결정 2026-12-11 — 사이트는 늘 ×1.5).
         var skip = excludeConditional && (arule.bulkConditional === true || (arule.bulkStatusConditional === true && !c.status));
         var am = bulkMultipliersFromRule(arule);
-        var aTag = arule.bulkHpLossFrac ? 'disguise' : arule.bulkConditional === true ? 'fullHp' : arule.bulkStatusConditional === true ? 'status' : '';
+        // 말풍선 태그 = 규칙 tipTag (위협·복슬복슬 등), 없으면 키로 추정 (풀체력 조건부 = 멀티스케일류)
+        var aTag = arule.tipTag || (arule.bulkHpLossFrac ? 'disguise' : arule.bulkConditional === true ? 'fullHp' : arule.bulkStatusConditional === true ? 'status' : '');
         var aOrb = aTag === 'status' && c.status && c.itemRule ? c.itemRule.nameKo : '';
         if (arule.bulkHpLossFrac) {
           // 탈 = 양내구 ×(1 - 손실 비율). 말풍선만 이 값을 씀 (실제 계산은 HP 를 floor 로 깎음).
@@ -174,12 +175,21 @@
     var itemRule = itemBulkRule(c.itemRule);
     if (itemRule) {
       var im = bulkMultipliersFromRule(itemRule);
-      // 열매 4종(bulkConditional) = 체력/피격 조건 → 인라인에선 제외, 복사 버프엔 그대로 (사용자 결정 2026-12-11). 시드는 필드 상정이라 늘 적용.
+      // 조건부 도구(bulkConditional — 자뭉열매) = 인라인에선 제외, 복사 버프엔 그대로 (사용자 결정 2026-12-11). 시드는 필드 상정이라 늘 적용.
+      // 용아/규살/악키/타라프열매는 규칙째 뺌 (사용자 결정 2026-12-11).
       var iSkip = excludeConditional && itemRule.bulkConditional === true;
-      if (!iSkip) statMul({ def: im.defM, spd: im.spdM });
-      var iName = itemRule.nameKo;
-      var iTag = iName === '용아열매' || iName === '규살열매' ? 'pinch4' : iName === '악키열매' ? 'hitPhys' : iName === '타라프열매' ? 'hitSpec' : '';
-      rec(iName, iTag, { def: im.defM, spd: im.spdM }, !iSkip);
+      // bulkFinal 도구 = 자뭉열매(HP 1/4 회복 → 실질 ×1.25, 사용자 결정 2026-12-11): 실수치가 아니라 최종 곱.
+      if (!iSkip && itemRule.bulkFinal) {
+        sDef *= im.defM;
+        sSpd *= im.spdM;
+      } else if (!iSkip) statMul({ def: im.defM, spd: im.spdM });
+      rec(itemRule.nameKo, itemRule.tipTag || '', { def: im.defM, spd: im.spdM }, !iSkip);
+    }
+    // 서투름: 도구 배율 없이 계산 (slotAnalysis), 말풍선엔 그 도구 줄 대신 "서투름 [도구] 미반영 ×1" (사용자 결정 2026-12-11).
+    var klutzBulk = itemBulkRule(c.klutzItem);
+    if (klutzBulk) {
+      var km = bulkMultipliersFromRule(klutzBulk);
+      rec(arule.nameKo, 'klutz', { def: km.defM, spd: km.spdM }, true, klutzBulk.nameKo, 1);
     }
 
     if (abFound) {

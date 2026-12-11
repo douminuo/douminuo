@@ -58,7 +58,6 @@ assert(formatSlotsText([slot({ sample: '피카츄', species: '피카츄', reals:
 const base = { reals: [100, 100, 80, 100, 80, 100] };
 const vest = bulkOf(slot(Object.assign({ item: '돌격조끼' }, base)));
 assert(ctx.formatBulkLinesFromComp(vest) === '물리내구력:' + q(8000) + '\n특수내구력:' + q(8000) + ' (' + q(100 * 120) + ')', 'vest: ' + JSON.stringify(vest));
-assert(bulkOf(slot(Object.assign({ item: '악키열매' }, base))).physBuffed === q(100 * 120), 'kee berry phys ×1.5');
 const fur = bulkOf(slot(Object.assign({ ability: '퍼코트' }, base)));
 assert(fur.physBuffed === q(100 * 160) && fur.specBuffed === fur.specBase, 'fur coat: ' + JSON.stringify(fur));
 assert(bulkOf(slot(Object.assign({ ability: '재앙의목간' }, base))).physBuffed === q(100 * Math.floor(80 * (4 / 3))), 'tablets ×4/3');
@@ -161,14 +160,27 @@ const pqBe = inlineOf(slot({ ability: '고대활성', item: '부스트에너지'
 assert(pqBe.physBuffed === q(100 * Math.floor(120 * 1.3)), '고대활성 + 부스트에너지 인라인 적용: ' + JSON.stringify(pqBe));
 assert(tipSet(pqBe) === '고대활성||B|1.3|true|부스트에너지', 'tips 고대활성 + 부스트에너지: ' + tipSet(pqBe));
 assert(Array.isArray(inlineOf(pq([100, 200, 120, 60, 80, 70])).tips) && tipSet(inlineOf(pq([100, 200, 120, 60, 80, 70]))) === '', 'tips 고대활성 공격 최고 = 없음');
-// 열매 4종 (사용자 결정 2026-12-11): 인라인 제외 (on false), 복사 버프엔 그대로.
-const ganlon = inlineOf(slot(Object.assign({ item: '용아열매' }, base)));
-assert(ganlon.physBuffed === ganlon.physBase, '용아열매 인라인 제외: ' + JSON.stringify(ganlon));
-assert(tipSet(ganlon) === '용아열매|pinch4|B|1.5|false', 'tips 용아열매: ' + tipSet(ganlon));
-assert(bulkOf(slot(Object.assign({ item: '용아열매' }, base))).physBuffed === q(100 * 120), '용아열매 복사 ×1.5');
-assert(tipSet(inlineOf(slot(Object.assign({ item: '규살열매' }, base)))) === '규살열매|pinch4|D|1.5|false', 'tips 규살열매');
-assert(tipSet(inlineOf(slot(Object.assign({ item: '악키열매' }, base)))) === '악키열매|hitPhys|B|1.5|false', 'tips 악키열매');
-assert(tipSet(inlineOf(slot(Object.assign({ item: '타라프열매' }, base)))) === '타라프열매|hitSpec|D|1.5|false', 'tips 타라프열매');
+// 2026-12-11 감사 (사용자 결정): 용아/규살/악키/타라프열매는 규칙째 뺌, 자뭉열매 = HP 회복 → 양내구 최종 ×1.25 조건부.
+const noBerry = bulkOf(slot(Object.assign({ item: '악키열매' }, base)));
+assert(noBerry.physBuffed === noBerry.physBase && (noBerry.tips || []).length === 0, '악키열매 규칙 없음: ' + JSON.stringify(noBerry));
+const sitrusInl = inlineOf(slot(Object.assign({ item: '자뭉열매' }, base)));
+assert(sitrusInl.physBuffed === sitrusInl.physBase && tipSet(sitrusInl) === '자뭉열매|halfHpHeal|BD|1.25|false', '자뭉열매 인라인: ' + tipSet(sitrusInl));
+const sitrusCp = bulkOf(slot(Object.assign({ item: '자뭉열매' }, base)));
+assert(sitrusCp.physBuffed === q(100 * 80 * 1.25) && sitrusCp.specBuffed === q(100 * 80 * 1.25), '자뭉열매 복사 ×1.25: ' + JSON.stringify(sitrusCp));
+// 조건부 특성 (인라인 제외, 복사 버프엔 그대로)
+[['위협', '위협|foeAtkDown|B|1.5|false', q(100 * 80 * 1.5)], ['복슬복슬', '복슬복슬|contactHalf|B|2|false', q(100 * 80 * 2)],
+ ['꾸덕꾸덕굳기', '꾸덕꾸덕굳기|hitWater|B|2|false', q(100 * 160)], ['풀모피', '풀모피|fieldGrassy|B|1.5|false', q(100 * 120)],
+ ['불굴의방패', '불굴의방패|gem|B|1.5|false', q(100 * 120)]].forEach(([ab, tip, cp]) => {
+  const inl = inlineOf(slot(Object.assign({ ability: ab }, base)));
+  assert(inl.physBuffed === inl.physBase && tipSet(inl) === tip, ab + ' 인라인: ' + tipSet(inl) + ' ' + JSON.stringify(inl));
+  assert(bulkOf(slot(Object.assign({ ability: ab }, base))).physBuffed === cp, ab + ' 복사 버프');
+});
+assert(tipSet(inlineOf(ag)) === '파동의방호|contactHalf|B|2|false', 'tips 파동의방호 = 접촉기 반감');
+assert(tipSet(inlineOf(slot(Object.assign({ ability: '재앙의목간' }, base)))) === '재앙의목간|foeAtkDown|B|1.33|true'.replace('1.33', String(4 / 3)), 'tips 재앙의목간');
+assert(tipSet(inlineOf(slot(Object.assign({ item: '그래스시드' }, base)))) === '그래스시드|fieldGrassy|B|1.5|true', 'tips 그래스시드');
+// 서투름: 도구 배율 없이, 말풍선은 도구 줄 대신 서투름 줄
+const klutz = inlineOf(slot(Object.assign({ ability: '서투름', item: '돌격조끼' }, base)));
+assert(klutz.specBuffed === klutz.specBase && tipSet(klutz) === '서투름|klutz|D|1|true|돌격조끼', '서투름 + 돌격조끼: ' + tipSet(klutz));
 
 // 초상투영 = 종명으로 폼 판정 (SW 통째 — 샘플 이름 "주춧돌 카운터" 인 우물 오거폰이 방어 ×1.5 로 속지 않게).
 (async () => {
