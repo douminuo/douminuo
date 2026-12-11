@@ -233,6 +233,7 @@ const TOKEN_BASELINE = {
   '--nuo-tip-bg': '#333',                  // 말풍선 (teamCopyIcons·sampleCard·matchup)
   '--nuo-tip-text': '#fff',
   '--nuo-tip-muted': '#bdbdbd',            // teamBuilderInlineAnnot 카드 말풍선 회색 (시안 확정)
+  '--nuo-tip-line': 'rgba(255, 255, 255, 0.18)', // teamBuilderInlineAnnot 카드 말풍선 묶음 구분선
   '--nuo-hl-ring': '#333',                 // matchup .chip.hl
   '--nuo-on-fill': '#fff',                 // 분홍·금색·초록·회색 채움 위 흰 글자
   '--nuo-def': '#8FC31F',                  // sampleCard .side.def (사이트 계산 결과창 수비측)

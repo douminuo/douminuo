@@ -72,6 +72,12 @@ Shows Power after each of your Pokémon's moves, and physical and special bulk i
 - **Power (결정력)** is a measure of offensive strength common in the Korean community. It's roughly the attacking stat × move base power × STAB × item and Ability modifiers. When a modifier only applies under a condition (weather, terrain, low HP and so on), you see both values as `(base->boosted)`.
 - **Bulk (내구력)** is HP × Defense for physical bulk and HP × Sp. Def for special bulk, with item and Ability modifiers. It's shown as `physical/special`.
 
+Hover a Power or bulk number to see the Ability and item effects behind it.
+
+**Reading the tooltip**
+1. **Power**: **기본** (base) shows effects that apply in most situations, and **조건부** (conditional) shows effects that come with conditions or limits.
+2. **Bulk**: **계산 반영** (applied) shows effects that apply in most situations, and **계산 미반영(조건부)** (not applied, conditional) shows effects that come with conditions or limits.
+
 ### Saving and loading sets and teams
 
 <img src="assets/readme/04-box.webp" alt="Box" style="max-width: 100%; height: auto;" />

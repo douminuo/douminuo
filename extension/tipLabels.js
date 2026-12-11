@@ -22,7 +22,7 @@
     // 2026-12-11 감사로 추가 (사용자 확정 문구)
     foeAtkDown: '상대 공격 하락', foeSpaDown: '상대 특공 하락', contactHalf: '접촉기 반감', hitWater: '물 기술 피격 시',
     halfHpSpa: '체력 절반 이하 특공', dlAtk: '상대 방어가 낮을 때 공격', dlSpa: '상대 특방이 낮을 때 특공',
-    seedSower: '피격 시 그래스필드', onceAtk: '일회성 공격', wpHit: '약점 피격 후', halfHpHeal: '체력 절반 이하 회복'
+    seedSower: '피격 시 그래스필드', onceAtk: '일회성 공격', wpHit: '약점 피격 후', halfHpHeal: '체력 1/4 회복'
   };
   /** 서투름 줄: 회색 = "[도구] 미반영" + 쪽 (p = 도구 이름). */
   var KLUTZ = { klutz: '', klutzAtk: ' 공격', klutzSpa: ' 특공' };

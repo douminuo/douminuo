@@ -86,7 +86,8 @@
       // 미반영 묶음 제목 오른쪽 = 조건부까지 넣은 최종 내구력. 제목 줄 글자(10px, 회색)를 따르고 굵기만 400 (사용자 2026-12-11).
       '.nuo-fmt-tb-tip-v{font-weight:400;font-variant-numeric:tabular-nums;}' +
       '.nuo-fmt-tb-tip-h+.nuo-fmt-tb-tip-r{margin-top:1px;}' +
-      '.nuo-fmt-tb-tip-r+.nuo-fmt-tb-tip-h{margin-top:4px;}' +
+      // 묶음 사이 가로선 (2026-12-11 사용자) — 선 위아래 간격을 같게
+      '.nuo-fmt-tb-tip-r+.nuo-fmt-tb-tip-h{margin-top:4px;padding-top:4px;border-top:1px solid var(--nuo-tip-line);}' +
       '.nuo-fmt-tb-tip-r{display:flex;gap:12px;justify-content:space-between;}' +
       '.nuo-fmt-tb-tip-c{color:var(--nuo-tip-muted);}';
     document.head.appendChild(st);
