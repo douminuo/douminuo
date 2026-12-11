@@ -64,7 +64,7 @@ body.embed .popup-head { padding-right: 40px; } /* 바깥 모달 X 자리 (prefs
   padding: 1px 8px;
   border: 1px solid var(--nuo-border);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--nuo-text-muted);
   text-decoration: none;
   font-variant-numeric: tabular-nums;

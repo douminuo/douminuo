@@ -53,6 +53,8 @@
       var ver = mf && mf.version ? String(mf.version) : '';
       if (ver) {
         popupVersionEl.textContent = 'v' + ver;
+        // 접근 이름 = 보이는 글자로 시작 (음성 조작 "v2.1.0 클릭" — WCAG 2.5.3, 2026-12-10 디자인 리뷰)
+        popupVersionEl.setAttribute('aria-label', 'v' + ver + ' 변경 내역 (새 탭)');
       } else {
         popupVersionEl.style.display = 'none';
       }
