@@ -102,7 +102,7 @@
         // 숨긴 칸 = 테두리만 남김 (격자가 끊기지 않게 — 리뷰 #4, 사용자 2026-11-19)
         if (legal && !legal.length) { h += '<td class="gap' + (a === b ? ' d' : '') + '"></td>'; k++; return; }
         // 말풍선은 aria-hidden 이라 도감 말풍선(출전 가능 포켓몬)도 칸 이름에 넣음 (리뷰 #2, 사용자 2026-11-19)
-        var label = TM.TYPE_KO[a] + (a === b ? '' : '·' + TM.TYPE_KO[b]) + ' ' + c.hits.length + '마리' +
+        var label = TM.TYPE_KO[a] + (a === b ? '' : '/' + TM.TYPE_KO[b]) + ' ' + c.hits.length + '마리' +
           (c.hits.length ? ': ' + c.hits.map(function (x) { return cols[x.col].name; }).join(', ') : '') +
           (legal ? '. 출전 가능 ' + legal.length + '종: ' + legal.map(function (p) { return p.kr; }).join(', ') : '');
         h += '<td class="' + covLv(c.hits.length) + (a === b ? ' d' : '') + '" data-k="' + k + '" tabindex="' + (first ? 0 : -1) + '" aria-label="' + esc(label) + '">' + c.hits.length + '</td>';
@@ -117,7 +117,7 @@
     var title = String((g.NUO_REGULATION_SPEED && g.NUO_REGULATION_SPEED.meta && g.NUO_REGULATION_SPEED.meta.title) || '');
     var end = title.indexOf('」');
     if (dex) {
-      h += '<p class="reg">' + (end > 0 ? esc(title.slice(0, end + 1)) + ' 출전 가능 포켓몬 기준 · ' : '') + '셀을 클릭하여 표시 전환</p>';
+      h += '<p class="reg">' + (end > 0 ? '<span>' + esc(title.slice(0, end + 1)) + ' 출전 가능 포켓몬 기준 </span><span class="sep" aria-hidden="true"></span>' : '') + '<span>셀을 클릭하여 표시 전환</span></p>';
     }
     return h;
   }

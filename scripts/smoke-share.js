@@ -12,8 +12,8 @@ const { loadSW, F } = require('./lib/swHarness');
 
 const EXT = path.join(__dirname, '..', 'extension');
 const ORIGIN = 'https://smartnuo.com';
-const SLOT_FAIL = '샘플 URL을 서버에 등록하지 못했습니다. 로그인·네트워크를 확인하세요.';
-const PARTY_FAIL = '파티 URL을 서버에 등록하지 못했습니다. 로그인·네트워크를 확인하세요.';
+const SLOT_FAIL = '샘플 URL을 서버에 등록하지 못했습니다. 로그인 또는 네트워크를 확인하세요.';
+const PARTY_FAIL = '파티 URL을 서버에 등록하지 못했습니다. 로그인 또는 네트워크를 확인하세요.';
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg);

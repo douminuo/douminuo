@@ -50,7 +50,7 @@ assert.strictEqual(line({}, {}, { attacker: HARDY }).split(' → ')[0], '무보�
 // 랭크 앞, 날씨·필드 끝, 특성
 assert.strictEqual(
   line({ rank: 1, sp: 32, abilityKo: '모래헤치기', weatherKo: '모래바람', fieldKo: '그래스필드' }, { rank: -1 }),
-  '+1 A32 모래헤치기 한카리아스 지진 → -1 무보정 한카리아스: 90~106 (49.2~57.9%) 난수 2타 (96.5%) (모래바람·그래스필드)'
+  '+1 A32 모래헤치기 한카리아스 지진 → -1 무보정 한카리아스: 90~106 (49.2~57.9%) 난수 2타 (96.5%) (모래바람, 그래스필드)'
 );
 // 숫자 칸이 문자열이어도
 assert.strictEqual(line({ sp: '32', pers: '1.1' }, { hpSp: '0' }).split(' → ')[0], '고집 A32 한카리아스 지진');

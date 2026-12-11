@@ -373,13 +373,13 @@ importScripts('showdownImport.js');
    * classifyShareGetResponse (사용자 결정으로 유지) 가 던지는 코드.
    */
   var SHARE_ERR_MSG = {
-    share_not_found: '공유를 불러오지 못했습니다. URL·로그인·네트워크를 확인하세요.',
-    empty_response: '공유를 불러오지 못했습니다. URL·로그인·네트워크를 확인하세요.',
+    share_not_found: '공유를 불러오지 못했습니다. URL, 로그인, 네트워크를 확인하세요.',
+    empty_response: '공유를 불러오지 못했습니다. URL, 로그인, 네트워크를 확인하세요.',
     unknown_share_shape: '지원하지 않는 공유 형식입니다.',
     empty_party: '비어 있는 파티입니다. 포켓몬을 넣은 뒤 다시 시도하세요.',
     team_slots_unavailable: '팀 슬롯(6칸)을 읽지 못했습니다. 페이지를 새로고침한 뒤 다시 시도하세요.',
-    slot_share_failed: '샘플 URL을 서버에 등록하지 못했습니다. 로그인·네트워크를 확인하세요.',
-    party_share_failed: '파티 URL을 서버에 등록하지 못했습니다. 로그인·네트워크를 확인하세요.',
+    slot_share_failed: '샘플 URL을 서버에 등록하지 못했습니다. 로그인 또는 네트워크를 확인하세요.',
+    party_share_failed: '파티 URL을 서버에 등록하지 못했습니다. 로그인 또는 네트워크를 확인하세요.',
   };
 
   function mapShareError(err) {

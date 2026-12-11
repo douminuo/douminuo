@@ -105,7 +105,7 @@
     find: findCenterColumn,
     build: function (root) {
       root.innerHTML = '<style>:host{all:initial;display:block}\n' + css + '</style>' +
-        '<button type="button" class="entry" data-a="box" aria-label="박스 — 저장한 샘플·파티">박스</button>' +
+        '<button type="button" class="entry" data-a="box" aria-label="박스, 저장한 샘플과 파티">박스</button>' +
         '<button type="button" class="entry" data-a="matchup" aria-label="상성 — 파티 방어 상성표">상성</button>';
       root.querySelector('[data-a="box"]').addEventListener('click', function () {
         var h = globalThis.nuoBoxHandlers || {};

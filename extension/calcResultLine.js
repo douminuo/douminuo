@@ -68,7 +68,7 @@
     var verdict = String(dmg[2] || '').trim();
     if (verdict) out += ' ' + verdict;
     var cond = [att.weatherKo, att.fieldKo].filter(function (s) { return !!s; });
-    if (cond.length) out += ' (' + cond.join('·') + ')';
+    if (cond.length) out += ' (' + cond.join(', ') + ')';
     return out;
   }
 
