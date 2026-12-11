@@ -137,6 +137,39 @@ assert(dg.physBuffed === Math.floor(((131 - 16) * 100) / 0.411) && dg.specBuffed
 const dgInline = inlineOf(dgSlot);
 assert(dgInline.physBuffed === dgInline.physBase, '탈 인라인 제외: ' + JSON.stringify(dgInline));
 
+// 말풍선용 항목 기록 (tips) — n|t|side|m|on 집합 (+ p)
+const tipSet = (c) => (c.tips || []).map((e) => [e.n, e.t, e.side, e.m, e.on].join('|') + (e.p ? '|' + e.p : '')).sort().join(',');
+assert(tipSet(inlineOf(r97({ ability: '멀티스케일' }))) === '멀티스케일|fullHp|BD|2|false', 'tips 멀티스케일: ' + tipSet(inlineOf(r97({ ability: '멀티스케일' }))));
+assert(tipSet(bulkOf(r97({ ability: '멀티스케일' }))) === '멀티스케일|fullHp|BD|2|true', 'tips 멀티스케일 복사 on');
+assert(tipSet(inlineOf(slot(Object.assign({ item: '돌격조끼' }, base)))) === '돌격조끼||D|1.5|true', 'tips 조끼');
+assert(tipSet(inlineOf(sand, ['rock'])) === '모래날림|sand|D|1.5|true', 'tips 모래날림');
+assert(Array.isArray(inlineOf(sand, ['dark']).tips) && tipSet(inlineOf(sand, ['dark'])) === '', 'tips 모래날림 타입 불일치 = 없음');
+assert(tipSet(inlineOf(slot(Object.assign({ ability: '눈퍼뜨리기' }, base)), ['ice'])) === '눈퍼뜨리기|snow|B|1.5|true', 'tips 눈퍼뜨리기');
+assert(tipSet(inlineOf(slot(Object.assign({ ability: '초상투영', species: '오거폰 (주춧돌의가면)' }, base)))) === '초상투영||B|1.5|true', 'tips 초상투영 주춧돌');
+assert(tipSet(marvelBare) === '이상한비늘|status|B|1.5|false', 'tips 이상한비늘: ' + tipSet(marvelBare));
+assert(tipSet(marvelOrb) === '이상한비늘|status|B|1.5|true|맹독구슬', 'tips 이상한비늘 + 구슬: ' + tipSet(marvelOrb));
+assert(tipSet(dgInline) === '탈|disguise|BD|0.875|false', 'tips 탈: ' + tipSet(dgInline));
+const pq = (reals) => slot({ ability: '고대활성', reals });
+// 고대활성/쿼크차지 (사용자 결정 2026-12-11): 부스트에너지 없으면 인라인 제외 (on false), 복사 버프엔 그대로. 있으면 늘 적용.
+const pqDef = [100, 50, 120, 60, 80, 70];
+const pqInl = inlineOf(pq(pqDef));
+assert(pqInl.physBuffed === pqInl.physBase, '고대활성 인라인 = 부스트에너지 없으면 제외: ' + JSON.stringify(pqInl));
+assert(tipSet(pqInl) === '고대활성|sun|B|1.3|false', 'tips 고대활성 방어 최고: ' + tipSet(pqInl));
+assert(bulkOf(pq(pqDef)).physBuffed === q(100 * Math.floor(120 * 1.3)), '고대활성 복사 버프 = 그대로');
+assert(tipSet(inlineOf(slot({ ability: '쿼크차지', reals: pqDef }))) === '쿼크차지|fieldElectric|B|1.3|false', 'tips 쿼크차지');
+const pqBe = inlineOf(slot({ ability: '고대활성', item: '부스트에너지', reals: pqDef }));
+assert(pqBe.physBuffed === q(100 * Math.floor(120 * 1.3)), '고대활성 + 부스트에너지 인라인 적용: ' + JSON.stringify(pqBe));
+assert(tipSet(pqBe) === '고대활성||B|1.3|true|부스트에너지', 'tips 고대활성 + 부스트에너지: ' + tipSet(pqBe));
+assert(Array.isArray(inlineOf(pq([100, 200, 120, 60, 80, 70])).tips) && tipSet(inlineOf(pq([100, 200, 120, 60, 80, 70]))) === '', 'tips 고대활성 공격 최고 = 없음');
+// 열매 4종 (사용자 결정 2026-12-11): 인라인 제외 (on false), 복사 버프엔 그대로.
+const ganlon = inlineOf(slot(Object.assign({ item: '용아열매' }, base)));
+assert(ganlon.physBuffed === ganlon.physBase, '용아열매 인라인 제외: ' + JSON.stringify(ganlon));
+assert(tipSet(ganlon) === '용아열매|pinch4|B|1.5|false', 'tips 용아열매: ' + tipSet(ganlon));
+assert(bulkOf(slot(Object.assign({ item: '용아열매' }, base))).physBuffed === q(100 * 120), '용아열매 복사 ×1.5');
+assert(tipSet(inlineOf(slot(Object.assign({ item: '규살열매' }, base)))) === '규살열매|pinch4|D|1.5|false', 'tips 규살열매');
+assert(tipSet(inlineOf(slot(Object.assign({ item: '악키열매' }, base)))) === '악키열매|hitPhys|B|1.5|false', 'tips 악키열매');
+assert(tipSet(inlineOf(slot(Object.assign({ item: '타라프열매' }, base)))) === '타라프열매|hitSpec|D|1.5|false', 'tips 타라프열매');
+
 // 초상투영 = 종명으로 폼 판정 (SW 통째 — 샘플 이름 "주춧돌 카운터" 인 우물 오거폰이 방어 ×1.5 로 속지 않게).
 (async () => {
   const { loadSW, F } = require('./lib/swHarness');

@@ -232,6 +232,7 @@ const TOKEN_BASELINE = {
   '--nuo-party-tint': 'rgba(255, 255, 255, 0.28)', // teamBuilderFill PARTY_TINT
   '--nuo-tip-bg': '#333',                  // 말풍선 (teamCopyIcons·sampleCard·matchup)
   '--nuo-tip-text': '#fff',
+  '--nuo-tip-muted': '#bdbdbd',            // teamBuilderInlineAnnot 카드 말풍선 회색 (시안 확정)
   '--nuo-hl-ring': '#333',                 // matchup .chip.hl
   '--nuo-on-fill': '#fff',                 // 분홍·금색·초록·회색 채움 위 흰 글자
   '--nuo-def': '#8FC31F',                  // sampleCard .side.def (사이트 계산 결과창 수비측)
@@ -262,7 +263,7 @@ const TOKEN_DARK = {
   '--nuo-text-2': D5.text2, '--nuo-text-slate': D5.text2, '--nuo-text-faint': D5.textMuted,
   '--nuo-placeholder': D5.textDisabled, '--nuo-icon': D5.textMuted, '--nuo-divider': D5.borderStrong,
   '--nuo-grid': D5.border, '--nuo-grid-head': D5.surface3, '--nuo-btn-ghost': D5.surface3,
-  '--nuo-slot-tint': D5.borderStrong, '--nuo-party-tint': 'rgba(255, 255, 255, 0.2)', '--nuo-tip-bg': D5.borderStrong, '--nuo-tip-text': D5.text, '--nuo-hl-ring': D5.text,
+  '--nuo-slot-tint': D5.borderStrong, '--nuo-party-tint': 'rgba(255, 255, 255, 0.2)', '--nuo-tip-bg': D5.borderStrong, '--nuo-tip-text': D5.text, '--nuo-tip-muted': D5.text2, '--nuo-hl-ring': D5.text,
   '--nuo-dialog-border': D5.surface3, '--nuo-mu-immune-bg': D5.surface3, '--nuo-mu-total': D5.textDisabled,
 };
 const MS = P.MATCHUP_SCALE;
@@ -286,6 +287,9 @@ const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     if (i > 1) assert(lum(darkFg[i - 1]) > lum(darkFg[i - 2]), k + i + ' 다크 글자가 아래 단계보다 밝음');
   }
 });
+// 말풍선 회색 = tip 바탕 위 4.5 이상 (라이트·다크)
+assert(contrast(TOKEN_BASELINE['--nuo-tip-muted'], TOKEN_BASELINE['--nuo-tip-bg']) >= 4.5, '라이트 tip-muted 대비 4.5');
+assert(contrast(TOKEN_DARK['--nuo-tip-muted'], TOKEN_DARK['--nuo-tip-bg']) >= 4.5, '다크 tip-muted 대비 4.5');
 
 // 남은 고정 hex = 허용 목록(KEEP + 타입 색 표 + nuoTokens 의 --nuo-* 정의부)만. 주석은 뺌.
 const UI_FILES = ['styles/nuoTokens.js', 'styles/calcPartyRow.js', 'styles/teamCopyIcons.js', 'styles/speedPanel.js',

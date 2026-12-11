@@ -24,6 +24,10 @@
 
   var TB_INLINE_STYLE_ID = 'nuo-fmt-tb-inline-annot-style';
   var LOCAL_TB_INLINE = 'nuo_fmt_tbInlineEnabled';
+  // 결정력/내구력 숫자 hover 말풍선. tip 데이터는 설정과 무관하게 늘 붙이고 hover 시점에 이 값을 봄 → 다시 켜면 다시 그리지 않아도 동작.
+  var LOCAL_TB_INLINE_TIP = 'nuo_fmt_tbInlineTipEnabled';
+  var tbInlineTipEnabled = true;
+  var tbTipEl = null;
   var tbInlineGen = 0;
   var tbInlineTimer = null;
   var tbInlineMo = null;
@@ -43,13 +47,16 @@
 
   function refreshTbInlineOpt(done) {
     chrome.storage.local.get(
-      [LOCAL_TB_INLINE],
+      [LOCAL_TB_INLINE, LOCAL_TB_INLINE_TIP],
       function (got) {
         if (chrome.runtime.lastError) {
           tbInlineEnabled = true;
+          tbInlineTipEnabled = true;
         } else {
           tbInlineEnabled = got[LOCAL_TB_INLINE] !== false;
+          tbInlineTipEnabled = got[LOCAL_TB_INLINE_TIP] !== false;
         }
+        if (!tbInlineTipEnabled) hideTbTip();
         if (typeof done === 'function') done();
       }
     );
@@ -61,21 +68,111 @@
     st.id = TB_INLINE_STYLE_ID;
     // 글자색 #434343(--nuo-text-2) = 같은 카드의 사이트 보조 글자(성격·도구) 실측 (2026-10-29). 옛 #888 은 타입 배경 위 대비 2.1~3.0.
     // 문서 <style> 이라 Shadow 의 :host 토큰이 없음 → 우리 두 클래스에 토큰을 직접 정의, 다크는 html 속성 아래 (스펙 §6.5).
-    var ANN = '.nuo-fmt-tb-ann,.nuo-fmt-tb-bulk-corner';
-    var DARK_ANN = 'html[data-nuo-theme="dark"] .nuo-fmt-tb-ann,html[data-nuo-theme="dark"] .nuo-fmt-tb-bulk-corner';
+    var ANN = '.nuo-fmt-tb-ann,.nuo-fmt-tb-bulk-corner,.nuo-fmt-tb-tip';
+    var DARK_ANN = 'html[data-nuo-theme="dark"] .nuo-fmt-tb-ann,html[data-nuo-theme="dark"] .nuo-fmt-tb-bulk-corner,html[data-nuo-theme="dark"] .nuo-fmt-tb-tip';
     st.textContent =
       ANN + '{' + (globalThis.nuoTokensDecl || '') + '}' +
       (globalThis.nuoTokensDarkDecl ? DARK_ANN + '{' + globalThis.nuoTokensDarkDecl + '}' : '') +
       '.nuo-fmt-tb-ann{font-size:9px;font-weight:400;color:var(--nuo-text-2);display:inline;}' +
-      '.nuo-fmt-tb-ann-num{white-space:nowrap;}' +
+      // cursor:default = 말풍선 숫자에 글자 I빔 대신 화살표 (밑줄/help 는 사이트 카드에서 튀어서 안 씀, 2026-12-11 디자인 리뷰)
+      '.nuo-fmt-tb-ann-num{white-space:nowrap;cursor:default;}' +
       // 두 줄로 꺾인 기술만: 사이트 행 높이(18.75px) 고정이라 줄간격 압축 + 결정력 글씨 축소로 옆 줄 겹침 방지
       '[data-nuo-tb-wrap]{line-height:10px !important;}' +
       '[data-nuo-tb-wrap] .nuo-fmt-tb-ann{display:block;font-size:8px;line-height:9px;}' +
-      '.nuo-fmt-tb-bulk-corner{position:absolute;top:8px;right:10px;font-size:9px;font-weight:400;color:var(--nuo-text-2);line-height:1.2;text-align:right;white-space:nowrap;pointer-events:none;z-index:4;}';
+      '.nuo-fmt-tb-bulk-corner{position:absolute;top:8px;right:10px;font-size:9px;font-weight:400;color:var(--nuo-text-2);line-height:1.2;text-align:right;white-space:nowrap;z-index:4;cursor:default;}' +
+      // 말풍선 (시안 2026-12-11 확정 값). 굵기/줄높이/정렬을 박아 body 상속과 무관하게.
+      '.nuo-fmt-tb-tip{position:fixed;z-index:2147483647;pointer-events:none;display:none;box-sizing:border-box;margin:0;padding:6px 8px;border-radius:4px;background:var(--nuo-tip-bg);color:var(--nuo-tip-text);font:400 11px/1.5 var(--nuo-font);letter-spacing:normal;text-align:left;white-space:nowrap;}' +
+      '.nuo-fmt-tb-tip-h{font-size:10px;font-weight:500;color:var(--nuo-tip-muted);}' +
+      '.nuo-fmt-tb-tip-h+.nuo-fmt-tb-tip-r{margin-top:1px;}' +
+      '.nuo-fmt-tb-tip-r+.nuo-fmt-tb-tip-h{margin-top:4px;}' +
+      '.nuo-fmt-tb-tip-r{display:flex;gap:12px;justify-content:space-between;}' +
+      '.nuo-fmt-tb-tip-c{color:var(--nuo-tip-muted);}';
     document.head.appendChild(st);
   }
 
+  function hideTbTip() {
+    if (tbTipEl) tbTipEl.style.display = 'none';
+  }
+
+  /**
+   * hover 한 숫자 요소(el.__nuoTip 붙은 것) 위/아래에 말풍선. 결정력 = 위 가운데, 내구력 = 아래 오른쪽 끝 맞춤.
+   * 응답 문자열은 textContent 로만 넣음.
+   */
+  function showTbTip(el) {
+    var tip = el.__nuoTip;
+    if (!tip || !tip.length) return;
+    if (!tbTipEl || !tbTipEl.isConnected) {
+      tbTipEl = document.createElement('div');
+      tbTipEl.className = 'nuo-fmt-tb-tip';
+      tbTipEl.setAttribute('role', 'tooltip');
+      document.body.appendChild(tbTipEl);
+    }
+    var box = tbTipEl;
+    box.textContent = '';
+    tip.forEach(function (grp) {
+      var h = document.createElement('div');
+      h.className = 'nuo-fmt-tb-tip-h';
+      h.textContent = grp.h;
+      box.appendChild(h);
+      (grp.rows || []).forEach(function (row) {
+        var r = document.createElement('div');
+        r.className = 'nuo-fmt-tb-tip-r';
+        var left = document.createElement('span');
+        left.textContent = row.n;
+        if (row.c) {
+          var c = document.createElement('span');
+          c.className = 'nuo-fmt-tb-tip-c';
+          c.textContent = row.c;
+          left.appendChild(document.createTextNode(' '));
+          left.appendChild(c);
+        }
+        var m = document.createElement('span');
+        m.textContent = row.m;
+        r.appendChild(left);
+        r.appendChild(m);
+        box.appendChild(r);
+      });
+    });
+    box.style.display = 'block';
+    var rect = el.getBoundingClientRect();
+    var w = box.offsetWidth;
+    var isBulk = el.classList.contains('nuo-fmt-tb-bulk-corner');
+    // 내구력은 카드 맨 위라 위로 띄우면 슬롯 머리 줄을 가림 → 아래.
+    var x = isBulk ? rect.right - w : rect.left + rect.width / 2 - w / 2;
+    var y = isBulk ? rect.bottom + 4 : rect.top - 4 - box.offsetHeight;
+    // 가로 clamp — clientWidth 는 세로 스크롤바를 뺀 폭이라 스크롤바 밑으로 안 들어감.
+    var vw = document.documentElement.clientWidth || window.innerWidth;
+    x = Math.max(4, Math.min(x, vw - w - 4));
+    // 세로는 잘릴 때만 반대쪽으로 뒤집음 (카드가 창 맨 위/아래에 걸린 경우).
+    var vh = document.documentElement.clientHeight || window.innerHeight;
+    if (y < 4) y = rect.bottom + 4;
+    else if (y + box.offsetHeight > vh - 4) y = rect.top - 4 - box.offsetHeight;
+    box.style.left = Math.round(x) + 'px';
+    box.style.top = Math.round(y) + 'px';
+  }
+
+  // shortcut: 키보드/터치 미지원 — 숫자가 사이트 카드 글자라 포커스 불가, 팀빌더 PC 전용. 필요해지면 숫자에 tabindex + focus 위임.
+  function wireTbTipHover() {
+    document.addEventListener('mouseover', function (e) {
+      var t = e.target;
+      if (!t || !t.__nuoTip) return;
+      if (!tbInlineTipEnabled || !tbInlineEnabled) return;
+      showTbTip(t);
+    });
+    document.addEventListener('mouseout', function (e) {
+      if (e.target && e.target.__nuoTip) hideTbTip();
+    });
+    // 말풍선은 position:fixed 라 스크롤하면 숫자와 어긋남 → 숨김.
+    window.addEventListener('scroll', hideTbTip, { capture: true, passive: true });
+    // Esc = 포인터를 안 움직이고 닫기 (말풍선이 카드 머리 줄을 덮을 때, WCAG 1.4.13).
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') hideTbTip();
+    });
+  }
+
   function clearTbInlineAnnotations() {
+    // 숫자 요소가 바뀌면 mouseout 이 안 올 수 있음 → 떠 있던 말풍선을 같이 숨김 (atomic swap, 라우트 이탈).
+    hideTbTip();
     document.querySelectorAll('[data-nuo-tb-ann="1"]').forEach(function (n) {
       try {
         if (n.parentNode) n.parentNode.removeChild(n);
@@ -211,7 +308,7 @@
     });
   }
 
-  function applyMovePowerSuffixes(cardRoot, moveNames, suff) {
+  function applyMovePowerSuffixes(cardRoot, moveNames, suff, tips) {
     if (!Array.isArray(suff)) return;
     var hosts = mapMoveNamesToHostsInCard(cardRoot, moveNames);
     var added = [];
@@ -238,6 +335,7 @@
       var inner = document.createElement('span');
       inner.className = 'nuo-fmt-tb-ann-num';
       inner.textContent = suf;
+      if (tips && tips[mi]) inner.__nuoTip = tips[mi];
       span.appendChild(document.createTextNode(' '));
       span.appendChild(inner);
       el.appendChild(span);
@@ -254,7 +352,7 @@
   }
 
   /** 물리내구/특수내구 최종값만 `숫자/숫자`, 슬롯 카드 우상단 */
-  function applyBulkCorner(cardRoot, bulkCompact) {
+  function applyBulkCorner(cardRoot, bulkCompact, tip) {
     if (!bulkCompact || !String(bulkCompact).trim()) return;
     try {
       var cs = window.getComputedStyle(cardRoot);
@@ -267,6 +365,8 @@
     div.className = 'nuo-fmt-tb-bulk-corner';
     div.setAttribute('data-nuo-tb-ann', '1');
     div.textContent = String(bulkCompact).trim();
+    // hover 를 받게 pointer-events 를 켰음 — absolute + nowrap 이라 글자 폭만 차지해 밑의 사이트 조작부 클릭은 그대로.
+    if (tip) div.__nuoTip = tip;
     cardRoot.appendChild(div);
   }
 
@@ -358,8 +458,8 @@
           var card = item.card;
           if (!card) return;
           if (tbInlineEnabled) {
-            applyMovePowerSuffixes(card, names, item.ann.movePowerSuffixes || []);
-            applyBulkCorner(card, item.ann.bulkCompact || '');
+            applyMovePowerSuffixes(card, names, item.ann.movePowerSuffixes || [], item.ann.moveTips || []);
+            applyBulkCorner(card, item.ann.bulkCompact || '', item.ann.bulkTip || null);
           }
         });
       })
@@ -413,6 +513,7 @@
     tbInlineAnnotInited = true;
 
     wireTbInlineObserverHandlers();
+    wireTbTipHover();
 
     refreshTbInlineOpt(function () {
       tbEnsureMutationObserver();
@@ -420,7 +521,7 @@
     });
 
     // F13: shared 헬퍼로 storage 변경 핸들러 보일러플레이트 통합.
-    var TB_INLINE_PREF_KEYS = [LOCAL_TB_INLINE];
+    var TB_INLINE_PREF_KEYS = [LOCAL_TB_INLINE, LOCAL_TB_INLINE_TIP];
     if (CS && CS.onLocalPrefChange) {
       CS.onLocalPrefChange(TB_INLINE_PREF_KEYS, function () {
         refreshTbInlineOpt(function () {

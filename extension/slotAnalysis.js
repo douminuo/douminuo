@@ -45,7 +45,8 @@
    * @param {{ names: object, types: string[], natureKoDoc?: object, natureStatMulDoc?: object }} docs
    * @returns {{ speciesKo: string, types: string[], itemRule: object|null, ability: ({slug: string, rule: object}|null),
    *   real: { H: number, A: number, B: number, C: number, D: number, S: number },
-   *   power: { atk: number|null, spa: number|null, def: number|null }, hasItem: boolean, status: ('burn'|'toxic'|null) }}
+   *   power: { atk: number|null, spa: number|null, def: number|null }, hasItem: boolean, status: ('burn'|'toxic'|null),
+   *   boosterEnergy: boolean }}
    *   real = 내구력용 (SL.stat, 없으면 0 · 실드폼 원본), power = 결정력용 (없으면 null · 공격·특공은 폼 보정 반영).
    */
   function buildContext(slot, docs) {
@@ -76,6 +77,8 @@
       real: real,
       power: power,
       status: heldStatus(itemRule, types, ability && ability.rule),
+      // 부스트에너지(activatesProtoQuark) = 고대활성/쿼크차지를 날씨/필드 없이 켬 → 결정력 base·인라인 내구력에도 (사용자 결정 2026-12-11).
+      boosterEnergy: !!(itemRule && itemRule.activatesProtoQuark),
     };
   }
 

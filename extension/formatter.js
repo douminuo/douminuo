@@ -114,24 +114,59 @@
       if (m.spd !== 1) dEff = Math.floor(dEff * m.spd);
     }
 
+    // 말풍선용 기록 (숫자 불변): 곱해진 항목 + 건너뛴 조건부 항목(on:false). on = 이 호출의 buffed 숫자에 들어갔는지.
+    // 배율이 1 이 아닌 쪽으로 side 를 정함 (둘 다면 BD). 같은 n+t+side+m 은 한 번만.
+    var tips = [];
+    function rec(n, t, mul, on, p, mOverride) {
+      var sd = mul.def !== 1 ? (mul.spd !== 1 ? 'BD' : 'B') : (mul.spd !== 1 ? 'D' : '');
+      if (!sd || !n) return;
+      var m = mOverride != null ? mOverride : (mul.def !== 1 ? mul.def : mul.spd);
+      var i;
+      for (i = 0; i < tips.length; i++) {
+        if (tips[i].n === n && tips[i].t === t && tips[i].side === sd && tips[i].m === m) return;
+      }
+      var e = { n: n, t: t, side: sd, m: m, on: !!on };
+      if (p) e.p = p;
+      tips.push(e);
+    }
+
     var abFound = c.ability;
     var arule = (abFound && abFound.rule) || {};
     if (abFound) {
       if (abFound.slug === 'embody-aspect' && arule.bulkEmbodyAspect) {
-        statMul(embodyBulkMulFromContext(c.speciesKo));
+        var em = embodyBulkMulFromContext(c.speciesKo);
+        statMul(em);
+        rec(arule.nameKo, '', em, true);
       } else if (arule.bulkHighestOfAtkFamily) {
-        statMul(protoQuarkBulkMul(realByLetter, arule));
-      } else if (!(excludeConditional && (arule.bulkConditional === true || (arule.bulkStatusConditional === true && !c.status)))) {
+        var pq = protoQuarkBulkMul(realByLetter, arule);
+        // 부스트에너지 없으면 쾌청/일렉트릭필드가 있어야 켜짐 → 인라인에선 제외, 복사 버프엔 그대로 (사용자 결정 2026-12-11).
+        // 부스트에너지 있으면 늘 적용 (태그 없음, p = 부스트에너지).
+        var pqSkip = excludeConditional && !c.boosterEnergy;
+        if (!pqSkip) statMul(pq);
+        if (c.boosterEnergy) rec(arule.nameKo, '', pq, true, c.itemRule.nameKo);
+        else rec(arule.nameKo, abFound.slug === 'quark-drive' ? 'fieldElectric' : 'sun', pq, !pqSkip);
+      } else {
         // F51: 풀체력 조건부 (bulkConditional) 는 인라인 컨텍스트(opts.excludeConditionalAbilities)에서 skip.
         // 이상한비늘(bulkStatusConditional)도 인라인에선 구슬로 상태이상이 확정일 때만 (사용자 결정 2026-12-11 — 사이트는 늘 ×1.5).
+        var skip = excludeConditional && (arule.bulkConditional === true || (arule.bulkStatusConditional === true && !c.status));
         var am = bulkMultipliersFromRule(arule);
-        // 탈(bulkHpLossFrac): 탈이 벗겨지면 최대 HP 1/8 잃음 → 남은 HP 로 (복사 버프 쪽만 — 사용자 결정 2026-10-24).
-        if (arule.bulkHpLossFrac) hEff = h - Math.floor(h * Number(arule.bulkHpLossFrac));
-        if (arule.bulkFinal) {
-          sDef = am.defM;
-          sSpd = am.spdM;
+        var aTag = arule.bulkHpLossFrac ? 'disguise' : arule.bulkConditional === true ? 'fullHp' : arule.bulkStatusConditional === true ? 'status' : '';
+        var aOrb = aTag === 'status' && c.status && c.itemRule ? c.itemRule.nameKo : '';
+        if (arule.bulkHpLossFrac) {
+          // 탈 = 양내구 ×(1 - 손실 비율). 말풍선만 이 값을 씀 (실제 계산은 HP 를 floor 로 깎음).
+          rec(arule.nameKo, aTag, { def: 0, spd: 0 }, !skip, '', 1 - Number(arule.bulkHpLossFrac));
         } else {
-          statMul({ def: am.defM, spd: am.spdM });
+          rec(arule.nameKo, aTag, { def: am.defM, spd: am.spdM }, !skip, aOrb);
+        }
+        if (!skip) {
+          // 탈(bulkHpLossFrac): 탈이 벗겨지면 최대 HP 1/8 잃음 → 남은 HP 로 (복사 버프 쪽만 — 사용자 결정 2026-10-24).
+          if (arule.bulkHpLossFrac) hEff = h - Math.floor(h * Number(arule.bulkHpLossFrac));
+          if (arule.bulkFinal) {
+            sDef = am.defM;
+            sSpd = am.spdM;
+          } else {
+            statMul({ def: am.defM, spd: am.spdM });
+          }
         }
       }
     }
@@ -139,15 +174,24 @@
     var itemRule = itemBulkRule(c.itemRule);
     if (itemRule) {
       var im = bulkMultipliersFromRule(itemRule);
-      statMul({ def: im.defM, spd: im.spdM });
+      // 열매 4종(bulkConditional) = 체력/피격 조건 → 인라인에선 제외, 복사 버프엔 그대로 (사용자 결정 2026-12-11). 시드는 필드 상정이라 늘 적용.
+      var iSkip = excludeConditional && itemRule.bulkConditional === true;
+      if (!iSkip) statMul({ def: im.defM, spd: im.spdM });
+      var iName = itemRule.nameKo;
+      var iTag = iName === '용아열매' || iName === '규살열매' ? 'pinch4' : iName === '악키열매' ? 'hitPhys' : iName === '타라프열매' ? 'hitSpec' : '';
+      rec(iName, iTag, { def: im.defM, spd: im.spdM }, !iSkip);
     }
 
-    if (abFound) statMul(weatherBulkMulSandSnowOnly(abFound.slug, c.types));
+    if (abFound) {
+      var wm = weatherBulkMulSandSnowOnly(abFound.slug, c.types);
+      statMul(wm);
+      rec(arule.nameKo, abFound.slug === 'sand-stream' ? 'sand' : 'snow', { def: wm.def, spd: wm.spd }, true);
+    }
 
     var physBuffed = Math.floor((hEff * bEff * sDef) / BULK_REAL_DIVISOR);
     var specBuffed = Math.floor((hEff * dEff * sSpd) / BULK_REAL_DIVISOR);
 
-    return { physBase: physBase, specBase: specBase, physBuffed: physBuffed, specBuffed: specBuffed };
+    return { physBase: physBase, specBase: specBase, physBuffed: physBuffed, specBuffed: specBuffed, tips: tips };
   }
 
   /**

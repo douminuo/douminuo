@@ -92,12 +92,12 @@ const hydro = cmp(
   ['water', 'dragon']
 );
 assert(hydro[0].base === 21240 && hydro[0].buffed === 31860, 'hydro steam sun (site 21240→31860): ' + JSON.stringify(hydro[0]));
-// 애크러뱃: 도구 없으면 위력 110 (파이어로 공격 133). 도구 있으면 55.
+// 애크러뱃: 도구 없으면 위력 110 (파이어로 공격 133). 도구 있으면 base 55, buffed 110 (도구를 잃은 뒤 — 사용자 결정 2026-12-11).
 const acroMv = { name: 'Acrobatics', power: '55', damage_class: 'physical', type: 'Flying' };
 const acro = cmp({ pokemon: { moves: [acroMv], stats: { attack: { real: 133 } } } }, ['fire', 'flying']);
 assert(acro[0].base === 21945 && acro[0].buffed === 21945, 'acrobatics no item (site 21945): ' + JSON.stringify(acro[0]));
 const acroItem = cmp({ pokemon: { moves: [acroMv], stats: { attack: { real: 133 } } }, equipment: { name: 'Charcoal' } }, ['fire', 'flying']);
-assert(acroItem[0].base === 10972, 'acrobatics with item (site 10972): ' + JSON.stringify(acroItem[0]));
+assert(acroItem[0].base === 10972 && acroItem[0].buffed === 21945, 'acrobatics with item (site 10972, buffed 110): ' + JSON.stringify(acroItem[0]));
 // 속임수: 상대 공격으로 계산 → 상대가 없는 결정력은 비움.
 const foul = cmp({ pokemon: { moves: [{ name: 'Foul Play', power: '95', damage_class: 'physical', type: 'Dark' }], stats: { attack: { real: 100 } } } }, ['dark']);
 assert(foul[0] === null, 'foul play power blank: ' + JSON.stringify(foul[0]));
@@ -512,5 +512,55 @@ eq(one6(bodySlam, zard, '근성', ['poison'], '맹독구슬'), 85 * 136, 85 * 20
 // 특상 = 등장 시 특공 +1 → 상시 특공 ×1.5 (사이트 목록엔 아직 없음, 사용자 결정 2026-12-01)
 const so = one6(tbolt, pz, '특상', ['normal']);
 assert(so.base === 90 * Math.floor(187 * 1.5) && so.buffed === so.base, '특상 = 상시 특공 ×1.5: ' + JSON.stringify(so));
+
+// 카드 말풍선 항목 (tips): 배율을 곱한 자리에서 기록 — base 에 곱해짐 = base, buffed 에만 = cond. 순서 무시, n|t|m 집합 비교.
+const tipKey = (arr) => (arr || []).map((e) => e.n + '|' + e.t + '|' + e.m).sort().join(',');
+const tipEq = (got, base, cond, msg) => {
+  assert(got && got.tips, msg + ': tips 없음 ' + JSON.stringify(got));
+  const gb = tipKey(got.tips.base), gc = tipKey(got.tips.cond);
+  assert(gb === tipKey(base.map((s) => ({ n: s[0], t: s[1], m: s[2] }))), msg + ' base: ' + gb);
+  assert(gc === tipKey(cond.map((s) => ({ n: s[0], t: s[1], m: s[2] }))), msg + ' cond: ' + gc);
+};
+const iceBeam = { name: 'ice-beam', power: '90', damage_class: 'special', type: 'Ice' };
+const hydroPump = { name: 'hydro-pump', power: '110', damage_class: 'special', type: 'Water' };
+const gren = cmp({ pokemon: { moves: [iceBeam, hydroPump], stats: stats100 }, ability: '변환자재', equipment: '생명의구슬' }, ['water', 'dark']);
+tipEq(gren[0], [['생명의구슬', '', 1.3]], [['변환자재', 'stab', 1.5]], '개굴닌자 냉동빔');
+tipEq(gren[1], [['생명의구슬', '', 1.3]], [], '개굴닌자 하이드로펌프 = 원래 자속');
+tipEq(one6(firePunch, zard, '', ['dragon', 'flying'], '구애머리띠'), [['구애머리띠', 'atk', 1.5]], [], '망나뇽 구애머리띠');
+tipEq(one6({ name: 'earthquake', power: '100', damage_class: 'physical', type: 'Ground' }, zard, '철주먹', ['ground']), [], [], '철주먹 지진');
+tipEq(one6(ft2, zard, '맹화', ['fire', 'flying']), [], [['맹화', 'pinch', 1.5]], '맹화 화염방사');
+tipEq(cmp({ pokemon: { moves: [weatherBall], stats: stats100 }, ability: '가뭄', equipment: '목탄' }, ['normal'])[0], [], [['가뭄', 'sun', 1.5], ['가뭄', 'wball', 2], ['목탄', '', UT]], '가뭄 목탄 웨더볼');
+tipEq(wbCase('엽록소', ['grass']), [], [['엽록소', 'sun', 1.5], ['엽록소', 'wball', 2]], '엽록소 웨더볼');
+const gutsOrb = one6(facade, zard, '근성', ['normal'], '화염구슬');
+tipEq(gutsOrb, [['근성', 'statusAtk', 1.5], ['화염구슬', 'facade', 2]], [], '근성 화염구슬 객기');
+assert(gutsOrb.tips.base.some((e) => e.n === '근성' && e.p === '화염구슬'), '근성 줄 p = 화염구슬: ' + JSON.stringify(gutsOrb.tips));
+tipEq(one6(bodySlam, zard, '', ['dragon'], '화염구슬'), [], [['화염구슬', 'burnHalf', 0.5]], '화염구슬 물리 반감');
+tipEq(one6(bodySlam, zard, '부자유친', ['dragon']), [['부자유친', 'pb', 1.25]], [], '부자유친 단타');
+tipEq(one6(bodySlam, zard, '재앙의검', ['dragon']), [['재앙의검', 'ruinDef', 4 / 3]], [], '재앙의검 물리');
+const lbMon = (sp) => cmp({ pokemon: { name_kr: sp, moves: [tbolt], stats: stats100 }, equipment: '전기구슬' }, ['electric'])[0];
+tipEq(lbMon('피카츄'), [['전기구슬', 'spa', 2]], [], '전기구슬 피카츄');
+tipEq(lbMon('라이츄'), [], [], '전기구슬 라이츄');
+
+// 애크러뱃 (사용자 결정 2026-12-11): 도구 있으면 buffed 만 위력 110 (도구를 잃은 뒤), 없으면 둘 다 110.
+const acroF = { name: 'acrobatics', power: '55', damage_class: 'physical', type: 'Flying' };
+const acroHeld = one6(acroF, stats100, '', ['flying'], '먹다남은음식');
+eq(acroHeld, Math.floor(55 * 100 * 1.5), 110 * 100 * 1.5, '애크러뱃 도구 있음');
+tipEq(acroHeld, [], [['애크러뱃', 'acroLost', 2]], '애크러뱃 도구 있음 tips');
+const acroBare = one6(acroF, stats100, '', ['flying']);
+eq(acroBare, 110 * 100 * 1.5, 110 * 100 * 1.5, '애크러뱃 도구 없음');
+tipEq(acroBare, [['애크러뱃', 'acroNoItem', 2]], [], '애크러뱃 도구 없음 tips');
+// 고대활성/쿼크차지 + 부스트에너지 (사용자 결정 2026-12-11): 최고 능력치 배율을 base 에도 (태그 atk/spa, p 부스트에너지).
+const pqA = six(100, 200, 100, 100, 100, 100);
+const proBe = one6(bodySlam, pqA, '고대활성', ['dragon'], '부스트에너지');
+eq(proBe, 85 * pr(200, MK), 85 * pr(200, MK), '고대활성 + 부스트에너지 = base 에도');
+tipEq(proBe, [['고대활성', 'atk', MK]], [], '고대활성 + 부스트에너지 tips');
+assert(proBe.tips.base[0].p === '부스트에너지', '고대활성 줄 p = 부스트에너지: ' + JSON.stringify(proBe.tips));
+const proBare = one6(bodySlam, pqA, '고대활성', ['dragon']);
+eq(proBare, 85 * 200, 85 * pr(200, MK), '고대활성 부스트에너지 없음 = buffed 만');
+tipEq(proBare, [], [['고대활성', 'sunAtk', MK]], '고대활성 부스트에너지 없음 tips');
+tipEq(one6(bodySlam, pqA, '쿼크차지', ['dragon']), [], [['쿼크차지', 'etAtk', MK]], '쿼크차지 부스트에너지 없음 tips');
+const quarkBeSpa = one6(triAttack, pz, '쿼크차지', ['normal'], '부스트에너지');
+assert(quarkBeSpa.base === 29160 && quarkBeSpa.buffed === 29160, '쿼크차지 + 부스트에너지 특공 = base 에도 29160: ' + JSON.stringify(quarkBeSpa));
+tipEq(quarkBeSpa, [['쿼크차지', 'spa', MK]], [], '쿼크차지 + 부스트에너지 특공 tips');
 
 console.log('smoke-move-power: ok');
