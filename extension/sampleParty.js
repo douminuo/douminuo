@@ -141,7 +141,7 @@
         }).catch(alertErr);
       },
       // 가져오기 모듈이 없으면 버튼 없이 박스만 (박스 자체는 계속 떠야 함)
-      // 창 전환 = 박스 톱니 → 환경설정과 같은 모션: 박스가 사라지며 곧바로 가져오기 창, 닫거나 저장하면 곧바로 박스 (사용자 2026-11-20).
+      // 창 전환 = dim 이어받기 모션 (CS.dimLeave/dimEnter): 박스가 사라지며 곧바로 가져오기 창, 닫거나 저장하면 곧바로 박스 (사용자 2026-11-20).
       // 다시 여는 박스 탭 = 저장한 종류, 닫았으면 연 때 보던 탭.
       onImport: SI && typeof TBS.lookupImportFromBridge === 'function' ? function (k, box) {
         box.close();

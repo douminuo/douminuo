@@ -423,6 +423,13 @@
    */
   var STORAGE_KEY = 'nuo_fmt_siteTheme';
   var ASKED_KEY = 'nuo_fmt_themeAsked';
+  /**
+   * 새 설치 표시 — background onInstalled(install) 가 true 로 두고(SW 는 이 파일을 안 불러 리터럴), themeAsk.js 가 읽어
+   * 첫 창 제목(인사 vs "다크 모드가 새로 생겼어요")을 정함, 사용법 창이 닫히면 지움 (사용자 2026-12-10).
+   */
+  var FIRST_RUN_KEY = 'nuo_fmt_firstRun';
+  /** README 사용법 절 — 팝업 발 "사용법" 링크와 첫 방문 사용법 창이 같이 씀. 제목이 바뀌면 smoke-onboarding 이 실패. */
+  var GUIDE_URL = 'https://github.com/douminuo/douminuo#기능-소개-및-사용법';
 
   /** 정적 다크 CSS (manifest content_scripts.css — DOM 생성 전 주입해 흰 번쩍임 방지). 전환 순간 규칙 하나 빼고 전부 SCOPE 아래. */
   function buildStaticCss() {
@@ -474,6 +481,8 @@
     SWITCH_ATTR: SWITCH_ATTR,
     setDarkAttr: setDarkAttr,
     ASKED_KEY: ASKED_KEY,
+    FIRST_RUN_KEY: FIRST_RUN_KEY,
+    GUIDE_URL: GUIDE_URL,
     parseColor: parseColor,
     isNeutral: isNeutral,
     mapSiteColor: mapSiteColor,

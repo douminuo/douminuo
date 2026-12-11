@@ -38,6 +38,14 @@
     '}',
     '.entry + .entry { margin-top: 8px; }', // 사이트 중앙 열 gap 8px (2026-11-18 실측) — 우리 host 는 한 칸이라 안에서 띄움
     '.entry[hidden] { display: none; }', // .entry 의 display:block 이 hidden 속성을 이김
+    // 사이트 "계산기/스피드 설정" 창 안 칸 — 크기·반경 = 사이트 외곽선 버튼 실측(높이 38, 반경 6), grid gap 8 + 위 여백 8 = 구분선 위 16
+    '.site-sep { height: 1px; margin: 8px 0 12px; background: var(--nuo-border); }',
+    '.site-entry {',
+    '  display: block; width: 100%; height: 38px; padding: 0; border: 0; border-radius: 6px;',
+    '  background: var(--nuo-neutral-btn); color: var(--nuo-on-fill); cursor: pointer;',
+    '  font: 300 14px var(--nuo-font);',
+    '}',
+    '.site-entry:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: 2px; }',
     '@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }'
   ].join('\n');
 })(typeof globalThis !== 'undefined' ? globalThis : self);

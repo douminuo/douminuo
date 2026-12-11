@@ -601,10 +601,7 @@
     });
   }
 
-  // Material "settings" (사이트 아이콘 세트와 같은 계열), 16px 회색 — 박스 헤더 X 왼쪽.
-  var GEAR_SVG = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm112-260q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Z"/></svg>';
-
-  // Material "download" / "arrow_back" — 톱니와 같은 아이콘 세트·viewBox. 가져오기 = 톱니 왼쪽 (스펙 §3.1).
+  // Material "download" / "arrow_back" — 사이트 아이콘 세트 계열, viewBox 0 -960 960 960. 가져오기 = X 왼쪽 (스펙 §3.1, 톱니는 2026-12-10 뺌).
   var IMPORT_SVG = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z"/></svg>';
   var BACK_SVG = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z"/></svg>';
 
@@ -613,7 +610,7 @@
   }
 
   /**
-   * 박스 — 중앙 열 `박스` 버튼(prefsEntry)의 모달 (PARTY_PRESET_PLAN §4.3). 톱니 = 박스 닫고 환경설정.
+   * 박스 — 중앙 열 `박스` 버튼(prefsEntry)의 모달 (PARTY_PRESET_PLAN §4.3). 환경설정 진입은 중앙 열 "설정"으로 옮김 (사용자 2026-12-10, 옛 헤더 톱니 제거).
    * 카드 클릭은 닫지 않음 — 호출자가 확인 후 box.close().
    * @param {{ kinds: string[], kind?: string, onPick: function(object, string, object), onImport?: function(string, object) }} opts
    * @returns {{ close: function() }}
@@ -622,13 +619,8 @@
     var sh = openShell('list-box',
       '<div class="hd">' + titleHtml('박스') + '<span class="hacts">' +
       (opts.onImport ? '<button type="button" class="imp-btn" aria-label="가져오기" title="가져오기">' + IMPORT_SVG + '</button>' : '') +
-      '<button type="button" class="gear" aria-label="환경설정">' + GEAR_SVG + '</button>' +
       '<button type="button" class="x" aria-label="닫기">' + X_SVG + '</button></span></div><div class="lib"></div>');
     sh.root.querySelector('.x').addEventListener('click', function () { dismiss(sh); });
-    sh.root.querySelector('.gear').addEventListener('click', function () {
-      dismiss(sh);
-      if (g.nuoPrefsModal && typeof g.nuoPrefsModal.open === 'function') g.nuoPrefsModal.open();
-    });
     var imp = sh.root.querySelector('.imp-btn');
     if (imp) {
       imp.addEventListener('click', function () {

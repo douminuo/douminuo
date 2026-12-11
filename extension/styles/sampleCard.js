@@ -111,9 +111,6 @@
     '.ttl img { width: 24px; height: 24px; margin-right: 6px; }',
     '.x { width: 18px; height: 18px; padding: 0; border: 0; background: none; color: var(--nuo-text); cursor: pointer; line-height: 0; }',
     '.hacts { display: flex; align-items: center; gap: 10px; }',
-    '.gear { width: 16px; height: 16px; padding: 0; border: 0; background: none; color: var(--nuo-text-muted); cursor: pointer; line-height: 0; transition: color 0.15s; }',
-    '.gear:hover { color: var(--nuo-primary); }',
-    '.gear svg { width: 16px; height: 16px; fill: currentColor; }',
     // 이름 창 = 사이트 '샘플 불러오기' 창(폭 320) + 사이트 라벨 필드(높이 50, #d8d8d8, radius 8, 라벨 9px).
     '.box.name-box { width: 320px; padding-top: 20px; }',
     '.nf { position: relative; display: block; margin-bottom: 12px; }',
@@ -165,7 +162,7 @@
     '.btn { width: 50px; height: 20px; padding: 0; border: 0; border-radius: 5px; font: 300 10px var(--nuo-font); cursor: pointer; }',
     '.btn.ghost { background: var(--nuo-btn-ghost); color: var(--nuo-text-strong); }',
     '.btn.ok { background: var(--nuo-gold); color: var(--nuo-on-fill); }',
-    '.x:focus-visible, .btn:focus-visible, .gear:focus-visible, .side:focus-visible, .wide:focus-visible, .imp-btn:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: 1px; }',
+    '.x:focus-visible, .btn:focus-visible, .side:focus-visible, .wide:focus-visible, .imp-btn:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: 1px; }',
     '@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }'
   ].join('\n');
 })(typeof globalThis !== 'undefined' ? globalThis : self);

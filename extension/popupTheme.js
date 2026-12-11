@@ -48,6 +48,10 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     apply();
+    // 세그먼트 분홍 네모 = 저장값 자리에 바로 놓고, 그다음 프레임부터 고를 때만 미끄러짐 (popup.css .seg::before)
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { document.body.classList.add('seg-ready'); });
+    });
     var radios = document.querySelectorAll('input[name="nuoTheme"]');
     for (var i = 0; i < radios.length; i++) {
       radios[i].addEventListener('change', function (e) {

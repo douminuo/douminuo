@@ -61,6 +61,12 @@
     }
   }
 
+  // 발 "사용법" = 첫 방문 사용법 창과 같은 README 절 (주소는 themePalette 한 곳)
+  var guideEl = document.getElementById('popupGuide');
+  if (guideEl && globalThis.nuoThemePalette && globalThis.nuoThemePalette.GUIDE_URL) {
+    guideEl.href = globalThis.nuoThemePalette.GUIDE_URL;
+  }
+
   function applyExtensionPrefsFromLocal(got) {
     if (chrome.runtime.lastError) {
       if (tbInlineEnabledEl) tbInlineEnabledEl.checked = true;
