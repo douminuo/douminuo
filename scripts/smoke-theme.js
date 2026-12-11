@@ -307,6 +307,14 @@ UI_FILES.forEach((f) => {
   });
 });
 eq(strayHex, [], '우리 UI 파일에 남은 고정 색');
+// 다크에서 줄이는 밝은 채움(금색·연두·초록)을 rgb() 로 박으면 위 hex 검사를 피해 다크에서 라이트 그대로 남음 (2026-12-10 스피드 패널 토글 실례) → 토큰만
+const dimRgb = Object.values(P.FILL).map((h) => { const c = P.parseColor(h); return new RegExp('rgba?\\(\\s*' + c.r + ',\\s*' + c.g + ',\\s*' + c.b + '\\b'); });
+const strayFill = [];
+UI_FILES.forEach((f) => {
+  const src = fs.readFileSync(path.join(EXT, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  dimRgb.forEach((re) => { if (re.test(src)) strayFill.push(f + ' ' + re.source); });
+});
+eq(strayFill, [], '밝은 채움색을 rgb() 로 박은 곳 (var(--nuo-gold|def|green) 로)');
 const slSrc = fs.readFileSync(path.join(EXT, 'sampleLibrary.js'), 'utf8');
 assert(!/TYPE_BG\s*=\s*\{/.test(slSrc) && /nuoThemePalette/.test(slSrc), 'sampleLibrary 박스 카드 = themePalette.TYPE_CARD_BG (사본 없음)');
 vm.runInContext(fs.readFileSync(path.join(EXT, 'styles/sampleCard.js'), 'utf8'), ctx);

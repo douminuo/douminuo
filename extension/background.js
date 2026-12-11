@@ -722,6 +722,11 @@ importScripts('showdownImport.js');
   });
 
   chrome.runtime.onInstalled.addListener(function (details) {
+    // 새 설치 = 첫 방문 안내(인사 제목 + 사용법 창) 표시. 키 = themePalette FIRST_RUN_KEY (smoke-onboarding 이 대조), 지우는 곳 = themeAsk.js.
+    if (details.reason === 'install') {
+      chrome.storage.local.set({ nuo_fmt_firstRun: true }, function () { void chrome.runtime.lastError; });
+      return;
+    }
     if (details.reason !== 'update') return;
     // 2.0.1: 옛 번들 storage 미러 정리 — fetch 성공마다 쓰기만 하던 사본 (ARCH_REVIEW 후보 3).
     // 2.0.2: 계산기 기술 PokéAPI 조회 캐시 — 기술 고르기 = 슬롯만 (calcPayload firstDamagingMoveFromSlot).

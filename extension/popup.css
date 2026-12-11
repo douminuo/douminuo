@@ -41,97 +41,146 @@ body {
   min-width: 320px;
   max-width: 420px;
   font-family: SCDream, "Noto Sans KR", sans-serif;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
-  color: var(--nuo-text);
+  color: var(--nuo-text-strong);
   background: var(--nuo-surface);
 }
 body.embed { min-width: 0; }
 
+/* 머리 — 제목 + 버전 알약 배지 (CHANGELOG 링크) */
 .popup-head {
   display: flex;
   align-items: center;
-  height: 48px;
-  padding: 0 14px;
+  gap: 8px;
+  height: 52px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--nuo-border);
 }
-body.embed .popup-head { padding-right: 40px; }
-.popup-title { margin: 0; font-size: 15px; font-weight: 500; color: var(--nuo-text-strong); }
+body.embed .popup-head { padding-right: 40px; } /* 바깥 모달 X 자리 (prefsEntry) */
+.popup-title { margin: 0; font-size: 15px; font-weight: 500; letter-spacing: -0.3px; color: var(--nuo-text-strong); }
 .popup-version {
   margin-left: auto;
-  font-size: 10px;
+  padding: 1px 8px;
+  border: 1px solid var(--nuo-border);
+  border-radius: 999px;
+  font-size: 12px;
   color: var(--nuo-text-muted);
   text-decoration: none;
   font-variant-numeric: tabular-nums;
+  transition: color 0.15s, border-color 0.15s;
 }
-.popup-version:hover { color: var(--nuo-primary); }
+.popup-version:hover { color: var(--nuo-primary); border-color: var(--nuo-primary); }
 
-#panelSettings .options-section { padding: 10px 14px; border-bottom: 1px solid var(--nuo-border); }
-#panelSettings .options-heading {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.35px;
-  color: var(--nuo-text-strong);
-}
-.sub { margin: 2px 0 8px; font-size: 10px; color: var(--nuo-text-muted); }
-.settings-heading-row + .sub { margin-bottom: 0; }
-#panelSettings .settings-heading-row { display: flex; align-items: center; justify-content: space-between; }
+/* 그룹 — 이름(12/500 muted) + 줄들, 그룹 사이 선. 제목 여백 12/4 = embed 상한 580 안 (16/6 일 때 585px, 2026-12-10 실측) */
+.group + .group { border-top: 1px solid var(--nuo-border); }
+.group-title { margin: 0; padding: 12px 16px 4px; font-size: 12px; font-weight: 500; color: var(--nuo-text-muted); }
+.group-desc { margin: -4px 0 0; padding: 0 16px 6px; font-size: 12px; color: var(--nuo-text-muted); }
 
-/* 급소/충전 칩 트랙 규격 (사이트 실측) */
-#panelSettings .settings-options-row {
+/* 줄 — 왼쪽 이름·설명, 오른쪽 조작부. 스위치 줄은 줄 전체가 <label> 이라 어디를 눌러도 바뀜 */
+.row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  min-height: 26px;
-  padding: 0 8px;
-  border-radius: 10px;
-  background: var(--nuo-chip-track);
+  gap: 12px;
+  padding: 10px 16px;
 }
-#panelSettings .settings-option-row { position: relative; cursor: pointer; user-select: none; }
-#panelSettings .settings-option-row input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
-#panelSettings .settings-option-row span {
-  display: inline-flex;
-  align-items: center;
-  height: 15px;
-  padding: 0 12px;
-  border-radius: 10px;
-  background: var(--nuo-chip);
-  color: var(--nuo-text-strong);
-  font-size: 10px;
-  transition: background-color 0.15s, color 0.15s;
-}
-#panelSettings .settings-option-row input:checked + span { background: var(--nuo-primary); color: var(--nuo-on-fill); }
-#panelSettings .settings-option-row input:focus-visible + span { outline: 2px solid var(--nuo-primary-focus); outline-offset: 1px; }
-#panelSettings .settings-option-row.is-muted { cursor: default; }
-#panelSettings .settings-option-row.is-muted span { opacity: 0.4; }
+.row + .row { border-top: 1px solid var(--nuo-border); }
+.group > .row:last-child { padding-bottom: 14px; }
+label.row { cursor: pointer; user-select: none; }
+.row-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.row-name { font-weight: 500; color: var(--nuo-text-strong); }
+.row-desc { font-size: 12px; color: var(--nuo-text-muted); }
 
-.toggle-switch { position: relative; flex: 0 0 auto; width: 30px; height: 16px; cursor: pointer; }
-.toggle-switch input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
-.toggle-switch-track {
-  position: absolute;
-  inset: 0;
-  border-radius: 8px;
-  background: var(--nuo-chip-off);
-  transition: background-color 0.15s;
-}
-.toggle-switch-track::after {
+.seg input, .switch input, .check input { position: absolute; opacity: 0; width: 0; height: 0; margin: 0; }
+
+/* 테마 세그먼트 — 칩 트랙 안 아이콘 칸 셋, 고른 칸 = 분홍 채움 + 흰 아이콘 (사용자 Q6).
+   분홍 네모 = 트랙의 ::before 하나를 고른 칸으로 옮김 → 껐다 켜지지 않고 옆으로 미끄러짐 (사용자 2026-12-10). 칸 폭 32 + 간격 2 = 34 씩. */
+.seg { position: relative; display: flex; flex: none; gap: 2px; padding: 2px; border-radius: 8px; background: var(--nuo-chip-track); }
+.seg::before {
   content: '';
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 12px;
-  height: 12px;
+  width: 32px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--nuo-primary);
+  opacity: 0;
+}
+.seg:has(input:checked)::before { opacity: 1; }
+.seg:has(input[value="dark"]:checked)::before { transform: translateX(34px); }
+.seg:has(input[value="system"]:checked)::before { transform: translateX(68px); }
+/* 열린 직후 저장값으로 자리 잡을 때는 안 움직이고(seg-ready = popupTheme.js), 테마 전환 순간 transition 끄기 규칙보다 우선 — 위치만 움직여 색 엇갈림 없음 */
+@media (prefers-reduced-motion: no-preference) {
+  html body.seg-ready .seg::before { transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1) !important; }
+}
+.seg label { position: relative; z-index: 1; cursor: pointer; }
+.seg span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--nuo-text-muted);
+  transition: color 0.15s;
+}
+.seg svg { width: 15px; height: 15px; }
+.seg label:hover span { color: var(--nuo-text-strong); }
+.seg input:checked + span { color: var(--nuo-on-fill); }
+
+/* 스위치 32×18 */
+.switch { position: relative; flex: none; }
+.switch i {
+  position: relative;
+  display: block;
+  width: 32px;
+  height: 18px;
+  border-radius: 9px;
+  background: var(--nuo-chip-off);
+  transition: background-color 0.15s;
+}
+.switch i::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
   transition: transform 0.15s;
 }
-.toggle-switch input:checked + .toggle-switch-track { background: var(--nuo-primary); }
-.toggle-switch input:checked + .toggle-switch-track::after { transform: translateX(14px); }
-.toggle-switch input:focus-visible + .toggle-switch-track { outline: 2px solid var(--nuo-primary-focus); outline-offset: 1px; }
+.switch input:checked + i { background: var(--nuo-primary); }
+.switch input:checked + i::after { transform: translateX(14px); }
 
-.popup-foot { display: flex; justify-content: center; padding: 10px 14px; }
+/* 체크박스 2열 — Showdown 켜면 나머지 넷 = .is-muted (popup.js applyShowdownLock) */
+.checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; padding: 4px 16px 14px; }
+.check { position: relative; display: flex; align-items: center; gap: 8px; height: 28px; cursor: pointer; user-select: none; color: var(--nuo-text-strong); }
+.check i {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--nuo-chip-off);
+  border-radius: 4px;
+  background: var(--nuo-surface);
+  color: transparent;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.check svg { width: 10px; height: 10px; }
+.check input:checked + i { background: var(--nuo-primary); border-color: var(--nuo-primary); color: var(--nuo-on-fill); }
+.check.is-muted { opacity: 0.4; cursor: default; }
+
+.seg input:focus-visible + span,
+.switch input:focus-visible + i,
+.check input:focus-visible + i { outline: 2px solid var(--nuo-primary-focus); outline-offset: 2px; }
+
+/* 발 — 사용법 · 문의·제보 (밖으로 나가는 도움 링크 한곳) */
+.popup-foot { display: flex; justify-content: center; gap: 20px; padding: 12px 16px; border-top: 1px solid var(--nuo-border); }
 .popup-foot__link {
   display: inline-flex;
   gap: 6px;
@@ -139,9 +188,11 @@ body.embed .popup-head { padding-right: 40px; }
   color: var(--nuo-text-muted);
   text-decoration: none;
   font-size: 12px;
+  transition: color 0.15s;
 }
 .popup-foot__link:hover { color: var(--nuo-primary); }
-.popup-foot__icon { width: 12px; height: 12px; }
+.popup-foot__link:focus-visible, .popup-version:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: 2px; border-radius: 4px; }
+.popup-foot__icon { width: 13px; height: 13px; }
 
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-thumb { background: var(--nuo-chip-off); border-radius: 3px; }
