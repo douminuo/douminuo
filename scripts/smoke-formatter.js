@@ -101,6 +101,15 @@ const r97 = (p) => slot(Object.assign({ reals: [100, 0, 97, 0, 97, 0] }, p));
 const marvelVest = bulkOf(r97({ item: '돌격조끼', ability: '이상한비늘' }));
 assert(marvelVest.physBuffed === Math.floor((100 * Math.floor(97 * 1.5)) / 0.411), '이상한비늘 방어 floor: ' + JSON.stringify(marvelVest));
 assert(marvelVest.specBuffed === Math.floor((100 * Math.floor(97 * 1.5)) / 0.411), '돌격조끼 특방 floor: ' + JSON.stringify(marvelVest));
+// 이상한비늘 = 상태이상일 때 방어만 ×1.5 — 인라인은 구슬로 확정일 때만, 복사 버프는 늘 (사용자 결정 2026-12-11).
+const marvelPhys = Math.floor((100 * Math.floor(97 * 1.5)) / 0.411);
+const marvelBare = inlineOf(r97({ ability: '이상한비늘' }));
+assert(marvelBare.physBuffed === marvelBare.physBase, '이상한비늘 구슬 없음 = 인라인 제외: ' + JSON.stringify(marvelBare));
+assert(bulkOf(r97({ ability: '이상한비늘' })).physBuffed === marvelPhys, '이상한비늘 복사 버프 = 늘 ×1.5');
+const marvelOrb = inlineOf(r97({ ability: '이상한비늘', item: '맹독구슬' }));
+assert(marvelOrb.physBuffed === marvelPhys && marvelOrb.specBuffed === marvelOrb.specBase, '이상한비늘 + 맹독구슬 = 인라인 방어만 ×1.5: ' + JSON.stringify(marvelOrb));
+const marvelImmune = inlineOf(r97({ ability: '이상한비늘', item: '맹독구슬' }), ['poison']);
+assert(marvelImmune.physBuffed === marvelImmune.physBase, '독 타입 + 맹독구슬 = 상태 없음: ' + JSON.stringify(marvelImmune));
 const ms = bulkOf(r97({ ability: '멀티스케일' }));
 assert(ms.physBuffed === Math.floor((100 * 97 * 2) / 0.411), '멀티스케일 최종 S: ' + JSON.stringify(ms));
 // 종 한정: 금속파우더 = 메타몽만 (결정력·내구력 같은 문맥 판정).
