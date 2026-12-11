@@ -227,7 +227,8 @@
     if (prop.charAt(0) === '-' && prop.charAt(1) === '-') return null;
     if (prop === 'color' || prop === '-webkit-text-fill-color' || prop === 'caret-color' ||
         prop === 'text-decoration-color' || prop === 'fill' || prop === 'stroke') return 'fg';
-    if (prop === 'background' || prop === 'background-color') return 'bg';
+    // text-shadow = 배경 취급: 랭크 순위 숫자의 흰 1px 테두리(text-shadow 4방향, 2026-12-11 실측)가 카드 바탕색을 따라가게.
+    if (prop === 'background' || prop === 'background-color' || prop === 'text-shadow') return 'bg';
     if (prop === 'box-shadow') return 'shadow';
     if (prop === 'outline' || prop === 'outline-color' || prop === 'column-rule-color') return 'border';
     if (/^border(-|$)/.test(prop) && !/radius|width|style|image|spacing|collapse/.test(prop)) return 'border';
@@ -431,6 +432,13 @@
   /** README 사용법 절 — 팝업 발 "사용법" 링크와 첫 방문 사용법 창이 같이 씀. 제목이 바뀌면 smoke-onboarding 이 실패. */
   var GUIDE_URL = 'https://github.com/douminuo/douminuo#기능-소개-및-사용법';
 
+  function f3(n) { return String(Math.round(n * 1000) / 1000); }
+  /** SVG 필터 한 개를 data URI 로 — CSS 만으로 걸림 (DOM 에 <svg> 안 넣음, Chrome 2026-12-11 실측). sRGB 로 계산해 hex 값이 그대로 나옴. */
+  function svgFilter(body) {
+    var svg = "<svg xmlns='http://www.w3.org/2000/svg'><filter id='f' color-interpolation-filters='sRGB'>" + body.replace(/"/g, "'") + '</filter></svg>';
+    return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '#f")';
+  }
+
   /** 정적 다크 CSS (manifest content_scripts.css — DOM 생성 전 주입해 흰 번쩍임 방지). 전환 순간 규칙 하나 빼고 전부 SCOPE 아래. */
   function buildStaticCss() {
     var vars = Object.keys(SITE_VARS).map(function (k) {
@@ -461,6 +469,13 @@
     HP_FILLS.forEach(function (h) {
       out.push(SCOPE + ' [style*="--hp-fill"][style*="' + h + '" i]{--hp-fill:' + tint(h, FILL_DIM) + ' !important;--hp-bg:' + tint(h, HP_TRACK) + ' !important}');
     });
+    // 사이트 그림은 사본을 만들지 않고 CSS 필터로 그릴 때만 바꿈 — 사이트 자산을 확장에 넣지 않기 위함 (2026-12-11 사용자).
+    // 파티 카드 노력치 아이콘 6개 = 검정 한 색 PNG (방패 둘은 안이 흰색). 검정 → 능력치 숫자색, 흰 안쪽 → 투명(카드 바탕).
+    var tx = parseColor(DARK.text);
+    out.push(SCOPE + ' img.h-\\[11px\\][src^="data:image/png"]{filter:' + svgFilter(
+      '<feColorMatrix type="matrix" values="0 0 0 0 ' + f3(tx.r / 255) + ' 0 0 0 0 ' + f3(tx.g / 255) + ' 0 0 0 0 ' + f3(tx.b / 255) +
+      ' -0.333 -0.333 -0.333 1 0"/>') + '}');
+    // 버린 대안: 상단 로고 text.svg 의 검정 누오 얼굴을 필터로 밝힘 — 하늘색 머리 위 선이 옅어져 원본 유지 (2026-12-11 사용자).
     var sw = 'html[' + SWITCH_ATTR + ']';
     out.push(sw + ' *,' + sw + ' *::before,' + sw + ' *::after{transition:none !important}');
     return out.join('\n') + '\n';

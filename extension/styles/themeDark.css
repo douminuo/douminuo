@@ -26,4 +26,5 @@ html[data-nuo-theme="dark"] [style*="data:image/png"][style*="cover"]{background
 html[data-nuo-theme="dark"] [style*="--hp-fill"][style*="#8fc31f" i]{--hp-fill:#7daa1f !important;--hp-bg:#2e3d21 !important}
 html[data-nuo-theme="dark"] [style*="--hp-fill"][style*="#f9b014" i]{--hp-fill:#d79a16 !important;--hp-bg:#433a1f !important}
 html[data-nuo-theme="dark"] [style*="--hp-fill"][style*="#ce394c" i]{--hp-fill:#b23546 !important;--hp-bg:#3b222a !important}
+html[data-nuo-theme="dark"] img.h-\[11px\][src^="data:image/png"]{filter:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%3E%3Cfilter%20id%3D'f'%20color-interpolation-filters%3D'sRGB'%3E%3CfeColorMatrix%20type%3D'matrix'%20values%3D'0%200%200%200%200.91%200%200%200%200%200.925%200%200%200%200%200.941%20-0.333%20-0.333%20-0.333%201%200'%2F%3E%3C%2Ffilter%3E%3C%2Fsvg%3E#f")}
 html[data-nuo-theme-switching] *,html[data-nuo-theme-switching] *::before,html[data-nuo-theme-switching] *::after{transition:none !important}
