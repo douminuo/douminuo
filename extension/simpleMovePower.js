@@ -124,12 +124,65 @@
   }
 
   /**
+   * 카드 말풍선 항목 기록 — 배율을 곱한 바로 그 자리에서 { n: 규칙 nameKo, t: 태그, m: 배율, p?: 원인 도구 } 를 넣음.
+   * 숫자와 말풍선이 어긋나지 않게 계산과 같은 조건문 안에서만 기록 (문구는 tipLabels.js). nameKo 없는 규칙은 건너뜀.
+   */
+  function tipPush(list, rule, t, m, p) {
+    if (!rule || !rule.nameKo) return;
+    var e = { n: rule.nameKo, t: t, m: m };
+    if (p) e.p = p;
+    list.push(e);
+  }
+
+  /** 같은 n+t+m 은 한 줄 (total·powerG 가 여러 번 불림), skip[n|t] 는 뺌. */
+  function tipUniq(list, skip) {
+    var out = [];
+    var seen = {};
+    var i;
+    for (i = 0; i < list.length; i++) {
+      var e = list[i];
+      var k = e.n + '|' + e.t;
+      if (skip && skip[k]) continue;
+      if (seen[k + '|' + e.m]) continue;
+      seen[k + '|' + e.m] = true;
+      out.push(e);
+    }
+    return out;
+  }
+
+  /** base = base 계산에서 곱해진 항목, cond = buffed 에서만 곱해진 항목 (base 에 같은 n+t 가 있으면 뺌). */
+  function tipsOf(tb, tc) {
+    var base = tipUniq(tb, null);
+    var skip = {};
+    var i;
+    for (i = 0; i < base.length; i++) skip[base[i].n + '|' + base[i].t] = true;
+    return { base: base, cond: tipUniq(tc, skip) };
+  }
+
+  /** 조건부 실수치(condAtkMulPhysical/condSpaMulSpecial) 태그 — 같은 키를 여러 특성이 쓰므로 함께 든 키로 가름. */
+  function condStatTag(ar, spa) {
+    var s = spa ? 'Spa' : 'Atk';
+    if (ar.needsStatus) return 'statusAtk';
+    if (ar.tipCondStat) return ar.tipCondStat + s;
+    if (ar.setsWeather === 'sun') return 'sun' + s;
+    if (ar.setsTerrain === 'electric') return 'et' + s;
+    if (ar.condAtkMulPhysical != null && ar.condSpaMulSpecial != null) return 'stakeout';
+    // shortcut: fallback 은 플러스/마이너스(spa)/슬로스타트(atk)만 가정, 새 condAtkMulPhysical/condSpaMulSpecial 특성을 넣으면 여기 분기 추가
+    return spa ? 'plusMinus' : 'slowStart';
+  }
+
+  var ACRO_TIP_RULE = { nameKo: '애크러뱃' };
+
+  var TERRAIN_TIP_TAG = { electric: 'fieldElectric', grassy: 'fieldGrassy', psychic: 'fieldPsychic', misty: 'fieldMisty' };
+
+  /**
    * F8: 한 번의 호출로 base 와 buffed 결정력을 동시에 계산.
    * - 스마트누오 결정력(potential) 구조: 실수치 l·위력 u 는 배율마다 floor, 최종 d 는 floor 없이 곱, floor(u*l*d).
    * - 조건부 곱(맹화·모래의힘·setsWeather/setsTerrain·spaBoostInSun·condAtk/SpaMul*) 은 Buffed 에만 적용.
    * - 조건부가 하나도 매치 안 되면 base === buffed.
    *
-   * @returns {{ base: number, buffed: number, cls: 'physical'|'special' }|null}
+   * @returns {{ base: number, buffed: number, cls: 'physical'|'special', tips: { base: object[], cond: object[] } }|null}
+   *   tips = 카드 말풍선 항목 (base 계산에서 곱한 것 / buffed 에서만 곱한 것).
    *   cls 는 호출자(ruin 보정 분기)가 활용. null 이면 변화기/위력 0/비공격기.
    */
   function oneMovePowerInternalDual(
@@ -184,7 +237,15 @@
           atkReal, spaReal, defReal, speciesTypesEn, itemRule, ar2, moveTagsBundle, names, moveId
         );
         if (!plain || !boosted) return plain || boosted;
-        return { base: plain.base, buffed: boosted.buffed, cls: plain.cls };
+        // 묶음 = 기록 위치: base 는 plain 것, buffed 숫자의 나머지(바뀐 타입의 도구·날씨 등)는 조건부.
+        var wpow = [];
+        tipPush(wpow, ar0, moveId === 'weatherball' ? 'wball' : 'tpulse', 100 / pnum);
+        return {
+          base: plain.base,
+          buffed: boosted.buffed,
+          cls: plain.cls,
+          tips: tipsOf(plain.tips.base, boosted.tips.cond.concat(boosted.tips.base, wpow)),
+        };
       }
     }
 
@@ -224,8 +285,11 @@
 
     var ar = abilityRule || {};
     var ir = itemRule || {};
+    var tb = []; // base 계산에서 곱한 항목
+    var tc = []; // buffed 에서만 곱한 항목
     // 메가솔라 웨더볼: 항상 쾌청 기준 (날씨 ×1.5 는 아래 selfWeather 단계).
     if (moveId === 'weatherball' && WEATHER_BALL_TYPE[ar.selfWeather]) {
+      tipPush(tb, ar, 'wball', 100 / pnum);
       pnum = 100;
       moveTypeEn = WEATHER_BALL_TYPE[ar.selfWeather];
     }
@@ -250,47 +314,93 @@
     // 바디프레스는 방어 실수치 — 공격 배율(구애머리띠·천하장사·진홍빛고동 등)은 안 붙음 (Showdown ModifyDef).
     var atkStat = isPhys && moveId !== 'bodypress';
     var lBase = stat;
-    if (atkStat && ar.atkMulPhysical != null) lBase = Math.floor(lBase * num(ar.atkMulPhysical, 1));
-    if (isSpec && ar.spaMulSpecial != null) lBase = Math.floor(lBase * num(ar.spaMulSpecial, 1));
-    if (abTypeHit && ar.typedMulOnStat) lBase = Math.floor(lBase * num(ar.typedPowerMul, 1));
+    if (atkStat && ar.atkMulPhysical != null) {
+      lBase = Math.floor(lBase * num(ar.atkMulPhysical, 1));
+      tipPush(tb, ar, 'atk', num(ar.atkMulPhysical, 1));
+    }
+    if (isSpec && ar.spaMulSpecial != null) {
+      lBase = Math.floor(lBase * num(ar.spaMulSpecial, 1));
+      tipPush(tb, ar, 'spa', num(ar.spaMulSpecial, 1));
+    }
+    if (abTypeHit && ar.typedMulOnStat) {
+      lBase = Math.floor(lBase * num(ar.typedPowerMul, 1));
+      tipPush(tb, ar, '', num(ar.typedPowerMul, 1));
+    }
     // powerMulRound (우격다짐·애널리틱·고대활성/쿼크차지): 사이트가 floor 대신 pokeRound(4096 고정소수점) — 2026-11-30.
     function rmul(v, m) {
       return ar.powerMulRound ? pokeRound(v, m) : Math.floor(v * m);
     }
     // 근성 + 구슬 = 상태이상 확정 → 조건부 공격 배율을 base 에도 (buffed 는 lBase 를 이어받음). 사이트도 상태 칸이 차 있으면 곱함.
-    var condAtkInBase = ar.statusMet && atkStat && ar.condAtkMulPhysical != null;
-    if (condAtkInBase) lBase = rmul(lBase, num(ar.condAtkMulPhysical, 1));
+    // 고대활성/쿼크차지 + 부스트에너지(condStatInBase) = 공격·특공 둘 다 base 에도, 태그 atk/spa (p = 도구 이름).
+    var condAtkInBase = (ar.statusMet || ar.condStatInBase) && atkStat && ar.condAtkMulPhysical != null;
+    var condSpaInBase = ar.condStatInBase && isSpec && ar.condSpaMulSpecial != null;
+    if (condAtkInBase) {
+      lBase = rmul(lBase, num(ar.condAtkMulPhysical, 1));
+      tipPush(tb, ar, ar.condStatInBase ? 'atk' : condStatTag(ar, false), num(ar.condAtkMulPhysical, 1), ir.nameKo);
+    }
+    if (condSpaInBase) {
+      lBase = rmul(lBase, num(ar.condSpaMulSpecial, 1));
+      tipPush(tb, ar, 'spa', num(ar.condSpaMulSpecial, 1), ir.nameKo);
+    }
     var lBuffed = lBase;
-    if (isSpec && ar.spaBoostInSun != null) lBuffed = Math.floor(lBuffed * num(ar.spaBoostInSun, 1.5));
+    if (isSpec && ar.spaBoostInSun != null) {
+      lBuffed = Math.floor(lBuffed * num(ar.spaBoostInSun, 1.5));
+      tipPush(tc, ar, 'sunSpa', num(ar.spaBoostInSun, 1.5));
+    }
     // 타오르는불꽃: 사이트는 늘 곱하지만 게임은 불꽃기를 받아야 켜짐 → buffed 만 (사용자 결정 2026-11-13).
     if (ar.condBoostType != null && moveTypeEn === String(ar.condBoostType).toLowerCase().trim()) {
       lBuffed = Math.floor(lBuffed * num(ar.condTypedStatMul, 1.5));
+      tipPush(tc, ar, 'flashFire', num(ar.condTypedStatMul, 1.5));
     }
     // 조건부 실수치 (buffed 만): 근성(상태이상)·잠복(교체 직후 상대)·플러스/마이너스(더블 짝)·진홍빛고동·하드론엔진·슬로스타트·고대활성/쿼크차지.
-    if (atkStat && ar.condAtkMulPhysical != null && !condAtkInBase) lBuffed = rmul(lBuffed, num(ar.condAtkMulPhysical, 1));
-    if (isSpec && ar.condSpaMulSpecial != null) lBuffed = rmul(lBuffed, num(ar.condSpaMulSpecial, 1));
-    function itemStat(l) {
-      if (atkStat && ir.atkMulPhysical != null) l =Math.floor(l * num(ir.atkMulPhysical, 1));
-      if (isSpec && ir.spaMulSpecial != null) l = Math.floor(l * num(ir.spaMulSpecial, 1));
+    if (atkStat && ar.condAtkMulPhysical != null && !condAtkInBase) {
+      lBuffed = rmul(lBuffed, num(ar.condAtkMulPhysical, 1));
+      tipPush(tc, ar, condStatTag(ar, false), num(ar.condAtkMulPhysical, 1));
+    }
+    if (isSpec && ar.condSpaMulSpecial != null && !condSpaInBase) {
+      lBuffed = rmul(lBuffed, num(ar.condSpaMulSpecial, 1));
+      tipPush(tc, ar, condStatTag(ar, true), num(ar.condSpaMulSpecial, 1));
+    }
+    // list = 기록할 목록 (base 호출만 — 도구 실수치는 양쪽에 같이 곱해짐)
+    function itemStat(l, list) {
+      if (atkStat && ir.atkMulPhysical != null) {
+        l = Math.floor(l * num(ir.atkMulPhysical, 1));
+        if (list) tipPush(list, ir, 'atk', num(ir.atkMulPhysical, 1));
+      }
+      if (isSpec && ir.spaMulSpecial != null) {
+        l = Math.floor(l * num(ir.spaMulSpecial, 1));
+        if (list) tipPush(list, ir, 'spa', num(ir.spaMulSpecial, 1));
+      }
       return l;
     }
-    lBase = itemStat(lBase);
-    lBuffed = itemStat(lBuffed);
+    lBase = itemStat(lBase, tb);
+    lBuffed = itemStat(lBuffed, null);
     // 화염구슬 화상 = 물리기 실수치 ×0.5, 도구 배율 뒤 (사이트 "화상(근성 아님)" 자리). buffed 만 — base 는 사이트 결정력처럼
     // 반감 없음 (사용자 결정 2026-12-11). 바디프레스도 반감 (게임·사이트 같음). 근성·객기는 반감 없음 — 객기는 6세대부터 게임 규칙,
     // 사이트는 객기도 반감 (실측 2026-12-11 리자몽 객기 9520 → 화상 4760, 게임대로 둠). 사이트는 근성 바디프레스에도 ×1.5 — 게임은 공격만이라 안 따름.
-    if (ar.heldStatus === 'burn' && isPhys && !ar.ignoresBurnAtk && moveId !== 'facade') lBuffed = Math.floor(lBuffed * 0.5);
+    if (ar.heldStatus === 'burn' && isPhys && !ar.ignoresBurnAtk && moveId !== 'facade') {
+      lBuffed = Math.floor(lBuffed * 0.5);
+      tipPush(tc, ir, 'burnHalf', 0.5);
+    }
 
     // === Step 5: 위력 u — 사이트 G() 처럼 배율마다 floor. 특성은 하나라 그 안 순서는 무관 ===
     // 철주먹·이판사판·-스킨·노말스킨 = 사이트 aa: 위력 floor 를 다 끝낸 뒤 ×4915/4096 (정수화 없음, 2026-11-30).
     function powerG(c, buffed) {
       var aa = 1;
+      var tl = buffed ? tc : tb;
       // 객기 = 상태이상이면 위력 2배 — 구슬로 확정이면 base·buffed, 아니면 상태이상 상정 특성(근성·독폭주)의 buffed 만.
       // 사이트는 smogon moveBP(140)를 위력 E 로 받으므로 다른 위력 보정보다 먼저.
-      if ((ar.heldStatus || (buffed && ar.impliesStatus)) && moveId === 'facade') c *= 2;
+      // 객기 줄 이름 = 구슬로 확정이면 그 구슬, 아니면 상태이상 상정 특성.
+      if ((ar.heldStatus || (buffed && ar.impliesStatus)) && moveId === 'facade') {
+        c *= 2;
+        tipPush(tl, ar.heldStatus ? ir : ar, 'facade', 2);
+      }
       if (ar.powerMul != null && !ar.ifSheerForceMove) {
         var cap = ar.ifBasePowerAtMost;
-        if (cap == null || c <= cap) c = Math.floor(c * num(ar.powerMul, 1));
+        if (cap == null || c <= cap) {
+          c = Math.floor(c * num(ar.powerMul, 1));
+          tipPush(tl, ar, '', num(ar.powerMul, 1));
+        }
       }
       // boostIfMoveTags: all = 태그 전부, any = 태그 중 하나 (이판사판: 반동 또는 무릎차기류 자폭).
       var btags = ar.boostIfMoveTags;
@@ -309,19 +419,32 @@
         if (btags.specialOnly && !isSpec) tagOk = false;
         if (tagOk && btags.afterFloor) aa *= num(btags.powerMul, 1);
         else if (tagOk) c = Math.floor(c * num(btags.powerMul, 1));
+        if (tagOk) tipPush(tl, ar, '', num(btags.powerMul, 1));
       }
       // 일렉트릭빔은 부가효과 칸이 없지만 우격다짐 대상 (사이트·Showdown 같음, 2026-11-30)
-      if (ar.ifSheerForceMove && (tags.sheerForceEligible || moveId === 'electroshot')) c = rmul(c, num(ar.sheerForcePowerMul, 1.3));
+      if (ar.ifSheerForceMove && (tags.sheerForceEligible || moveId === 'electroshot')) {
+        c = rmul(c, num(ar.sheerForcePowerMul, 1.3));
+        tipPush(tl, ar, '', num(ar.sheerForcePowerMul, 1.3));
+      }
       // 조건부 위력 (buffed 만): 애널리틱(나중 행동)·독폭주(독, 물리 — 챔피언스 ×2, 1.3.0 설명문 2026-12-01)·열폭주(화상, 특수).
       // 짝 맞는 구슬을 들면(statusMet) base 에도 (사용자 결정 2026-12-11).
       if ((buffed || ar.statusMet) && ar.condPowerMul != null && (!ar.condPowerClass || (ar.condPowerClass === 'physical' ? isPhys : isSpec))) {
         c = rmul(c, num(ar.condPowerMul, 1));
+        var cpTag = ar.condPowerClass === 'physical' ? 'toxicAtk' : ar.condPowerClass === 'special' ? 'burnSpa' : 'analytic';
+        tipPush(tl, ar, cpTag, num(ar.condPowerMul, 1), ar.statusMet ? ir.nameKo : '');
       }
       if (buffed && ar.sandForce && (moveTypeEn === 'ground' || moveTypeEn === 'rock' || moveTypeEn === 'steel')) {
         c = Math.floor(c * num(ar.sandForcePowerMul, 1.3));
+        tipPush(tl, ar, 'sand', num(ar.sandForcePowerMul, 1.3));
       }
-      if (ateMul !== 1) aa *= ateMul;
-      if (abTypeHit && !ar.typedMulOnStat) c = Math.floor(c * num(ar.typedPowerMul, 1));
+      if (ateMul !== 1) {
+        aa *= ateMul;
+        tipPush(tl, ar, '', ateMul);
+      }
+      if (abTypeHit && !ar.typedMulOnStat) {
+        c = Math.floor(c * num(ar.typedPowerMul, 1));
+        tipPush(tl, ar, '', num(ar.typedPowerMul, 1));
+      }
       return c * aa;
     }
 
@@ -337,41 +460,89 @@
     var terrainKey = ar.setsTerrain != null ? String(ar.setsTerrain).toLowerCase().trim() : '';
     function finalMul(buffed) {
       var d = 1;
+      var tl = buffed ? tc : tb;
       // 변환자재/리베로: 자연 타입이 안 맞아도 buffed 에서는 자속(자연 STAB 이면 이미 true 라 중복 안 됨).
       // 사이트는 base 에도 자속 (2026-11-30) — 등장 후 첫 기술만이라 buffed 만 유지 (사용자 결정 2026-11-30).
-      if (stab || (buffed && ar.alwaysStab === true)) d *= num(ar.stabMul, 1.5);
-      if (ir.finalDamageMul != null) d *= num(ir.finalDamageMul, 1);
-      if (isPhys && ir.powerMulPhysical != null) d *= num(ir.powerMulPhysical, 1);
-      if (isSpec && ir.powerMulSpecial != null) d *= num(ir.powerMulSpecial, 1);
-      if (ir.powerMul != null) d *= num(ir.powerMul, 1);
+      // 줄 = 적응력(stabMul) 또는 변환자재/리베로로 생긴 자속만 — 평범한 자속 ×1.5 는 항목이 아님.
+      if (stab || (buffed && ar.alwaysStab === true)) {
+        d *= num(ar.stabMul, 1.5);
+        if (!stab || ar.stabMul != null) tipPush(tl, ar, 'stab', num(ar.stabMul, 1.5));
+      }
+      if (ir.finalDamageMul != null) {
+        d *= num(ir.finalDamageMul, 1);
+        tipPush(tl, ir, '', num(ir.finalDamageMul, 1));
+      }
+      if (isPhys && ir.powerMulPhysical != null) {
+        d *= num(ir.powerMulPhysical, 1);
+        tipPush(tl, ir, '', num(ir.powerMulPhysical, 1));
+      }
+      if (isSpec && ir.powerMulSpecial != null) {
+        d *= num(ir.powerMulSpecial, 1);
+        tipPush(tl, ir, '', num(ir.powerMulSpecial, 1));
+      }
+      if (ir.powerMul != null) {
+        d *= num(ir.powerMul, 1);
+        tipPush(tl, ir, '', num(ir.powerMul, 1));
+      }
       if (buffed && ar.pinchBoostType != null && moveTypeEn === String(ar.pinchBoostType).toLowerCase().trim()) {
         d *= num(ar.pinchPowerMul, 1.5);
+        tipPush(tl, ar, 'pinch', num(ar.pinchPowerMul, 1.5));
       }
       // 주얼(boostConditional)은 한 번 쓰면 사라짐 → buffed 만 (사용자 결정 2026-10-24).
-      if (itemTypes.indexOf(moveTypeEn) !== -1 && (buffed || !ir.boostConditional)) d *= num(ir.typedPowerMul, 1);
+      if (itemTypes.indexOf(moveTypeEn) !== -1 && (buffed || !ir.boostConditional)) {
+        d *= num(ir.typedPowerMul, 1);
+        tipPush(tl, ir, ir.boostConditional ? 'gem' : '', num(ir.typedPowerMul, 1));
+      }
       // 메가솔라(selfWeather)는 조건부 아님 — base 에도. 날씨 깔기(setsWeather)는 buffed 만.
       var wk = selfWeatherKey || (buffed ? weatherKey : '');
       var wm = WEATHER_TYPE_POWER_MUL[wk] && WEATHER_TYPE_POWER_MUL[wk][moveTypeEn];
       // 하이드로스팀: 쾌청에서 반감 대신 ×1.5 (게임·사이트 같음, 실측 2026-11-13).
       if (wk === 'sun' && moveId === 'hydrosteam') wm = 1.5;
-      if (wm != null) d *= wm;
+      if (wm != null) {
+        d *= wm;
+        tipPush(tl, ar, wm < 1 ? wk + 'Half' : wk, wm);
+      }
       var tm = buffed && TERRAIN_TYPE_POWER_MUL[terrainKey] && TERRAIN_TYPE_POWER_MUL[terrainKey][moveTypeEn];
-      if (tm) d *= tm;
-      // 스나이퍼(critMul) = 급소 ×2.25 (사이트 gebso 와 같은 자리)
-      if (tags.alwaysCrit) d *= num(ar.critMul, CRIT_POWER_MUL);
+      if (tm) {
+        d *= tm;
+        tipPush(tl, ar, TERRAIN_TIP_TAG[terrainKey], tm);
+      }
+      // 스나이퍼(critMul) = 급소 ×2.25 (사이트 gebso 와 같은 자리). 특성 없는 급소 ×1.5 는 항목 아님.
+      if (tags.alwaysCrit) {
+        d *= num(ar.critMul, CRIT_POWER_MUL);
+        if (ar.critMul != null) tipPush(tl, ar, 'crit', num(ar.critMul, CRIT_POWER_MUL));
+      }
       // 재앙의검/구슬: 옛 사이트 support 자리. 2026-11-30 사이트는 결정력에서 빼고 수비 실수치 ×0.75 로 옮겼지만
       // 쓰는 쪽 화력이 오르는 게 맞아 유지 (사용자 결정 2026-11-30). 포톤게이저는 유효 물리/특수 기준.
-      if (isPhys && ar.movePowerFoeDefenseRuinMul != null) d *= num(ar.movePowerFoeDefenseRuinMul, 1);
-      if (isSpec && ar.movePowerFoeSpDefenseRuinMul != null) d *= num(ar.movePowerFoeSpDefenseRuinMul, 1);
+      if (isPhys && ar.movePowerFoeDefenseRuinMul != null) {
+        d *= num(ar.movePowerFoeDefenseRuinMul, 1);
+        tipPush(tl, ar, 'ruinDef', num(ar.movePowerFoeDefenseRuinMul, 1));
+      }
+      if (isSpec && ar.movePowerFoeSpDefenseRuinMul != null) {
+        d *= num(ar.movePowerFoeSpDefenseRuinMul, 1);
+        tipPush(tl, ar, 'ruinSpd', num(ar.movePowerFoeSpDefenseRuinMul, 1));
+      }
       // 전기로바꾸기·풍력발전 = 충전 상태 전기기 ×2. 맞아야 켜짐 → buffed 만 (사이트는 늘 켬, 2026-11-30).
-      if (buffed && ar.condFinalType != null && moveTypeEn === String(ar.condFinalType).toLowerCase()) d *= num(ar.condFinalMul, 1);
+      if (buffed && ar.condFinalType != null && moveTypeEn === String(ar.condFinalType).toLowerCase()) {
+        d *= num(ar.condFinalMul, 1);
+        tipPush(tl, ar, 'charge', num(ar.condFinalMul, 1));
+      }
       // 달인의띠·브레인포스(효과가 굉장할 때)·색안경(효과가 별로일 때): 상성표가 없어 "약점/반감 상정"으로 buffed 만 (사용자 결정 2026-11-10·2026-11-30).
       // 사이트 potential 은 수비 상성을 보고 같은 자리(도우미 뒤)에 곱함 — 달인의띠 ×4915/4096, 브레인포스 ×1.25, 색안경 ×2. 노말은 약점을 찌를 수 없어 앞 둘에서 제외.
       if (buffed && moveTypeEn !== 'normal') {
-        if (ir.superEffectiveMul != null) d *= num(ir.superEffectiveMul, 1);
-        if (ar.superEffectiveMul != null) d *= num(ar.superEffectiveMul, 1);
+        if (ir.superEffectiveMul != null) {
+          d *= num(ir.superEffectiveMul, 1);
+          tipPush(tl, ir, 'se', num(ir.superEffectiveMul, 1));
+        }
+        if (ar.superEffectiveMul != null) {
+          d *= num(ar.superEffectiveMul, 1);
+          tipPush(tl, ar, 'se', num(ar.superEffectiveMul, 1));
+        }
       }
-      if (buffed && ar.resistedMul != null) d *= num(ar.resistedMul, 1);
+      if (buffed && ar.resistedMul != null) {
+        d *= num(ar.resistedMul, 1);
+        tipPush(tl, ar, 'resisted', num(ar.resistedMul, 1));
+      }
       return d;
     }
 
@@ -388,13 +559,25 @@
         for (k = 0; k < steps.length && k < hits; k++) sum += Math.floor(powerG(steps[k], buffed) * l * d);
         return sum;
       }
-      var L = Math.floor(powerG(pnum, buffed) * l * d);
-      if (ar.parentalBond && !multihit) return L + pokeRound(L, 0.25);
+      // 애크러뱃 + 도구 있음 = buffed 만 위력 ×2 ("도구를 잃은 뒤"를 버프로 상정). 사이트에는 없는 동작 (사용자 결정 2026-12-11).
+      // 위력 자체를 바꾸므로 powerG 앞 (테크니션 상한 판정도 110 기준 — 도구 없을 때의 입구 처리와 같음).
+      var pw = pnum;
+      if (buffed && mv.nuoAcroLost) {
+        pw = pnum * 2;
+        tipPush(tc, ACRO_TIP_RULE, 'acroLost', 2);
+      }
+      var L = Math.floor(powerG(pw, buffed) * l * d);
+      if (ar.parentalBond && !multihit) {
+        tipPush(buffed ? tc : tb, ar, 'pb', 1.25);
+        return L + pokeRound(L, 0.25);
+      }
       return L * hits;
     }
 
     // 포톤가이저는 위에서 isPhys 가 바뀌므로 원래 분류 대신 실제 쓴 쪽을 돌려줌
-    return { base: total(lBase, false), buffed: total(lBuffed, true), cls: isPhys ? 'physical' : 'special' };
+    var baseN = total(lBase, false);
+    var buffedN = total(lBuffed, true);
+    return { base: baseN, buffed: buffedN, cls: isPhys ? 'physical' : 'special', tips: tipsOf(tb, tc) };
   }
 
   /**
@@ -402,7 +585,7 @@
    * @param {object} c slotAnalysis 문맥 — 타입·도구 규칙(종 한정 판정 끝남)·특성 규칙·결정력용 실수치(power, 폼 보정 반영)
    * @param {object} names koNames.forDocs(...) 해석기 (기술 id)
    * @param {object|null} moveTagsJson moveTags.json 전체 또는 null
-   * @returns {({ base: number, buffed: number, cls: string }|null)[]}
+   * @returns {({ base: number, buffed: number, cls: string, tips: { base: object[], cond: object[] } }|null)[]}
    */
   function computeMovePowers(moves, c, names, moveTagsJson) {
     var out = [null, null, null, null];
@@ -419,6 +602,10 @@
         condAtkMulPhysical: hi === 'A' ? abilityRule.condHighestStatMul : null,
         condSpaMulSpecial: hi === 'C' ? abilityRule.condHighestStatMul : null,
         powerMulRound: true,
+        // 말풍선 태그 (condStatTag): 고대활성 = 쾌청, 쿼크차지 = 일렉트릭필드. 숫자에는 안 쓰임.
+        tipCondStat: c.ability && c.ability.slug === 'quark-drive' ? 'et' : 'sun',
+        // 부스트에너지 = 날씨/필드 없이 켜짐 → base 에도 (사용자 결정 2026-12-11). statusMet 은 condPowerMul 까지 끌어와서 따로 둠.
+        condStatInBase: !!c.boosterEnergy,
       });
     }
     // 구슬로 확정된 상태이상 (slotAnalysis.heldStatus, 사용자 결정 2026-12-11): heldStatus = 객기 ×2·화상 반감,
@@ -442,8 +629,12 @@
       // 속임수: 상대 공격 실수치로 계산 (게임·사이트) — 상대가 없으니 결정력 비움.
       if (moveId === 'foulplay') continue;
       // 애크러뱃: 도구가 없으면 위력 2배 (게임·사이트 같음, 실측 2026-11-13).
-      if (moveId === 'acrobatics' && !c.hasItem && mv && parseInt(mv.power, 10) > 0) {
+      var acroNoItem = moveId === 'acrobatics' && !c.hasItem && mv && parseInt(mv.power, 10) > 0;
+      if (acroNoItem) {
         mv = Object.assign({}, mv, { power: parseInt(mv.power, 10) * 2 });
+      } else if (moveId === 'acrobatics' && mv) {
+        // 도구 있음 = buffed 만 ×2 (oneMovePowerInternalDual total, 사용자 결정 2026-12-11)
+        mv = Object.assign({}, mv, { nuoAcroLost: true });
       }
       // F8: 단일 호출로 base + buffed 동시 산출.
       var pair = oneMovePowerInternalDual(
@@ -458,6 +649,7 @@
         names,
         moveId
       );
+      if (pair && acroNoItem) pair.tips.base.push({ n: '애크러뱃', t: 'acroNoItem', m: 2 });
       out[i] = pair;
     }
     return out;

@@ -158,6 +158,30 @@ const F = {
     ability: '초상투영', stats: stats([0, 0, 0, 0, 0, 0], [155, 140, 104, 80, 116, 130]),
     moves: [mv('ivycudgel', 'Ivy Cudgel', '덩굴몽둥이', 'Grass', '풀', 100, 'Physical'), EMPTY_MV, EMPTY_MV, EMPTY_MV],
   }),
+  // 카드 말풍선 Task 4 (사용자 결정 2026-12-11): 애크러뱃 + 도구(버프만 위력 ×2), 열매 인라인 제외.
+  talonflame_acro_berry: slot(3, {
+    name: { id: 'talonflame', db_en: 'talonflame', smogon_id: 'talonflame', name: 'Talonflame', kr: '파이어로', types: ['Fire', 'Flying'] },
+    name_kr: '파이어로', sprite: '', first_type: 'fire', second_type: 'flying',
+    ability: '질풍날개', equipment: { en: 'Ganlon Berry', kr: '용아열매' },
+    stats: stats([0, 32, 0, 0, 0, 32], [153, 133, 91, 94, 89, 178]),
+    moves: [mv('acrobatics', 'Acrobatics', '애크러뱃', 'Flying', '비행', 55, 'Physical'), EMPTY_MV, EMPTY_MV, EMPTY_MV],
+  }),
+  // 쿼크차지, 도구 없음 + 방어 최고 → 인라인 내구력 제외 (복사 버프엔 그대로).
+  irontreads_quark: slot(4, {
+    name: { id: 'irontreads', db_en: 'iron-treads', smogon_id: 'irontreads', name: 'Iron Treads', kr: '무쇠바퀴', types: ['Ground', 'Steel'] },
+    name_kr: '무쇠바퀴', sprite: '', first_type: 'ground', second_type: 'steel',
+    ability: '쿼크차지',
+    stats: stats([0, 0, 0, 0, 0, 0], [165, 132, 140, 92, 90, 126]),
+    moves: [mv('earthquake', 'Earthquake', '지진', 'Ground', '땅', 100, 'Physical'), EMPTY_MV, EMPTY_MV, EMPTY_MV],
+  }),
+  // 고대활성 + 부스트에너지, 특공 최고 → 결정력 base 에도 ×1.3.
+  fluttermane_booster: slot(5, {
+    name: { id: 'fluttermane', db_en: 'flutter-mane', smogon_id: 'fluttermane', name: 'Flutter Mane', kr: '날개치는머리', types: ['Ghost', 'Fairy'] },
+    name_kr: '날개치는머리', sprite: '', first_type: 'ghost', second_type: 'fairy',
+    ability: '고대활성', equipment: { en: 'Booster Energy', kr: '부스트에너지' },
+    stats: stats([0, 0, 0, 32, 0, 0], [130, 75, 75, 187, 155, 155]),
+    moves: [mv('moonblast', 'Moonblast', '문포스', 'Fairy', '페어리', 95, 'Special'), EMPTY_MV, EMPTY_MV, EMPTY_MV],
+  }),
   empty_obj: {},
   empty_null: null,
   meta_only: { slot_display: '#5', sample_name: '', sp_used: 0, sp_total: 66, pokemon: { name: '', name_kr: '', moves: [] } },

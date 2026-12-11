@@ -92,7 +92,7 @@
       if (!ev.data || ev.data.source !== 'nuo-popup-embed' || ev.data.type !== 'NUO_POPUP_EMBED_HEIGHT') return;
       var h = Number(ev.data.height);
       // 88vh = CSS 기본값과 같은 상한 — 인라인 px 만 쓰면 낮은 창에서 박스가 화면 밖으로 나가 X 가 가려짐 (2026-12-10 리뷰)
-      if (h > 0) frame.style.height = 'min(' + (h + 2) + 'px, 580px, 88vh)';
+      if (h > 0) frame.style.height = 'min(' + (h + 2) + 'px, 590px, 88vh)';
       clearTimeout(revealTimer);
       requestAnimationFrame(reveal);
     };

@@ -1,5 +1,5 @@
 {
-  "version": 24,
+  "version": 25,
   "items": {
     "choice-band": {
       "atkMulPhysical": 1.5,
@@ -143,19 +143,27 @@
     },
     "ganlon-berry": {
       "bulkDefMul": 1.5,
+      "bulkConditional": true,
       "nameKo": "용아열매"
     },
     "apicot-berry": {
       "bulkSpdMul": 1.5,
+      "bulkConditional": true,
       "nameKo": "규살열매"
     },
     "kee-berry": {
       "bulkDefMul": 1.5,
+      "bulkConditional": true,
       "nameKo": "악키열매"
     },
     "maranga-berry": {
       "bulkSpdMul": 1.5,
+      "bulkConditional": true,
       "nameKo": "타라프열매"
+    },
+    "booster-energy": {
+      "activatesProtoQuark": true,
+      "nameKo": "부스트에너지"
     },
     "iron-plate": {
       "boostType": "steel",

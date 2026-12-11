@@ -54,6 +54,8 @@
     '--nuo-party-tint: rgba(255, 255, 255, 0.28);',
     '--nuo-tip-bg: #333;',
     '--nuo-tip-text: #fff;',
+    // 말풍선 안 회색 글자 (팀빌더 카드 말풍선 묶음 제목, 조건) — 시안 확정, tip 바탕 #333 위 6.73 (2026-12-11)
+    '--nuo-tip-muted: #bdbdbd;',
     '--nuo-hl-ring: #333;',
     '--nuo-on-fill: #fff;',
     '--nuo-def: #8FC31F;',
@@ -116,6 +118,7 @@
       ['--nuo-party-tint', 'rgba(255, 255, 255, 0.2)'],
       ['--nuo-tip-bg', D.borderStrong],
       ['--nuo-tip-text', D.text],
+      ['--nuo-tip-muted', D.text2], // tip 바탕 borderStrong 위 5.93 (textMuted 는 3.22 라 4.5 미달)
       ['--nuo-hl-ring', D.text],
       ['--nuo-dialog-border', D.surface3], // 사이트 --p-surface-200 다크 값과 같음 (SITE_VARS)
       ['--nuo-mu-immune-bg', D.surface3],

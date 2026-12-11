@@ -5,7 +5,17 @@
   if (location.search.indexOf('embed=1') >= 0) {
     document.body.classList.add('embed');
     function sendEmbedHeight() {
-      var h = document.body.scrollHeight;
+      // 머리/발 고정으로 body 높이 = iframe 높이라 body.scrollHeight 를 보내면 순환 (커지기만 하고 안 줄어듦).
+      // 내용의 자연 높이 = 머리 + 본문 scrollHeight + 발 (offsetHeight 는 테두리 포함).
+      var head = document.querySelector('.popup-head');
+      var main = document.getElementById('panelSettings');
+      var foot = document.querySelector('.popup-foot');
+      // main 은 flex:1 이라 내용이 iframe 보다 짧으면 늘어나 scrollHeight == clientHeight (= 현재 iframe 높이) 가 됨 → 모달이 안 줄고 재보고마다 +2px 래칫.
+      // 그래서 재는 순간에만 늘어남을 막고(flex:none) 자연 높이를 읽은 뒤 복원.
+      var prevFlex = main ? main.style.flex : '';
+      if (main) main.style.flex = 'none';
+      var h = (head ? head.offsetHeight : 0) + (main ? main.scrollHeight : 0) + (foot ? foot.offsetHeight : 0);
+      if (main) main.style.flex = prevFlex;
       if (h > 0) {
         window.parent.postMessage({
           source: 'nuo-popup-embed',
@@ -26,6 +36,7 @@
 
   var LK = {
     tbInlineEnabled: 'nuo_fmt_tbInlineEnabled',
+    tbInlineTipEnabled: 'nuo_fmt_tbInlineTipEnabled', // 카드 말풍선 (teamBuilderInlineAnnot 도 같은 키, 기본 켜짐)
     simpleSpeedCalcEnabled: 'nuo_fmt_simpleSpeedCalcEnabled',
     updateNoticeEnabled: 'nuo_fmt_updateNoticeEnabled',
   };
@@ -41,6 +52,7 @@
   var FMT_KEYS = FMT.map(function (f) { return f.key; });
 
   var tbInlineEnabledEl = document.getElementById('tbInlineEnabled');
+  var tbInlineTipEnabledEl = document.getElementById('tbInlineTipEnabled');
   var simpleSpeedCalcEnabledEl = document.getElementById('simpleSpeedCalcEnabled');
   var updateNoticeEnabledEl = document.getElementById('updateNoticeEnabled');
 
@@ -69,9 +81,19 @@
     guideEl.href = globalThis.nuoThemePalette.GUIDE_URL;
   }
 
+  /** 위 스위치(파티 결정력 및 내구력)가 꺼지면 말풍선 하위 칸 잠금 (applyShowdownLock 과 같은 방식). */
+  function applyTipLock() {
+    if (!tbInlineTipEnabledEl || !tbInlineEnabledEl) return;
+    var off = !tbInlineEnabledEl.checked;
+    tbInlineTipEnabledEl.disabled = off;
+    tbInlineTipEnabledEl.parentElement.classList.toggle('is-muted', off);
+  }
+
   function applyExtensionPrefsFromLocal(got) {
     if (chrome.runtime.lastError) {
       if (tbInlineEnabledEl) tbInlineEnabledEl.checked = true;
+      if (tbInlineTipEnabledEl) tbInlineTipEnabledEl.checked = true;
+      applyTipLock();
       if (simpleSpeedCalcEnabledEl) simpleSpeedCalcEnabledEl.checked = true;
       if (updateNoticeEnabledEl) updateNoticeEnabledEl.checked = true;
       return;
@@ -79,6 +101,10 @@
     if (tbInlineEnabledEl) {
       tbInlineEnabledEl.checked = got[LK.tbInlineEnabled] !== false;
     }
+    if (tbInlineTipEnabledEl) {
+      tbInlineTipEnabledEl.checked = got[LK.tbInlineTipEnabled] !== false;
+    }
+    applyTipLock();
     if (simpleSpeedCalcEnabledEl) {
       simpleSpeedCalcEnabledEl.checked = got[LK.simpleSpeedCalcEnabled] !== false;
     }
@@ -113,6 +139,7 @@
 
   var EXTENSION_PREF_KEYS = [
     LK.tbInlineEnabled,
+    LK.tbInlineTipEnabled,
     LK.simpleSpeedCalcEnabled,
     LK.updateNoticeEnabled,
   ];
@@ -127,6 +154,7 @@
     }
     var hit =
       Object.prototype.hasOwnProperty.call(changes, LK.tbInlineEnabled) ||
+      Object.prototype.hasOwnProperty.call(changes, LK.tbInlineTipEnabled) ||
       Object.prototype.hasOwnProperty.call(changes, LK.simpleSpeedCalcEnabled) ||
       Object.prototype.hasOwnProperty.call(changes, LK.updateNoticeEnabled);
     if (!hit) return;
@@ -147,6 +175,13 @@
   if (tbInlineEnabledEl) {
     tbInlineEnabledEl.addEventListener('change', function () {
       chrome.storage.local.set({ [LK.tbInlineEnabled]: !!tbInlineEnabledEl.checked });
+      applyTipLock();
+    });
+  }
+
+  if (tbInlineTipEnabledEl) {
+    tbInlineTipEnabledEl.addEventListener('change', function () {
+      chrome.storage.local.set({ [LK.tbInlineTipEnabled]: !!tbInlineTipEnabledEl.checked });
     });
   }
 

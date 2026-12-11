@@ -3,6 +3,7 @@ importScripts('shareToRaw.js');
 importScripts('fmtCommon.js');
 importScripts('koNames.js');
 importScripts('formatter.js');
+importScripts('tipLabels.js');
 importScripts('calcPayload.js');
 importScripts('simpleMovePower.js');
 importScripts('attackerFormOverride.js');
@@ -19,6 +20,7 @@ importScripts('showdownImport.js');
 
   var SL = globalThis.nuoSlotRead;
   var SMP = globalThis.simpleMovePower;
+  var TL = globalThis.nuoTipLabels;
 
   /** 확장 패키지 JSON 파일 → 읽기 실패·모양 이상 때 쓸 빈 문서. */
   var DOC_EMPTY = {
@@ -603,6 +605,8 @@ importScripts('showdownImport.js');
           movePowerSuffixes: [null, null, null, null],
           bulkText: '',
           bulkCompact: '',
+          moveTips: [null, null, null, null],
+          bulkTip: null,
         });
         return true;
       }
@@ -616,6 +620,11 @@ importScripts('showdownImport.js');
             }),
             bulkText: globalThis.formatBulkLinesFromComp(a.bulkInline),
             bulkCompact: globalThis.formatBulkCompactSlashFromComp(a.bulkInline),
+            // 호버 말풍선 데이터 — 인라인 숫자를 설명하므로 bulkInline 기준. 모듈이 없으면 말풍선만 빠짐.
+            moveTips: [0, 1, 2, 3].map(function (mi) {
+              return TL ? TL.powerTip(mp[mi] || null) : null;
+            }),
+            bulkTip: TL ? TL.bulkTip(a.bulkInline || null) : null,
           });
         })
         .catch(function (err) {
