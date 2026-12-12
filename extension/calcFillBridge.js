@@ -17,8 +17,8 @@
  * 읽기 NUO_READ_CALC_V1 → NUO_CALC_READ_RESULT { attacker, defender } (F3 결과 한 줄 복사): 계산기 칸 값만, 쓰기 없음.
  */
 (function () {
-  if (window.__NUO_CALC_BRIDGE_V48__) return;
-  window.__NUO_CALC_BRIDGE_V48__ = true;
+  if (window.__NUO_CALC_BRIDGE_V49__) return;
+  window.__NUO_CALC_BRIDGE_V49__ = true;
 
   // 2026-11-30 사이트 챔피언스/9세대 모드 분리 — 키에 모드 접미 (`/calculator-gen9` 등 9세대 라우트는 확장 대상 아님).
   var KEY_POKE_LIST = '$spokemon_list.champions';
@@ -458,7 +458,13 @@
     }
   }
 
-  function runApplyCalcFill(job, done) {
+  // 도감($spokemon_list)은 hydration 뒤 /api/pokemon 응답으로 채워져 칩이 먼저 보임 (실측 2026-12-12: 칩 1.15초, 도감 1.97초).
+  // 그 사이 클릭은 alert 대신 100ms 간격으로 최대 5초 기다렸다가 채움.
+  var DEX_WAIT_MS = 5000;
+  var DEX_WAIT_STEP = 100;
+
+  function runApplyCalcFill(job, done, waitedMs) {
+    waitedMs = waitedMs || 0;
     var state = getNuxtState();
     if (!state) {
       done({ ok: false, error: 'nuxt_state_not_found' });
@@ -468,6 +474,16 @@
     if (!calcShellReady(state, page)) {
       var pl = state[KEY_POKE_LIST];
       if (!Array.isArray(pl) || pl.length === 0) {
+        if (waitedMs < DEX_WAIT_MS) {
+          setTimeout(function () {
+            try {
+              runApplyCalcFill(job, done, waitedMs + DEX_WAIT_STEP);
+            } catch (e) {
+              done({ ok: false, error: String((e && e.message) || e) });
+            }
+          }, DEX_WAIT_STEP);
+          return;
+        }
         done({ ok: false, error: 'calc_dex_not_ready' });
       } else if (page === 'speed') {
         done({ ok: false, error: 'speed_state_not_found' });
