@@ -710,7 +710,7 @@
     if (!hasF) {
       var note = document.createElement('div');
       note.className = 'table-note';
-      note.style.cssText = 'font-size:10px;color:var(--nuo-text-faint);margin-bottom:8px;';
+      note.style.cssText = 'font-size:10px;color:var(--nuo-text-muted);margin-bottom:8px;';
       note.textContent = '포켓몬을 선택하면 추월/동속 기준이 표시됩니다.';
       body.appendChild(note);
     }

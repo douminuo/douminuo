@@ -9,7 +9,7 @@
     '.box.matchup-box { width: 450px; max-height: 90%; overflow-y: auto; overscroll-behavior: contain; padding-top: 20px; }',
     '.empty { margin: 24px 0 4px; font-size: 12px; color: var(--nuo-text-muted); text-align: center; }',
     // 바깥 모서리 = 표 overflow 대신 모서리 칸을 둥글게 — 마지막 행 핑크 테두리가 잘리지 않고 곡선을 따라감 (리뷰 #9)
-    '.mt { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font: 400 10px var(--nuo-font); color: var(--nuo-text); box-shadow: 0 0 0 1px var(--nuo-grid); border-radius: 8px; }',
+    '.mt { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font: 400 10px var(--nuo-font); color: var(--nuo-text); box-shadow: 0 0 0 1px var(--nuo-field-border); border-radius: 8px; }',
     '.mt thead tr > :first-child { border-top-left-radius: 8px; }',
     '.mt thead tr > :last-child { border-top-right-radius: 8px; }',
     '.mt tbody tr:last-child > :first-child { border-bottom-left-radius: 8px; }',
@@ -19,7 +19,7 @@
     '.mt td[data-ab]:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: -2px; }',
     '.mt col.c-type { width: 44px; }',
     '.mt col.c-sum { width: 34px; }',
-    '.mt th, .mt td { padding: 0; text-align: center; border-right: 0.6px solid var(--nuo-grid); border-bottom: 0.6px solid var(--nuo-grid); }',
+    '.mt th, .mt td { padding: 0; text-align: center; border-right: 0.6px solid var(--nuo-field-border); border-bottom: 0.6px solid var(--nuo-field-border); }',
     '.mt thead th { height: 38px; background: var(--nuo-grid-head); font-weight: 500; }',
     '.mt tbody th, .mt td { height: 22px; position: relative; font-weight: 400; }',
     '.sp { display: block; width: 30px; height: 30px; margin: 0 auto; object-fit: contain; }',
@@ -31,7 +31,7 @@
     // 바탕 위 대비 4.5 가 되는 만큼만 진하게 (디자인 리뷰 #1, 사용자 2026-11-18) — 총계 1·2단계도 같은 짝
     '.g-quad { background: var(--nuo-mu-p2-bg); color: var(--nuo-mu-p2); font-weight: 500; }',
     '.g-double { background: var(--nuo-mu-p1-bg); color: var(--nuo-mu-p1); }',
-    '.g-immune { background: var(--nuo-mu-immune-bg); color: var(--nuo-text-strong); }',
+    '.g-immune { background: var(--nuo-fill-muted); color: var(--nuo-text-strong); }',
     '.g-quarter { background: var(--nuo-mu-b2-bg); color: var(--nuo-mu-b2); font-weight: 500; }',
     '.g-half { background: var(--nuo-mu-b1-bg); color: var(--nuo-mu-b1); }',
     '.dot { position: absolute; top: 3px; right: 3px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }',
@@ -49,19 +49,19 @@
     '.r2 { background: var(--nuo-mu-b2-bg); color: var(--nuo-mu-b2); }',
     '.r3 { background: var(--nuo-mu-b3-bg); color: var(--nuo-mu-b3); font-weight: 500; }',
     // 약점 우세 행 = 행 전체(칩~총계) 핑크 테두리, 회색 상자 위
-    '.mt tbody tr.hot > * { border-top: 1.5px solid #E4007F; border-bottom: 1.5px solid #E4007F; }',
-    '.mt tbody tr.hot > :first-child { border-left: 1.5px solid #E4007F; }',
-    '.mt tbody tr.hot > :last-child { border-right: 1.5px solid #E4007F; }',
+    '.mt tbody tr.hot > * { border-top: 1.5px solid var(--nuo-primary); border-bottom: 1.5px solid var(--nuo-primary); }',
+    '.mt tbody tr.hot > :first-child { border-left: 1.5px solid var(--nuo-primary); }',
+    '.mt tbody tr.hot > :last-child { border-right: 1.5px solid var(--nuo-primary); }',
     // 공격 탭 (F4 b) — 폭은 행렬에 맞춰 넓힘 (탭 전환 시 폭 변화는 디자인 단계에서 판단, 사용자 2026-11-19). 색 = 임시
     '.box.matchup-box.atk { width: 680px; }',
     '.count { margin: 10px 0 8px; }',
     '.cv { border-collapse: separate; border-spacing: 0; table-layout: fixed; margin: 0 auto; font: 400 10px var(--nuo-font); color: var(--nuo-text); }',
     '.cv th, .cv td { width: 34px; height: 22px; padding: 0; text-align: center; }',
-    '.cv td[data-k], .cv td.gap { border-right: 0.6px solid var(--nuo-grid); border-bottom: 0.6px solid var(--nuo-grid); cursor: default; }',
+    '.cv td[data-k], .cv td.gap { border-right: 0.6px solid var(--nuo-field-border); border-bottom: 0.6px solid var(--nuo-field-border); cursor: default; }',
     // 칸 테두리 = 오른쪽·아래만이라 대각선(.d) 왼쪽·첫 줄 위가 뚫려 보임 → 안쪽 그림자로 채움 (크기 안 바뀜 — 창 높이 맞춤 유지, 사용자 2026-11-20)
-    '.cv td.d { box-shadow: inset 0.6px 0 0 var(--nuo-grid); }',
-    '.cv tbody tr:first-child td { box-shadow: inset 0 0.6px 0 var(--nuo-grid); }',
-    '.cv tbody tr:first-child td.d { box-shadow: inset 0.6px 0 0 var(--nuo-grid), inset 0 0.6px 0 var(--nuo-grid); }',
+    '.cv td.d { box-shadow: inset 0.6px 0 0 var(--nuo-field-border); }',
+    '.cv tbody tr:first-child td { box-shadow: inset 0 0.6px 0 var(--nuo-field-border); }',
+    '.cv tbody tr:first-child td.d { box-shadow: inset 0.6px 0 0 var(--nuo-field-border), inset 0 0.6px 0 var(--nuo-field-border); }',
     '.cv td[data-k]:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: -2px; }',
     // 색 = 찌르는 마리가 적은 곳에만 (실제 파티는 대부분 3+ 라 진한 단계가 구멍을 묻었음 — 사용자 2026-11-19).
     // 0 = 방어표 반감 3단계, 1 = 0.25배 칸 파랑, 2 = 색 없음, 3+ = 2배 칸 옅은 핑크. 대비 = (a) 값 그대로 4.5 이상
