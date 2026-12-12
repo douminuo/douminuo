@@ -137,15 +137,20 @@
       return Promise.reject(new Error(mapErr('empty_slot')));
     }
     var role = side === 'defender' ? 'defender' : 'attacker';
+    var chip = typeof moveIndex === 'number';
+    var gen = memoGen;
     return getCalcPayloadsFromSlot(slot, role, moveIndex).then(function (pl) {
       if (!pl) throw new Error(mapErr('no_valid_payload'));
-      return applyPayload(role, pl, typeof moveIndex === 'number').then(function (r) {
+      return applyPayload(role, pl, chip).then(function (r) {
         // F3 결과 한 줄의 성격 이름 — 사이트 칸엔 배율만 있어 넣은 슬롯의 성격을 기억 (탭 메모리만).
         // shortcut: 킬가르도 공격측은 bridge 가 블레이드폼으로 바꿔 넣어 종이 안 맞음 → 추정 표기로 떨어짐. 문제 되면 bridge 가 넣은 종 이름을 돌려받기.
         natureMemo[role] = { speciesKo: pl.speciesKo, natureKo: globalThis.nuoSlotRead.nature(slot), mul: pl.nature };
-        if (currentPage() !== 'calc') return r;
+        // 칩 클릭 = 같은 슬롯, 이름 안 바뀜 → 기억 그대로 (도중에 사용자가 종을 바꿨으면 그 종에 칩이 붙지 않게).
+        if (currentPage() !== 'calc' || chip) return r;
         // F1 칩 기억: 이름은 페이로드 대신 화면 값 — bridge 가 종을 바꿔 넣을 수 있음 (킬가르도 블레이드폼 remap). watcher 가 그릴 때까지 한 틱.
         return waitForPageFrame().then(function () {
+          // 채우는 도중 교체·초기화를 눌렀으면 이 이름이 어느 쪽 것인지 모름 → 기억하지 않음 (다시 채우면 뜸).
+          if (gen !== memoGen) return r;
           filledMemo[role] = { slot: slot, shownName: calcNameValue(role) };
           fireFilledChange();
           return r;
@@ -157,6 +162,7 @@
   /* ===== F1 기술 칩 — 양쪽에 마지막으로 자동입력한 슬롯 기억 (calcMoveChips.js 가 씀, 탭 메모리만) ===== */
 
   var filledMemo = { attacker: null, defender: null };
+  var memoGen = 0; // 교체·초기화마다 +1 — 진행 중인 자동입력이 낡은 쪽에 기억을 쓰지 않게
   var filledListeners = [];
 
   function fireFilledChange() {
@@ -167,7 +173,11 @@
 
   /** 계산기 공격(0)·수비(1) 패널 "포켓몬 이름" 칸 값. 못 찾으면 ''. */
   function calcNameValue(side) {
-    var el = CS.findTextLeaves(/^포켓몬 이름$/)[side === 'defender' ? 1 : 0];
+    return inputValueNear(CS.findTextLeaves(/^포켓몬 이름$/)[side === 'defender' ? 1 : 0]);
+  }
+
+  /** 사이트 라벨 글자 leaf 에서 위로 올라가며 처음 만나는 input 의 값 (calcMoveChips 도 씀). 못 찾으면 ''. */
+  function inputValueNear(el) {
     while (el && el !== document.body) {
       var inp = el.querySelector('input');
       if (inp) return String(inp.value || '').trim();
@@ -197,6 +207,7 @@
     } else {
       return;
     }
+    memoGen++;
     fireFilledChange();
   }
 
@@ -456,6 +467,7 @@
     fillFromSlot: orchestrateCalcFillFromSlot,
     filled: function (side) { return filledMemo[side === 'defender' ? 'defender' : 'attacker']; },
     nameValue: calcNameValue,
+    inputValueNear: inputValueNear,
     onChange: function (cb) { filledListeners.push(cb); },
   };
 
