@@ -110,6 +110,8 @@ Puts a Pokémon from your team, or a set from the Box, into the damage calculato
 2. Click the set you want.
 3. Choose the attacker or defender side.
 
+When you fill the attacker side, that Pokémon's attacking moves appear under the move name. Click another move to switch to it without typing.
+
 ### Speed tiers
 
 <img src="assets/readme/03-speed-table.webp" alt="Speed tier table" style="max-width: 100%; height: auto;" />
