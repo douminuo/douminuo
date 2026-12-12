@@ -118,9 +118,9 @@
       ['--nuo-slot-tint', D.borderStrong],
       // 15% 줄인 초록 위에 .28 그대로면 칸만 튐 (2026-12-10 사용자) — 바탕 대비 라이트 1.38 에 맞춘 .2 (1.34)
       ['--nuo-party-tint', 'rgba(255, 255, 255, 0.2)'],
-      ['--nuo-tip-bg', D.borderStrong],
+      ['--nuo-tip-bg', D.tipBg], // 라이트와 같은 #333 — 이유는 themePalette.js tipBg 주석
       ['--nuo-tip-text', D.text],
-      ['--nuo-tip-muted', D.text2], // tip 바탕 borderStrong 위 5.93 (textMuted 는 3.22 라 4.5 미달)
+      ['--nuo-tip-muted', D.text2], // tip 바탕 #333 위 ≥7 (textMuted 는 4.5 미달일 수 있어 text2 유지)
       ['--nuo-hl-ring', D.text],
       ['--nuo-dialog-border', D.surface3], // 사이트 --p-surface-200 다크 값과 같음 (SITE_VARS)
       ['--nuo-mu-immune-bg', D.surface3],

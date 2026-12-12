@@ -264,7 +264,7 @@ const TOKEN_DARK = {
   '--nuo-text-2': D5.text2, '--nuo-text-slate': D5.text2, '--nuo-text-faint': D5.textMuted,
   '--nuo-placeholder': D5.textDisabled, '--nuo-icon': D5.textMuted, '--nuo-divider': D5.borderStrong,
   '--nuo-grid': D5.border, '--nuo-grid-head': D5.surface3, '--nuo-btn-ghost': D5.surface3,
-  '--nuo-slot-tint': D5.borderStrong, '--nuo-party-tint': 'rgba(255, 255, 255, 0.2)', '--nuo-tip-bg': D5.borderStrong, '--nuo-tip-text': D5.text, '--nuo-tip-muted': D5.text2, '--nuo-hl-ring': D5.text,
+  '--nuo-slot-tint': D5.borderStrong, '--nuo-party-tint': 'rgba(255, 255, 255, 0.2)', '--nuo-tip-bg': D5.tipBg, '--nuo-tip-text': D5.text, '--nuo-tip-muted': D5.text2, '--nuo-hl-ring': D5.text,
   '--nuo-dialog-border': D5.surface3, '--nuo-mu-immune-bg': D5.surface3, '--nuo-mu-total': D5.textDisabled,
 };
 const MS = P.MATCHUP_SCALE;
