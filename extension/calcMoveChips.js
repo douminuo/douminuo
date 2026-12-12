@@ -26,16 +26,6 @@
     return CS.findTextLeaves(/^기술명$/)[0] || null;
   }
 
-  /** leaf 에서 위로 올라가며 처음 만나는 input 의 값. */
-  function inputValueNear(el) {
-    while (el && el !== document.body) {
-      var inp = el.querySelector('input');
-      if (inp) return String(inp.value || '').trim();
-      el = el.parentElement;
-    }
-    return '';
-  }
-
   /**
    * 기술명 줄 = 기술명 leaf 의 조상 중 공격측 "포켓몬 이름" leaf 를 품지 않는 가장 높은 것 (그 부모 = 고정 높이 칸).
    * Tailwind 클래스 대신 글자 앵커 (MAINTENANCE §4-6).
@@ -78,6 +68,9 @@
     function render() {
       if (!api || !SL) return;
       var m = api.filled('attacker');
+      var wasOpen = wrap.classList.contains('open');
+      // 기억도 없고 닫혀 있으면 할 일 없음 — 250ms 마다 문서를 훑지 않게.
+      if (!m && !wasOpen) return;
       var name = api.nameValue('attacker');
       var moves = m && name && name === m.shownName ? SL.attackMoves(m.slot) : [];
       var open = moves.length > 0;
@@ -96,11 +89,15 @@
         lastKey = key;
       }
       if (open) curSlot = m.slot;
-      wrap.classList.toggle('open', open);
-      inner.inert = !open;
-      var cur = inputValueNear(moveLeaf());
+      if (open !== wasOpen) {
+        wrap.classList.toggle('open', open);
+        inner.inert = !open;
+      }
+      if (!open) return;
+      var cur = api.inputValueNear(moveLeaf());
       [].forEach.call(bar.children, function (b) {
-        b.setAttribute('aria-pressed', String(b.textContent === cur));
+        var p = String(b.textContent === cur);
+        if (b.getAttribute('aria-pressed') !== p) b.setAttribute('aria-pressed', p);
       });
     }
 
