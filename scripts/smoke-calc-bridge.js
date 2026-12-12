@@ -67,13 +67,13 @@ function freshState(page, atkMove) {
  * calcFill.orchestrateCalcFillFromSlot 과 같은 흐름 (메시지 V31 { side, payload, page }).
  * @returns {Promise<{ err: string } | { ok: boolean, error?: string, side: object }>}
  */
-async function fill(slotData, side, page, atkMove, prevState, moveIndex) {
+async function fill(slotData, side, page, atkMove, prevState, moveIndex, moveOnly) {
   const bg = await sw.send({ type: 'GET_CALC_PAYLOADS_FROM_SLOT', slot: slotData, side, page, moveIndex });
   if (!bg || !bg.ok) return { err: (bg && bg.error) || 'no_bg' };
   if (!bg.payload) return { err: 'no_valid_payload' };
   const state = prevState || freshState(page, atkMove);
   const r = mountBridge(state, page === 'speed' ? '/speed' : '/')({
-    source: 'nuo-calc-ext', type: 'NUO_APPLY_CALC_V31', requestId: 'r', side, payload: bg.payload, page,
+    source: 'nuo-calc-ext', type: 'NUO_APPLY_CALC_V32', requestId: 'r', side, payload: bg.payload, page, moveOnly,
   });
   const key = page === 'speed' ? '$sspeed.champions.' + side : '$scalculator.champions.' + side;
   return { ok: !!(r && r.ok), error: r && r.error, side: state[key] };
@@ -176,6 +176,18 @@ async function run() {
     r = await chip(mi);
     assert(r.move.name.id === 'earthquake', 'chip fallback ' + JSON.stringify(mi) + ': ' + r.move.name.id);
   }
+  // 칩 클릭 = moveOnly (사용자 2026-12-12 B안): 기술 + 그 기술 분류의 능력치·개체값·성격 칸만 슬롯 값, 나머지는 사용자가 바꾼 값 유지.
+  // (사이트 드롭다운으로 물리→특수를 바꾸면 능력치 칸이 공격 SP 그대로 남음 — 실측 2026-12-12. 칩은 슬롯 특공 SP 로 다시 씀.)
+  const hand = (await fill(chipMime, 'attacker', 'calc')).side;
+  Object.assign(hand, { level: 77, hp_percent: 40, cc: { en: 'Paralysis', kr: '마비' }, rankup: 2,
+    ability: { en: 'Filter', kr: '필터' }, equipment: { en: 'Leftovers', kr: '먹다남은음식' }, weather: { en: 'Rain', kr: '비' } });
+  const handState = freshState('calc');
+  handState['$scalculator.champions.attacker'] = hand;
+  const nameBefore = hand.name;
+  r = await fill(chipMime, 'attacker', 'calc', null, handState, 1, true);
+  assert(r.ok && r.side.move.name.id === 'psychic' && r.side.effort === 2 && r.side.personality === 0.9, 'moveOnly switches cell: ' + JSON.stringify([r.side.move.name.id, r.side.effort, r.side.personality]));
+  assert(r.side.name === nameBefore && r.side.level === 77 && r.side.hp_percent === 40 && r.side.cc.kr === '마비' && r.side.rankup === 2 &&
+    r.side.ability.kr === '필터' && r.side.equipment.kr === '먹다남은음식' && r.side.weather.kr === '비', 'moveOnly keeps hand edits: ' + JSON.stringify(r.side));
   // 영문 slug 문자열 이름 + 분류·위력 있음 → 골라짐, id 풀림
   const slugName = JSON.parse(JSON.stringify(F.text_only));
   slugName.pokemon.moves[0] = { name: 'play-rough', name_kr: '', type: '페어리', power: 90, damage_class: 'Physical' };
@@ -185,10 +197,10 @@ async function run() {
 
   // bridge 단독 오류 코드 — 매퍼(mapCalcFillError)가 아는 코드
   const bg = await sw.send({ type: 'GET_CALC_PAYLOADS_FROM_SLOT', slot: hippo, side: 'defender', page: 'calc' });
-  const msg = { source: 'nuo-calc-ext', type: 'NUO_APPLY_CALC_V31', requestId: 'r', side: 'defender', payload: bg.payload, page: 'calc' };
-  // 옛 타입 V30 은 무시 (페이지에 남은 옛 bridge 와 섞이지 않게)
-  r = mountBridge(freshState('calc', ATK_MOVES.physical))(Object.assign({}, msg, { type: 'NUO_APPLY_CALC_V30' }));
-  assert(r === undefined, 'V30 must be ignored: ' + JSON.stringify(r));
+  const msg = { source: 'nuo-calc-ext', type: 'NUO_APPLY_CALC_V32', requestId: 'r', side: 'defender', payload: bg.payload, page: 'calc' };
+  // 옛 타입 V31 은 무시 (페이지에 남은 옛 bridge 와 섞이지 않게)
+  r = mountBridge(freshState('calc', ATK_MOVES.physical))(Object.assign({}, msg, { type: 'NUO_APPLY_CALC_V31' }));
+  assert(r === undefined, 'V31 must be ignored: ' + JSON.stringify(r));
   // 빈 칸 = SW 응답 실패 (화면 문구는 calcFill 의 mapCalcFillError)
   const empty = await sw.send({ type: 'GET_CALC_PAYLOADS_FROM_SLOT', slot: F.meta_only, side: 'defender', page: 'calc' });
   assert(empty && !empty.ok && empty.error === 'empty_slot', 'empty slot code: ' + JSON.stringify(empty));

@@ -52,7 +52,7 @@
   /**
    * 계산기 페이지의 MAIN-world bridge 에 한쪽 페이로드 전송 (어느 칸에 넣을지는 bridge 가 정함).
    */
-  function applyPayload(side, payload) {
+  function applyPayload(side, payload, moveOnly) {
     var requestId = String(Date.now()) + '-' + Math.random().toString(16).slice(2);
 
     return injectBridgeFromBackground()
@@ -86,11 +86,12 @@
           window.postMessage(
             {
               source: 'nuo-calc-ext',
-              type: 'NUO_APPLY_CALC_V31',
+              type: 'NUO_APPLY_CALC_V32',
               requestId: requestId,
               side: side,
               payload: payload,
               page: currentPage(),
+              moveOnly: !!moveOnly,
             },
             '*'
           );
@@ -128,8 +129,8 @@
    * 슬롯 직접 입력 — 한 슬롯을 한쪽(공/수) 패널에 적용.
    * @param {object} slot
    * @param {'attacker'|'defender'} side
-   * @param {number=} moveIndex 공격측 기술 칸 0~3 (F1 칩) — 칩도 공격측 전체를 다시 채움 (물리↔특수가 바뀌면 bridge cellIndex 가
-   *   공격/특공 칸과 성격을 다시 골라야 해서 기술만 바꾸는 메시지를 따로 두지 않음).
+   * @param {number=} moveIndex 공격측 기술 칸 0~3 (F1 칩) — 주면 bridge moveOnly: 기술 + 그 분류의 능력치·개체값·성격 칸만 슬롯 값,
+   *   나머지는 사용자가 계산기에서 바꾼 값 유지 (사용자 2026-12-12 B안, 이유 = calcFillBridge.applySideFromPayload 주석).
    */
   function orchestrateCalcFillFromSlot(slot, side, moveIndex) {
     if (!slot || typeof slot !== 'object') {
@@ -138,7 +139,7 @@
     var role = side === 'defender' ? 'defender' : 'attacker';
     return getCalcPayloadsFromSlot(slot, role, moveIndex).then(function (pl) {
       if (!pl) throw new Error(mapErr('no_valid_payload'));
-      return applyPayload(role, pl).then(function (r) {
+      return applyPayload(role, pl, typeof moveIndex === 'number').then(function (r) {
         // F3 결과 한 줄의 성격 이름 — 사이트 칸엔 배율만 있어 넣은 슬롯의 성격을 기억 (탭 메모리만).
         // shortcut: 킬가르도 공격측은 bridge 가 블레이드폼으로 바꿔 넣어 종이 안 맞음 → 추정 표기로 떨어짐. 문제 되면 bridge 가 넣은 종 이름을 돌려받기.
         natureMemo[role] = { speciesKo: pl.speciesKo, natureKo: globalThis.nuoSlotRead.nature(slot), mul: pl.nature };
