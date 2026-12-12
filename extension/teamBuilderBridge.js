@@ -5,8 +5,8 @@
  * NUO_TEAM_LOOKUP_REPLY_V2 = Showdown 가져오기 이름 → 사이트 행 (요청한 이름만 + 그 종들의 특성, V15).
  */
 (function () {
-  if (window.__NUO_TEAM_BUILDER_BRIDGE_V17__) return;
-  window.__NUO_TEAM_BUILDER_BRIDGE_V17__ = true;
+  if (window.__NUO_TEAM_BUILDER_BRIDGE_V18__) return;
+  window.__NUO_TEAM_BUILDER_BRIDGE_V18__ = true;
 
   // 2026-11-30 사이트 챔피언스/9세대 모드 분리 — 도감 키에 모드 접미. 사이트 파티 화면은 모드 인자 없이 불러
   // 기본값 gen9 키를 씀 (번들 `(t="gen9")=>…pokemon_list.${t}`) — /party 를 바로 열면 gen9 만 있음 (실측 2026-11-30).
@@ -209,6 +209,7 @@
   }
 
   window.addEventListener('message', function (ev) {
+    if (ev.source !== window) return; // 다른 출처 iframe 차단 (보안 감사 2026-12-12)
     var d = ev.data;
     if (!d || d.source !== MSG_EXT || d.type !== 'NUO_TEAM_GET_SLOTS') return;
     var rid = d.requestId != null ? String(d.requestId) : '';

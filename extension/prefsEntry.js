@@ -89,6 +89,7 @@
     };
     document.addEventListener('keydown', escHandler, true);
     heightHandler = function (ev) {
+      if (ev.source !== frame.contentWindow) return; // 우리 설정창 iframe 만 (보안 감사 2026-12-12)
       if (!ev.data || ev.data.source !== 'nuo-popup-embed' || ev.data.type !== 'NUO_POPUP_EMBED_HEIGHT') return;
       var h = Number(ev.data.height);
       // 88vh = CSS 기본값과 같은 상한 — 인라인 px 만 쓰면 낮은 창에서 박스가 화면 밖으로 나가 X 가 가려짐 (2026-12-10 리뷰)

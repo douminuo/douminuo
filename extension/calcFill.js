@@ -68,6 +68,7 @@
           }, 45000);
 
           function onMsg(ev) {
+            if (ev.source !== window) return; // 다른 출처 iframe 차단 (보안 감사 2026-12-12)
             var d = ev.data;
             if (!d || d.source !== 'nuo-calc-page' || d.type !== 'NUO_CALC_RESULT') return;
             if (String(d.requestId) !== requestId) return;
