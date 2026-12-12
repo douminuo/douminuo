@@ -99,22 +99,12 @@ Save sets (샘플) and teams (파티) to the Box and load them later.
 <img src="assets/readme/01-calc-auto-fill.webp" alt="Damage calculator auto-fill" style="max-width: 100%; height: auto;" />
 
 Puts a Pokémon from your team, or a set from the Box, into the damage calculator in one click.
+<br>It works the same way on the speed page.
 
-**From your team**
-1. Build the Pokémon you want on the team page first.
-2. Go to the calculator (or speed) page.
-3. Click a Pokémon in **My team (내 파티)** at the top.
-
-**From the Box**
-1. On the calculator page, click the **Box (박스)** button in the middle of the page.
-2. Click the set you want.
-3. Choose the attacker or defender side.
-
-**Switching moves**
-1. When you fill the attacker side from your team or the Box, that Pokémon's attacking moves appear under the move name.
-2. Click a move to switch to it. If it changes between physical and special, the stat and nature cells change to match.
-
-A defender filled this way follows the attacker's move too. When the move changes between physical and special, its stat points and nature switch to the Defense or Sp. Def values.
+1. **My team (내 파티)**: Build the Pokémon you want to use on the team page first. Then click it in **My team** at the top of the calculator page to fill it in.
+2. **Box (박스)**: Click the **Box** button in the middle of the calculator page. Click one of your saved sets, then choose the attacker or defender side to fill it in.
+3. On the attacker side, your Pokémon's attacking moves appear under the move name. Click one to switch moves quickly.
+4. On the defender side, its stat points and nature switch between the Defense and Sp. Def values whenever the attacker's move changes between physical and special.
 
 ### Speed tiers
 
