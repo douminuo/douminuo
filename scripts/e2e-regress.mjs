@@ -112,10 +112,12 @@ const SCENES = [
     await dismissOnboarding(pid);
     const h = await until(pid, "() => { const k = [...document.querySelectorAll('[data-nuo-inject]')].map((h) => h.getAttribute('data-nuo-inject')); return ['prefs-entry', 'prefs-settings', 'tb-party-copy'].every((x) => k.includes(x)) && k; }");
     check('파티 우리 host (박스 줄, 설정, 파티 복사)', h, await hosts(pid));
+    // 도감은 우리 host 보다 늦게 올 수 있음 (/api/pokemon, 2026-12-12 실측) — 빈 배열 [] 이면 find 가 undefined
+    check('파티 도감 로드', await until(pid, "() => { const s = window.__NUXT__.state; return ['gen9', 'champions'].some((k) => (s['$spokemon_list.' + k] || []).length > 0); }"));
     // 1번 칸 = 헤라크로스 근성+화염구슬 (사이트 store 직접 — 파티는 만져도 됨, CLAUDE §4)
     await ev(pid, `async () => {
       const s = window.__NUXT__.state; const inp = s['$sparty.input'];
-      const list = s['$spokemon_list.gen9'] || s['$spokemon_list.champions'];
+      const list = [s['$spokemon_list.gen9'], s['$spokemon_list.champions']].find((l) => l && l.length);
       if (!inp.pokemon.name || inp.pokemon.name_kr !== '헤라크로스') {
         inp.pokemon.name = list.find((x) => x.kr === '헤라크로스');
         await new Promise((r) => setTimeout(r, 600));
