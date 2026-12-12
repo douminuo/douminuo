@@ -98,8 +98,8 @@
       });
   }
 
-  /** 슬롯 객체 한 개 → 한쪽 페이로드 (SW 메시지). bridge 와 무관. */
-  function getCalcPayloadsFromSlot(slot, side) {
+  /** 슬롯 객체 한 개 → 한쪽 페이로드 (SW 메시지). bridge 와 무관. moveIndex = F1 기술 칩 칸 (선택). */
+  function getCalcPayloadsFromSlot(slot, side, moveIndex) {
     return new Promise(function (resolve, reject) {
       chrome.runtime.sendMessage(
         {
@@ -107,6 +107,7 @@
           slot: slot,
           side: side === 'defender' ? 'defender' : 'attacker',
           page: currentPage(),
+          moveIndex: moveIndex,
         },
         function (bg) {
           if (chrome.runtime.lastError) {
@@ -127,21 +128,75 @@
    * 슬롯 직접 입력 — 한 슬롯을 한쪽(공/수) 패널에 적용.
    * @param {object} slot
    * @param {'attacker'|'defender'} side
+   * @param {number=} moveIndex 공격측 기술 칸 0~3 (F1 칩) — 칩도 공격측 전체를 다시 채움 (물리↔특수가 바뀌면 bridge cellIndex 가
+   *   공격/특공 칸과 성격을 다시 골라야 해서 기술만 바꾸는 메시지를 따로 두지 않음).
    */
-  function orchestrateCalcFillFromSlot(slot, side) {
+  function orchestrateCalcFillFromSlot(slot, side, moveIndex) {
     if (!slot || typeof slot !== 'object') {
       return Promise.reject(new Error(mapErr('empty_slot')));
     }
     var role = side === 'defender' ? 'defender' : 'attacker';
-    return getCalcPayloadsFromSlot(slot, role).then(function (pl) {
+    return getCalcPayloadsFromSlot(slot, role, moveIndex).then(function (pl) {
       if (!pl) throw new Error(mapErr('no_valid_payload'));
       return applyPayload(role, pl).then(function (r) {
         // F3 결과 한 줄의 성격 이름 — 사이트 칸엔 배율만 있어 넣은 슬롯의 성격을 기억 (탭 메모리만).
         // shortcut: 킬가르도 공격측은 bridge 가 블레이드폼으로 바꿔 넣어 종이 안 맞음 → 추정 표기로 떨어짐. 문제 되면 bridge 가 넣은 종 이름을 돌려받기.
         natureMemo[role] = { speciesKo: pl.speciesKo, natureKo: globalThis.nuoSlotRead.nature(slot), mul: pl.nature };
-        return r;
+        if (currentPage() !== 'calc') return r;
+        // F1 칩 기억: 이름은 페이로드 대신 화면 값 — bridge 가 종을 바꿔 넣을 수 있음 (킬가르도 블레이드폼 remap). watcher 가 그릴 때까지 한 틱.
+        return waitForPageFrame().then(function () {
+          filledMemo[role] = { slot: slot, shownName: calcNameValue(role) };
+          fireFilledChange();
+          return r;
+        });
       });
     });
+  }
+
+  /* ===== F1 기술 칩 — 양쪽에 마지막으로 자동입력한 슬롯 기억 (calcMoveChips.js 가 씀, 탭 메모리만) ===== */
+
+  var filledMemo = { attacker: null, defender: null };
+  var filledListeners = [];
+
+  function fireFilledChange() {
+    filledListeners.forEach(function (cb) {
+      try { cb(); } catch (e) {}
+    });
+  }
+
+  /** 계산기 공격(0)·수비(1) 패널 "포켓몬 이름" 칸 값. 못 찾으면 ''. */
+  function calcNameValue(side) {
+    var el = CS.findTextLeaves(/^포켓몬 이름$/)[side === 'defender' ? 1 : 0];
+    while (el && el !== document.body) {
+      var inp = el.querySelector('input');
+      if (inp) return String(inp.value || '').trim();
+      el = el.parentElement;
+    }
+    return '';
+  }
+
+  /**
+   * 사이트 교체(공/수 맞바꾸기)·초기화 버튼 = 기억도 맞바꿈·비움. 앵커 = 버튼 글자 (MAINTENANCE §4-6).
+   * shortcut: 줄 보임 = 이름 칸 비교라, 직접 다른 종으로 바꿨다가 같은 종을 다시 직접 고르면 칩이 다시 뜸 (같은 종이라 무해) —
+   *   문제 되면 사이트 name 객체를 비교 (bridge 필요).
+   */
+  function onSiteSwapOrReset(e) {
+    if (!e.isTrusted || !CS.isCalculatorRoute || !CS.isCalculatorRoute()) return;
+    var btn = e.target && e.target.closest ? e.target.closest('button') : null;
+    var t = btn ? String(btn.textContent || '').trim() : '';
+    if (t === '교체') {
+      // 한쪽이 비면 사이트가 alert 로 교체를 막음 (실측 2026-12-12 "양쪽의 포켓몬이 선택되어 있지 않습니다") — 그때는 기억도 그대로.
+      if (!calcNameValue('attacker') || !calcNameValue('defender')) return;
+      var a = filledMemo.attacker;
+      filledMemo.attacker = filledMemo.defender;
+      filledMemo.defender = a;
+    } else if (t === '초기화') {
+      filledMemo.attacker = null;
+      filledMemo.defender = null;
+    } else {
+      return;
+    }
+    fireFilledChange();
   }
 
   /* ===== F3 계산 결과 한 줄 복사 — 수비 패널 맨 아래 인라인 결과 첫 줄 끝 아이콘 ===== */
@@ -395,6 +450,14 @@
   globalThis.nuoBoxHandlers = globalThis.nuoBoxHandlers || {};
   globalThis.nuoBoxHandlers.calc = openCalcBox;
 
+  // F1 기술 칩 (calcMoveChips.js) 용 — 박스 경로도 같은 orchestrate 를 타서 기억이 같이 됨.
+  globalThis.nuoCalcFillApi = {
+    fillFromSlot: orchestrateCalcFillFromSlot,
+    filled: function (side) { return filledMemo[side === 'defender' ? 'defender' : 'attacker']; },
+    nameValue: calcNameValue,
+    onChange: function (cb) { filledListeners.push(cb); },
+  };
+
   function rowSpec(side, idx) {
     return {
       key: 'calc-party-' + side,
@@ -409,6 +472,7 @@
 
   function init() {
     if (typeof CS.keepInjected !== 'function') return;
+    document.addEventListener('click', onSiteSwapOrReset, true);
     CS.keepInjected(rowSpec('attacker', 0));
     CS.keepInjected(rowSpec('defender', 1));
     resultCopyInj = CS.keepInjected({
