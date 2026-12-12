@@ -24,12 +24,15 @@ function sharePosts(sw) {
   return sw.net.filter((l) => l.indexOf('/api/party/share ') !== -1);
 }
 
+// URL 포함은 기본 꺼짐 (2026-12-11) — 호출 수 검사는 켠 상태로
+const URLS_ON = { includeUrls: true };
+
 function copySlot(sw, slotData, fo, slotIndex) {
-  return sw.send({ type: 'FORMAT_BUILDER_SLOT', slotIndex: slotIndex || 2, slotData, origin: ORIGIN, pathname: '/party', formatOptions: fo || {} });
+  return sw.send({ type: 'FORMAT_BUILDER_SLOT', slotIndex: slotIndex || 2, slotData, origin: ORIGIN, pathname: '/party', formatOptions: fo || URLS_ON });
 }
 
 function copyParty(sw, slots, fo) {
-  return sw.send({ type: 'COPY_PARTY_SHARE_URL', partySlots: slots, origin: ORIGIN, pathname: '/party', formatOptions: fo || {} });
+  return sw.send({ type: 'COPY_PARTY_SHARE_URL', partySlots: slots, origin: ORIGIN, pathname: '/party', formatOptions: fo || URLS_ON });
 }
 
 // 채운 칸 = 1·2·4 (3 = {}, 5 = null, 6 = 이름 없는 칸)
@@ -119,12 +122,12 @@ async function run() {
 
   // --- 공유 POST 는 스마트누오 origin 만 (보안 감사 6) ---
   sw = loadSW(EXT);
-  r = await sw.send({ type: 'FORMAT_BUILDER_SLOT', slotIndex: 2, slotData: F.azumarill, origin: 'https://evil.example', pathname: '/party', formatOptions: {} });
+  r = await sw.send({ type: 'FORMAT_BUILDER_SLOT', slotIndex: 2, slotData: F.azumarill, origin: 'https://evil.example', pathname: '/party', formatOptions: URLS_ON });
   assert(!r.ok && r.error === SLOT_FAIL, 'slot copy, other origin: ' + JSON.stringify(r));
-  r = await sw.send({ type: 'COPY_PARTY_SHARE_URL', partySlots: PARTY, origin: 'https://evil.example', pathname: '/party', formatOptions: {} });
+  r = await sw.send({ type: 'COPY_PARTY_SHARE_URL', partySlots: PARTY, origin: 'https://evil.example', pathname: '/party', formatOptions: URLS_ON });
   assert(!r.ok && r.error === PARTY_FAIL, 'party copy, other origin: ' + JSON.stringify(r));
   assert(sharePosts(sw).length === 0, 'other origin = 0 POST: ' + JSON.stringify(sharePosts(sw)));
-  r = await sw.send({ type: 'FORMAT_BUILDER_SLOT', slotIndex: 2, slotData: F.azumarill, origin: 'https://www.smartnuo.com', pathname: '/party', formatOptions: {} });
+  r = await sw.send({ type: 'FORMAT_BUILDER_SLOT', slotIndex: 2, slotData: F.azumarill, origin: 'https://www.smartnuo.com', pathname: '/party', formatOptions: URLS_ON });
   assert(r.ok && sharePosts(sw).length === 1, 'www.smartnuo.com allowed: ' + JSON.stringify(r));
 
   console.log('smoke-share: ok');

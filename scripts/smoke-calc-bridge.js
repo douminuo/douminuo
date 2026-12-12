@@ -139,6 +139,8 @@ async function run() {
   assert(r.ok && !r.side.cc, 'poison type immune: ' + JSON.stringify(r.side.cc));
   r = await fill(withMon(F.azumarill, { equipment: FLAME, ability: '수의베일' }), 'attacker', 'calc');
   assert(r.ok && !r.side.cc, 'water veil immune: ' + JSON.stringify(r.side.cc));
+  r = await fill(withMon(F.azumarill, { equipment: FLAME, ability: '서투름' }), 'attacker', 'calc');
+  assert(r.ok && !r.side.cc, 'klutz = orb inert: ' + JSON.stringify(r.side.cc));
 
   // 공격 기술 고르기 = 슬롯만 (CALC_MOVE_PICK_PLAN): 위력 변동 → 그 기술 위력 40, 글자만 친 기술·변화기만 → 몸통박치기
   const atkMove = async (s) => (await fill(s, 'attacker', 'calc')).side;

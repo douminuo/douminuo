@@ -36,7 +36,8 @@
   apply();
 
   chrome.storage.local.get([KEY], function (got) {
-    setLocal(chrome.runtime.lastError ? 'light' : got[KEY]);
+    if (chrome.runtime.lastError) return; // 실패 = 사본(또는 라이트) 그대로 — themeBoot 와 같음
+    setLocal(got[KEY]);
   });
   chrome.storage.onChanged.addListener(function (changes, area) {
     if (area === 'local' && changes[KEY]) setLocal(changes[KEY].newValue);

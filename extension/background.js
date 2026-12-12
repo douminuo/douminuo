@@ -165,7 +165,7 @@ importScripts('showdownImport.js');
   // ── 공유 등록 (POST /api/party/share) ────────────────────────────────────
   /**
    * 스마트누오 공유 등록과 호출 수 규칙은 이 구역 한 곳 (CLAUDE §4 어머니 사이트 보호). 핸들러는 URL만 받는다.
-   * - 0회: 결과에 URL이 안 들어가는 옵션 (includeUrls === false, Showdown), 빈 칸.
+   * - 0회: 결과에 URL이 안 들어가는 옵션 (includeUrls 가 true 아님, Showdown), 빈 칸.
    * - 슬롯 복사 = 1회, 파티 복사 = 파티 1 + 채운 칸 수 (파티 먼저, 칸은 순서대로).
    * - 같은 origin·본문 = SW 수명 1회: 진행 중 요청도 공유, 실패하면 메모에서 빼서 다음 복사가 다시 보냄.
    * - 실패 = 원인(HTTP 오류·id 없는 응답·네트워크) 상관없이 슬롯 slot_share_failed / 파티 party_share_failed.
@@ -177,7 +177,7 @@ importScripts('showdownImport.js');
   var shareMemo = Object.create(null);
 
   function needsServerUrls(fo) {
-    return fo.includeUrls !== false && !fo.showdownPaste;
+    return fo.includeUrls === true && !fo.showdownPaste; // 기본 꺼짐 = popup.js FMT·teamBuilderFill 과 같음 (2026-12-11)
   }
 
   /** @returns {Promise<string>} 표시 URL. */
@@ -461,7 +461,7 @@ importScripts('showdownImport.js');
       return analyzeSlotsInOrder(slots).then(function (analyses) {
         return globalThis.formatSlotsText(slots, analyses, {
           numberedTitle: numbered,
-          includeUrls: fo.includeUrls !== false,
+          includeUrls: fo.includeUrls === true,
           includeRealStats: !!fo.includeRealStats,
           includeMovePowers: !!fo.includeMovePowers,
           includeBulkStats: !!fo.includeBulkStats,

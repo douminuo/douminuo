@@ -35,6 +35,8 @@
     var t = types || [];
     if (st === 'burn' && t.indexOf('fire') !== -1) return null;
     if (st === 'toxic' && (t.indexOf('poison') !== -1 || t.indexOf('steel') !== -1)) return null;
+    // 서투름 = 구슬이 안 터짐. buildContext 는 도구를 미리 비우지만 계산기 자동입력(calcPayload)은 원래 도구를 넘김.
+    if (abilityRule && abilityRule.ignoresItem) return null;
     var imm = abilityRule && abilityRule.statusImmune;
     if (Array.isArray(imm) && imm.indexOf(st) !== -1) return null;
     return st;
