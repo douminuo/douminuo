@@ -154,7 +154,9 @@ function renderSegment(C, work, outArgs) {
   // cuts: [[시작, 끝]] 원본 초 — 기다린 구간 잘라내기 (카메라·커서 시간은 원본 기준 그대로)
   const cuts = C.cuts && C.cuts.length
     ? `select='not(${C.cuts.map(([a, b]) => `between(t,${a - C.trim[0]},${b - C.trim[0]})`).join('+')})',setpts=N/(${C.fps}*TB),` : '';
-  g.push(`[${src}]${cuts}format=yuv420p[v]`);
+  // endHold: 마지막 프레임을 더 붙잡아 끝 화면 유지 (녹화가 결과 직후에 끝났을 때)
+  const hold = C.endHold ? `tpad=stop_mode=clone:stop_duration=${C.endHold},` : '';
+  g.push(`[${src}]${cuts}${hold}format=yuv420p[v]`);
   const fc = path.join(work, 'filter.txt');
   fs.writeFileSync(fc, g.join(';\n'));
 
