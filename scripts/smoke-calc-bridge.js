@@ -67,8 +67,8 @@ function freshState(page, atkMove) {
  * calcFill.orchestrateCalcFillFromSlot 과 같은 흐름 (메시지 V31 { side, payload, page }).
  * @returns {Promise<{ err: string } | { ok: boolean, error?: string, side: object }>}
  */
-async function fill(slotData, side, page, atkMove, prevState) {
-  const bg = await sw.send({ type: 'GET_CALC_PAYLOADS_FROM_SLOT', slot: slotData, side, page });
+async function fill(slotData, side, page, atkMove, prevState, moveIndex) {
+  const bg = await sw.send({ type: 'GET_CALC_PAYLOADS_FROM_SLOT', slot: slotData, side, page, moveIndex });
   if (!bg || !bg.ok) return { err: (bg && bg.error) || 'no_bg' };
   if (!bg.payload) return { err: 'no_valid_payload' };
   const state = prevState || freshState(page, atkMove);
@@ -157,6 +157,25 @@ async function run() {
   mixed.pokemon.moves[3] = mv('ironhead', 'Iron Head', '아이언헤드', 'Steel', '강철', 80, 'Physical');
   r = await atkMove(mixed);
   assert(r.move.name.id === 'ironhead' && r.move.name.basePower === 80, 'fixed before variable: ' + JSON.stringify(r.move.name));
+  // F1 기술 칩 (2026-12-12): moveIndex = 그 칸 공격 기술. 물리→특수면 칸·성격도 특수 기준 (고집 = 공격↑ 특공↓).
+  // 변화기·빈 칸·범위 밖·문자열은 지금처럼 첫 공격 기술.
+  const chipMime = slot(5, {
+    name: { id: 'mrmime', db_en: 'mr-mime', smogon_id: 'mrmime', name: 'Mr. Mime', kr: '마임맨', types: ['Psychic', 'Fairy'] },
+    name_kr: '마임맨', sprite: '', first_type: 'psychic', second_type: 'fairy',
+    personality: { name: '고집', up: '공격', down: '특공', display: '고집' },
+    stats: stats([0, 32, 0, 2, 0, 32], [125, 85, 85, 110, 140, 142]),
+    moves: [mv('earthquake', 'Earthquake', '지진', 'Ground', '땅', 100, 'Physical'), mv('psychic', 'Psychic', '사이코키네시스', 'Psychic', '에스퍼', 90, 'Special'),
+      mv('calmmind', 'Calm Mind', '명상', 'Psychic', '에스퍼', 0, 'Status'), EMPTY_MV],
+  });
+  const chip = async (mi) => (await fill(chipMime, 'attacker', 'calc', null, null, mi)).side;
+  r = await chip(undefined);
+  assert(r.move.name.id === 'earthquake' && r.effort === 32 && r.personality === 1.1, 'chip no index: ' + JSON.stringify([r.move.name.id, r.effort, r.personality]));
+  r = await chip(1);
+  assert(r.move.name.id === 'psychic' && r.move.name.kr === '사이코키네시스' && r.effort === 2 && r.personality === 0.9, 'chip index 1: ' + JSON.stringify([r.move.name.id, r.effort, r.personality]));
+  for (const mi of [2, 3, 7, '1', 1.5, -1]) {
+    r = await chip(mi);
+    assert(r.move.name.id === 'earthquake', 'chip fallback ' + JSON.stringify(mi) + ': ' + r.move.name.id);
+  }
   // 영문 slug 문자열 이름 + 분류·위력 있음 → 골라짐, id 풀림
   const slugName = JSON.parse(JSON.stringify(F.text_only));
   slugName.pokemon.moves[0] = { name: 'play-rough', name_kr: '', type: '페어리', power: 90, damage_class: 'Physical' };
