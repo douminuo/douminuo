@@ -24,7 +24,7 @@ for (const f of ['formatter.js', 'attackerFormOverride.js', 'slotAnalysis.js']) 
 }
 const names = koNamesForSmoke(ctx);
 
-// 사이트 2026-11-30 배율: ut = 타입도구·철주먹·이판사판·-스킨·달인의띠, mk = 주얼·우격다짐·애널리틱·고대활성. pr = 사이트 zt (pokeRound).
+// 사이트 2026-11-30 배율: ut = 타입도구·철주먹·이판사판·-스킨·달인의띠, mk = 주얼·우격다짐·애널라이즈·고대활성. pr = 사이트 zt (pokeRound).
 const UT = 4915 / 4096;
 const MK = 5325 / 4096;
 const pr = (v, m) => ((((v * ((m * 4096) >>> 0)) >>> 0) + 2047) / 4096) >>> 0;
@@ -471,7 +471,7 @@ const pz = six(160, 132, 122, 187, 127, 142); // 폴리곤Z
 const one6 = (mv, st, ab, types, item) => cmp({ pokemon: { moves: [mv], stats: st }, ability: ab, equipment: item || '' }, types)[0];
 const triAttack = { name: 'tri-attack', power: '80', damage_class: 'special', type: 'Normal' };
 const tbolt = { name: 'thunderbolt', power: '90', damage_class: 'special', type: 'Electric' };
-assert(one6(triAttack, pz, '애널라이즈', ['normal']).buffed === 29172, '폴리곤Z 애널리틱 트라이어택 = 사이트 29172');
+assert(one6(triAttack, pz, '애널라이즈', ['normal']).buffed === 29172, '폴리곤Z 애널라이즈 트라이어택 = 사이트 29172');
 assert(one6(triAttack, pz, '고대활성', ['normal']).buffed === 29160, '폴리곤Z 고대활성(특공 최고) = 사이트 29160');
 assert(one6(tbolt, pz, '전기로바꾸기', ['normal']).buffed === 33660, '폴리곤Z 전기로바꾸기 10만볼트 = 사이트 33660');
 assert(one6(tbolt, pz, '잠복', ['normal']).buffed === 33660, '폴리곤Z 잠복 = 사이트 33660');

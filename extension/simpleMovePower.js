@@ -1,6 +1,6 @@
 /**
  * 결정력: 스마트누오 계산기 potential 이식 — floor(위력 u × 실수치 l × 최종배율 d) × 타수.
- *   u = 위력 특성(테크니션·태그·우격·애널리틱·타입특성) 순차 floor, 철주먹·이판사판·-스킨은 floor 뒤 ×4915/4096,
+ *   u = 위력 특성(테크니션·태그·우격·애널라이즈·타입특성) 순차 floor, 철주먹·이판사판·-스킨은 floor 뒤 ×4915/4096,
  *   l = 실수치 특성·구애·종 한정 도구 순차 floor,
  *   d = 자속·생명의구슬·힘의머리띠·[맹화]·타입도구/플레이트/주얼·날씨·필드·급소·재앙·[충전·달인의띠/브레인포스/색안경 — buffed 만] (floor 없이 곱).
  *   배율 값 = 사이트 2026-11-30 패치 (타입도구 4915/4096, 주얼·우격다짐 5325/4096, 힘의머리띠 4505/4096).
@@ -335,7 +335,7 @@
       lBase = Math.floor(lBase * num(ar.typedPowerMul, 1));
       tipPush(tb, ar, '', num(ar.typedPowerMul, 1));
     }
-    // powerMulRound (우격다짐·애널리틱·고대활성/쿼크차지): 사이트가 floor 대신 pokeRound(4096 고정소수점) — 2026-11-30.
+    // powerMulRound (우격다짐·애널라이즈·고대활성/쿼크차지): 사이트가 floor 대신 pokeRound(4096 고정소수점) — 2026-11-30.
     function rmul(v, m) {
       return ar.powerMulRound ? pokeRound(v, m) : Math.floor(v * m);
     }
@@ -437,7 +437,7 @@
         c = rmul(c, num(ar.sheerForcePowerMul, 1.3));
         tipPush(tl, ar, '', num(ar.sheerForcePowerMul, 1.3));
       }
-      // 조건부 위력 (buffed 만): 애널리틱(나중 행동)·독폭주(독, 물리 — 챔피언스 ×2, 1.3.0 설명문 2026-12-01)·열폭주(화상, 특수).
+      // 조건부 위력 (buffed 만): 애널라이즈(나중 행동)·독폭주(독, 물리 — 챔피언스 ×2, 1.3.0 설명문 2026-12-01)·열폭주(화상, 특수).
       // 짝 맞는 구슬을 들면(statusMet) base 에도 (사용자 결정 2026-12-11).
       if ((buffed || ar.statusMet) && ar.condPowerMul != null && (!ar.condPowerClass || (ar.condPowerClass === 'physical' ? isPhys : isSpec))) {
         c = rmul(c, num(ar.condPowerMul, 1));
