@@ -143,6 +143,20 @@
     };
   }
 
+  /**
+   * 공격 기술 칸 (F1 계산기 칩) → [{ i, ko }], 칸 순서. dc 물리/특수 + 한글 이름 있는 칸만 — 변화기·글자만 친 기술(dc '') 빠짐.
+   * "공격 기술" 정의 = calcPayload.firstDamagingMoveFromSlot 과 같음 (둘 다 dc).
+   */
+  function attackMoves(slot) {
+    var out = [];
+    var i;
+    for (i = 0; i < 4; i++) {
+      var r = moveRow(slot, i);
+      if (r && (r.dc === 'physical' || r.dc === 'special') && r.ko) out.push({ i: i, ko: r.ko });
+    }
+    return out;
+  }
+
   /** 스탯 i (STAT_KEYS 순) → { sp, real, iv }. 없으면 sp 0 · real 0 · iv 31. */
   function stat(slot, i) {
     var p = mon(slot);
@@ -228,6 +242,7 @@
     tera: function (slot) { return field(slot, 'terastal'); },
     moves: moves,
     moveRow: moveRow,
+    attackMoves: attackMoves,
     stat: stat,
     spSix: spSix,
     level: level,
