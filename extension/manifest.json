@@ -56,6 +56,8 @@
         "sampleLibrary.js",
         "calcResultLine.js",
         "calcFill.js",
+        "styles/calcMoveChips.js",
+        "calcMoveChips.js",
         "teamBuilderFill.js",
         "teamBuilderInlineAnnot.js",
         "sampleParty.js",
