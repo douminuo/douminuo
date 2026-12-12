@@ -165,7 +165,8 @@
   }
 
   /**
-   * 노력치 6개(HABCDS) → 표시 열. 0 은 뺌. 5개까지 한 열, 6개만 3+3 (사용자 2026-12-11 — 4개 2+2·5개 3+2 시안은 버림).
+   * 노력치 6개(HABCDS) → 표시 열. 0 은 뺌. 한 열 최대 4줄, 5개 = 3+2, 6개 = 3+3
+   * (사용자 2026-12-11 — 글자를 키우려고 5줄 한 열(8px)에서 바꿈).
    * @param {number[]} sp
    * @returns {Array<Array<{ i: number, v: number }>>}
    */
@@ -173,7 +174,7 @@
     var on = [];
     for (var i = 0; i < 6; i++) { if (sp[i]) on.push({ i: i, v: sp[i] }); }
     if (!on.length) return [];
-    return on.length === 6 ? [on.slice(0, 3), on.slice(3)] : [on];
+    return on.length > 4 ? [on.slice(0, 3), on.slice(3)] : [on];
   }
 
   /**

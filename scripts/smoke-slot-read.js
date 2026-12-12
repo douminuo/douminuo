@@ -108,7 +108,8 @@ eq(SL.label({ kr: ' a\r\n\tb\u0000 ' }), 'a b', 'label 제어문자 연속');
 // 박스 파티 카드 칸 = 큰 일러 + 이름 옆 물건 + 왼쪽 아래 세로 노력치 (2026-12-11).
 const C = LIBP.spColumns;
 eq(C([2, 32, 0, 0, 0, 32]).map((c) => c.map((x) => x.i)), [[0, 1, 5]], 'spColumns 3개 = 한 열');
-eq(C([10, 0, 6, 32, 2, 16]).map((c) => c.length), [5], 'spColumns 5개 = 한 열');
+eq(C([10, 0, 6, 32, 2, 0]).map((c) => c.length), [4], 'spColumns 4개 = 한 열');
+eq(C([10, 0, 6, 32, 2, 16]).map((c) => c.map((x) => x.i)), [[0, 2, 3], [4, 5]], 'spColumns 5개 = 3+2');
 eq(C([2, 32, 1, 9, 6, 16]).map((c) => c.map((x) => x.i)), [[0, 1, 2], [3, 4, 5]], 'spColumns 6개 = 3+3');
 eq(C([0, 0, 0, 0, 0, 0]), [], 'spColumns 전부 0');
 eq(C([2, 32, 0, 0, 0, 32])[0][1], { i: 1, v: 32 }, 'spColumns 값');

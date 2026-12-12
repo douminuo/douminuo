@@ -88,11 +88,11 @@
     // 저장된 일러 없음 = 작은 스프라이트 — 키워 자르면 흐려서 이름 줄을 안 침범하는 최대 48 로 오른쪽 아래 (74 − 이름 줄 약 20 − 여백).
     '.tl.spr .ab { right: 4px; top: auto; bottom: 3px; width: 48px; height: 48px; }',
     '.tl.spr .a { width: 48px; height: 48px; object-position: right bottom; }',
-    // 노력치 = 사이트 스탯 아이콘 + 숫자, 0 은 뺌. 5줄(45px)이 한 열에 들어가 이름 줄과 안 겹치는 크기 — 8px/9px.
+    // 노력치 = 사이트 스탯 아이콘 + 숫자, 0 은 뺌. 한 열 최대 4줄(spColumns) — 4줄(44px)이 이름 줄과 안 겹치는 크기 9px/11px (사용자 2026-12-11, 8px 5줄에서 키움).
     '.tl .ev { position: absolute; left: 6px; bottom: 5px; z-index: 2; display: flex; gap: 4px; align-items: flex-end; }',
     '.tl .col { display: flex; flex-direction: column; }',
-    '.tl .sv { display: flex; align-items: center; gap: 1px; font-size: 8px; line-height: 9px; font-weight: 500; color: var(--nuo-text-strong); }',
-    '.tl .sv img { width: 8px; height: 7px; }',
+    '.tl .sv { display: flex; align-items: center; gap: 1px; font-size: 9px; line-height: 11px; font-weight: 500; color: var(--nuo-text-strong); }',
+    '.tl .sv img { width: 9px; height: 8px; }',
     '.tl .sv b { font-weight: 500; }',
     // 스탯 아이콘 = 검정 PNG → 다크에선 글자색(DARK.text #e8ecf0 ≈ 밝기 0.92) 쪽으로. 샘플 카드 .st 도 같은 아이콘 (사용자 2026-12-11).
     ':host-context(html[data-nuo-theme="dark"]) .tl .sv img, :host-context(html[data-nuo-theme="dark"]) .st img { filter: brightness(0) invert(0.92); }',
