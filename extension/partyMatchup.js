@@ -217,7 +217,9 @@
       var left = r.left - o.left + r.width / 2 - tip.offsetWidth / 2;
       tip.style.left = Math.max(4, Math.min(left, o.width - tip.offsetWidth - 4)) + 'px';
       var top = r.top - o.top - tip.offsetHeight - 4;
-      tip.style.top = (top < 4 ? r.bottom - o.top + 4 : top) + 'px'; // 위가 모자라면 아래로
+      if (top < 4) top = r.bottom - o.top + 4; // 위가 모자라면 아래로
+      // 아래도 모자라면 창 안으로 끌어올림 (낮은 창 — 칸을 조금 가려도 잘리는 것보다 나음, 2026-12-11 사용자)
+      tip.style.top = Math.max(4, Math.min(top, o.height - tip.offsetHeight - 4)) + 'px';
     }
 
     // 탭 전환 = 열 때 읽은 슬롯으로 다시 그리기만 (늘 방어로 엶, 기억 안 함 — 사용자 2026-11-19)
