@@ -110,7 +110,11 @@ Puts a Pokémon from your team, or a set from the Box, into the damage calculato
 2. Click the set you want.
 3. Choose the attacker or defender side.
 
-When you fill the attacker side, that Pokémon's attacking moves appear under the move name. Click another move to switch to it without typing.
+**Switching moves**
+1. When you fill the attacker side from your team or the Box, that Pokémon's attacking moves appear under the move name.
+2. Click a move to switch to it. If it changes between physical and special, the stat and nature cells change to match.
+
+A defender filled this way follows the attacker's move too. When the move changes between physical and special, its stat points and nature switch to the Defense or Sp. Def values.
 
 ### Speed tiers
 
