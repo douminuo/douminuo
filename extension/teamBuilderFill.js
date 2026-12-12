@@ -219,8 +219,7 @@
           tip.textContent = text || '샘플 복사 완료';
           tip.style.left = (btn.offsetLeft + btn.offsetWidth / 2) + 'px';
           tip.hidden = false;
-          // 사이트 "복사 완료" = 누른 아이콘 윗면에서 4px 위 (host 윗면 기준이면 host 가 아이콘보다 커서 그만큼 높이 뜸 — 2026-12-12 사용자 발견, 파티 22px vs 아이콘 14px)
-          tip.style.bottom = (root.host.getBoundingClientRect().bottom - btn.getBoundingClientRect().top + 4) + 'px';
+          if (CS.placeTipAbove) CS.placeTipAbove(tip, root, btn);
           timers.push(setTimeout(function () { tip.hidden = true; }, 1500));
         },
         fail: function (msg) {

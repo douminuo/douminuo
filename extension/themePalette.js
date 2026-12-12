@@ -353,6 +353,9 @@
     return { css: walk(rules || [], ''), unmapped: notes };
   }
 
+  /** 저장 가능한 테마 값인지 — themeBoot(사이트)·popupTheme(팝업) 공용. */
+  function isPref(v) { return v === 'light' || v === 'dark' || v === 'system'; }
+
   /** 'light' | 'dark' | 'system' (+ OS 다크 여부) → 실제 적용 'dark' | 'light'. 모르는 값·미설정 = 라이트. */
   function resolveTheme(pref, systemDark) {
     if (pref === 'dark') return 'dark';
@@ -490,12 +493,10 @@
 
   g.nuoThemePalette = {
     DARK: DARK,
-    CARD_TINT: CARD_TINT,
     FILL_DIM: FILL_DIM,
     FILL: FILL,
     MATCHUP_SCALE: MATCHUP_SCALE,
     TYPE_CARD_BG: TYPE_CARD_BG,
-    SITE_MAP: SITE_MAP,
     KEEP: KEEP,
     SITE_VARS: SITE_VARS,
     SCOPE: SCOPE,
@@ -506,9 +507,9 @@
     FIRST_RUN_KEY: FIRST_RUN_KEY,
     GUIDE_URL: GUIDE_URL,
     parseColor: parseColor,
-    isNeutral: isNeutral,
     mapSiteColor: mapSiteColor,
     buildOverrideCss: buildOverrideCss,
+    isPref: isPref,
     resolveTheme: resolveTheme,
     shouldAskTheme: shouldAskTheme,
     tint: tint,

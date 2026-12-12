@@ -81,12 +81,15 @@
     guideEl.href = globalThis.nuoThemePalette.GUIDE_URL;
   }
 
-  /** 위 스위치(파티 결정력 및 내구력)가 꺼지면 말풍선 하위 칸 잠금 (applyShowdownLock 과 같은 방식). */
+  /** 칸 잠금 = 입력 끔 + 부모 줄 흐리게 (말풍선 하위 칸·Showdown 잠금 공용). */
+  function setLocked(el, on) {
+    el.disabled = on;
+    el.parentElement.classList.toggle('is-muted', on);
+  }
+
+  /** 위 스위치(파티 결정력 및 내구력)가 꺼지면 말풍선 하위 칸 잠금. */
   function applyTipLock() {
-    if (!tbInlineTipEnabledEl || !tbInlineEnabledEl) return;
-    var off = !tbInlineEnabledEl.checked;
-    tbInlineTipEnabledEl.disabled = off;
-    tbInlineTipEnabledEl.parentElement.classList.toggle('is-muted', off);
+    if (tbInlineTipEnabledEl && tbInlineEnabledEl) setLocked(tbInlineTipEnabledEl, !tbInlineEnabledEl.checked);
   }
 
   function applyExtensionPrefsFromLocal(got) {
@@ -120,9 +123,7 @@
     FMT.forEach(function (f) {
       if (f.id === 'optSd') return;
       var el = document.getElementById(f.id);
-      if (!el) return;
-      el.disabled = on;
-      el.parentElement.classList.toggle('is-muted', on);
+      if (el) setLocked(el, on);
     });
   }
 

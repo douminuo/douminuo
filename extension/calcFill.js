@@ -215,8 +215,7 @@
         btn.classList.remove('busy');
         tip.textContent = '결과 복사 완료';
         tip.hidden = false;
-        // 사이트 말풍선처럼 아이콘 윗면 기준 4px 위 (teamBuilderFill 과 같은 이유 — host 가 아이콘보다 클 수 있음)
-        tip.style.bottom = (root.host.getBoundingClientRect().bottom - btn.getBoundingClientRect().top + 4) + 'px';
+        if (CS.placeTipAbove) CS.placeTipAbove(tip, root, btn);
         timer = setTimeout(function () { tip.hidden = true; }, 1500);
       }).catch(function (err) {
         btn.classList.remove('busy');

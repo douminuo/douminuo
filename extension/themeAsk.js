@@ -33,13 +33,10 @@
     }
   };
 
-  function alive() {
-    try { return !!(chrome && chrome.runtime && chrome.runtime.id); } catch (e) { return false; }
-  }
-
   /** cb(ask, firstRun) — 읽기 실패 = 안 물음·새 설치 아님 (조용한 실패) */
   function readAsk(cb) {
-    if (!alive()) { cb(false, false); return; }
+    if (!CS.extAlive || !CS.extAlive()) { cb(false, false); return; } // calcFillShared 가 manifest 에서 앞이라 늘 있음
+
     chrome.storage.local.get([P.STORAGE_KEY, P.ASKED_KEY, P.FIRST_RUN_KEY], function (got) {
       if (chrome.runtime.lastError) { cb(false, false); return; }
       cb(P.shouldAskTheme(got, CS.isPcLayout ? CS.isPcLayout() : true), !!(got && got[P.FIRST_RUN_KEY]));

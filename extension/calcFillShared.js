@@ -384,6 +384,14 @@
   }
 
   g.mapCalcFillError = mapCalcFillError;
+  /**
+   * "복사 완료" 말풍선 = 누른 아이콘 윗면에서 4px 위 (사이트 말풍선 자리). host 윗면 기준이면 host 가 아이콘보다 커서
+   * 그만큼 높이 뜸 (2026-12-12 사용자 발견, 파티 22px vs 아이콘 14px). tip = host 기준 absolute + bottom.
+   */
+  function placeTipAbove(tip, root, btn) {
+    tip.style.bottom = (root.host.getBoundingClientRect().bottom - btn.getBoundingClientRect().top + 4) + 'px';
+  }
+
   g.nuoCsCommon = {
     isSiteHydrated: function () { return siteHydrated; },
     getRoute: getRoute,
@@ -402,5 +410,7 @@
     dimEnter: dimEnter,
     findTextLeaves: findTextLeaves,
     isPcLayout: isPcLayout,
+    placeTipAbove: placeTipAbove,
+    extAlive: extAlive,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : self);

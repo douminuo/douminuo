@@ -22,8 +22,6 @@
   var previewPref = null; // 첫 방문 모달 미리보기 (저장 안 함)
   var listeners = [];
 
-  function valid(v) { return v === 'light' || v === 'dark' || v === 'system'; }
-
   function alive() {
     try { return !!(chrome && chrome.runtime && chrome.runtime.id); } catch (e) { return false; }
   }
@@ -48,7 +46,7 @@
   }
 
   function setLocal(v) {
-    pref = valid(v) ? v : 'light';
+    pref = P.isPref(v) ? v : 'light';
     writeCopy(pref);
     apply();
   }
@@ -56,7 +54,7 @@
   // ① 동기 사본
   try {
     var copy = localStorage.getItem(KEY);
-    if (valid(copy)) pref = copy;
+    if (P.isPref(copy)) pref = copy;
   } catch (eCopy) {}
   apply();
 
@@ -64,7 +62,7 @@
   if (alive()) {
     chrome.storage.local.get([KEY], function (got) {
       if (chrome.runtime.lastError) return; // 실패 = 사본(또는 라이트) 그대로
-      var v = valid(got[KEY]) ? got[KEY] : 'light';
+      var v = P.isPref(got[KEY]) ? got[KEY] : 'light';
       if (v !== pref) setLocal(v);
       else writeCopy(v);
     });
@@ -74,11 +72,7 @@
       setLocal(changes[KEY].newValue);
     });
   }
-  if (mq) {
-    var onOs = function () { if ((previewPref || pref) === 'system') apply(); };
-    if (mq.addEventListener) mq.addEventListener('change', onOs);
-    else if (mq.addListener) mq.addListener(onOs);
-  }
+  if (mq) mq.addEventListener('change', function () { if ((previewPref || pref) === 'system') apply(); });
 
   g.nuoTheme = {
     getPref: function () { return pref; },
@@ -95,7 +89,7 @@
     },
     /** 저장 없이 적용만 (null = 미리보기 끝, 저장값으로). */
     preview: function (v) {
-      previewPref = valid(v) ? v : null;
+      previewPref = P.isPref(v) ? v : null;
       apply();
     },
     onApplied: function (cb) { if (typeof cb === 'function') listeners.push(cb); }

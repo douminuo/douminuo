@@ -620,11 +620,11 @@ importScripts('showdownImport.js');
             }),
             bulkText: globalThis.formatBulkLinesFromComp(a.bulkInline),
             bulkCompact: globalThis.formatBulkCompactSlashFromComp(a.bulkInline),
-            // 호버 말풍선 데이터 — 인라인 숫자를 설명하므로 bulkInline 기준. 모듈이 없으면 말풍선만 빠짐.
+            // 호버 말풍선 데이터 — 인라인 숫자를 설명하므로 bulkInline 기준 (tipLabels.js 는 맨 위 importScripts 라 늘 있음).
             moveTips: [0, 1, 2, 3].map(function (mi) {
-              return TL ? TL.powerTip(mp[mi] || null) : null;
+              return TL.powerTip(mp[mi] || null);
             }),
-            bulkTip: TL ? TL.bulkTip(a.bulkInline || null, a.bulk || null) : null,
+            bulkTip: TL.bulkTip(a.bulkInline || null, a.bulk || null),
           });
         })
         .catch(function (err) {

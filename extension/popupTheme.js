@@ -14,8 +14,6 @@
   var mq = g.matchMedia ? g.matchMedia('(prefers-color-scheme: dark)') : null;
   var pref = 'light';
 
-  function valid(v) { return v === 'light' || v === 'dark' || v === 'system'; }
-
   function apply() {
     var root = document.documentElement;
     P.setDarkAttr(root, P.resolveTheme(pref, !!(mq && mq.matches)) === 'dark');
@@ -24,14 +22,14 @@
   }
 
   function setLocal(v) {
-    pref = valid(v) ? v : 'light';
+    pref = P.isPref(v) ? v : 'light';
     try { localStorage.setItem(KEY, pref); } catch (e) {}
     apply();
   }
 
   try {
     var copy = localStorage.getItem(KEY);
-    if (valid(copy)) pref = copy;
+    if (P.isPref(copy)) pref = copy;
   } catch (eCopy) {}
   apply();
 
@@ -42,10 +40,7 @@
   chrome.storage.onChanged.addListener(function (changes, area) {
     if (area === 'local' && changes[KEY]) setLocal(changes[KEY].newValue);
   });
-  if (mq) {
-    if (mq.addEventListener) mq.addEventListener('change', apply);
-    else if (mq.addListener) mq.addListener(apply);
-  }
+  if (mq) mq.addEventListener('change', apply);
 
   document.addEventListener('DOMContentLoaded', function () {
     apply();
