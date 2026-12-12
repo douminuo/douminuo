@@ -52,7 +52,7 @@
   /**
    * 계산기 페이지의 MAIN-world bridge 에 한쪽 페이로드 전송 (어느 칸에 넣을지는 bridge 가 정함).
    */
-  function applyPayload(side, payload, moveOnly) {
+  function applyPayload(side, payload, moveOnly, force) {
     var requestId = String(Date.now()) + '-' + Math.random().toString(16).slice(2);
 
     return injectBridgeFromBackground()
@@ -86,12 +86,13 @@
           window.postMessage(
             {
               source: 'nuo-calc-ext',
-              type: 'NUO_APPLY_CALC_V32',
+              type: 'NUO_APPLY_CALC_V33',
               requestId: requestId,
               side: side,
               payload: payload,
               page: currentPage(),
               moveOnly: !!moveOnly,
+              force: !!force,
             },
             '*'
           );
@@ -171,6 +172,43 @@
     });
   }
 
+  /* ===== 수비측 내구 칸 따라가기 (사용자 2026-12-12) =====
+   * 사이트 수비 노력치·성격은 칸 하나라, 공격 기술이 물리↔특수로 바뀌어도 처음 넣은 방어(또는 특방) 값이 반대 내구에 그대로 쓰임
+   * (실측 2026-12-12). 우리가 채운 수비측이면 수비 칸 분류(B/D — bridge 읽기, 사이코쇼크류 포함)가 바뀔 때 bridge moveOnly 로
+   * 그 분류의 SP·개체값·성격만 다시 넣음 (같은 분류 안에서 손댄 SP 유지).
+   * 기술명 글자로 감지하지 않는 이유: 타이핑 중에 글자가 이미 최종 이름이 되고, 목록에서 고를 때는 글자가 그대로라 놓침 (실측 2026-12-12). */
+  var lastDefCat = null;
+  var defBusy = false;
+  var watchBusy = false;
+
+  /** @param {boolean} force 칸이 같아도 씀 (교체 뒤 — 새 수비 칸엔 옛 공격측 SP 가 들어 있음) */
+  function refillDefender(force) {
+    var m = filledMemo.defender;
+    if (!m || calcNameValue('defender') !== m.shownName) return true; // 손으로 다른 종을 골랐으면 안 건드림
+    if (defBusy) return false;
+    defBusy = true;
+    var done = function () { defBusy = false; };
+    // 조용한 실패 — 사용자가 누른 동작이 아니라 alert 안 띄움.
+    getCalcPayloadsFromSlot(m.slot, 'defender').then(function (pl) {
+      return applyPayload('defender', pl, true, force);
+    }).then(done, done);
+    return true;
+  }
+
+  // 기억이 있을 때만 읽음 — 그땐 bridge 가 이미 들어 있어 SW 주입 없이 페이지 안 메시지만 (300ms).
+  function watchDefenderCat() {
+    if (!filledMemo.defender || currentPage() !== 'calc') { lastDefCat = null; return; }
+    if (watchBusy) return;
+    watchBusy = true;
+    readCalcSides(true).then(function (r) {
+      watchBusy = false;
+      var cat = r.defender && r.defender.cat;
+      // 다시 채우기가 진행 중이라 못 보냈으면 이전 값을 두어 다음 틱에 다시 시도.
+      if (lastDefCat !== null && cat !== lastDefCat && !refillDefender(false)) return;
+      lastDefCat = cat;
+    }, function () { watchBusy = false; });
+  }
+
   /** 계산기 공격(0)·수비(1) 패널 "포켓몬 이름" 칸 값. 못 찾으면 ''. */
   function calcNameValue(side) {
     return inputValueNear(CS.findTextLeaves(/^포켓몬 이름$/)[side === 'defender' ? 1 : 0]);
@@ -209,16 +247,19 @@
     }
     memoGen++;
     fireFilledChange();
+    // 교체 = 사이트가 양쪽 객체를 맞바꿔 새 수비 칸엔 옛 공격측 SP·성격이 남음 → 사이트가 바꾼 뒤 수비 내구 칸을 슬롯 값으로.
+    // shortcut: 새 공격측 칸엔 옛 수비 SP 가 남음 (칩을 누르면 고쳐짐), 문제 되면 공격측도 현재 기술로 moveOnly.
+    if (t === '교체') setTimeout(function () { refillDefender(true); }, 0);
   }
 
   /* ===== F3 계산 결과 한 줄 복사 — 수비 패널 맨 아래 인라인 결과 첫 줄 끝 아이콘 ===== */
 
   var natureMemo = { attacker: null, defender: null };
 
-  /** 사이트 계산기 칸 값 (bridge NUO_READ_CALC_V1). */
-  function readCalcSides() {
+  /** 사이트 계산기 칸 값 (bridge NUO_READ_CALC_V1). @param {boolean=} noInject bridge 가 이미 있을 때 (폴링) — SW 를 깨우지 않음 */
+  function readCalcSides(noInject) {
     var requestId = String(Date.now()) + '-' + Math.random().toString(16).slice(2);
-    return injectBridgeFromBackground().then(function () {
+    return (noInject ? Promise.resolve() : injectBridgeFromBackground()).then(function () {
       return new Promise(function (resolve, reject) {
         var to = setTimeout(function () {
           window.removeEventListener('message', onMsg);
@@ -486,6 +527,7 @@
   function init() {
     if (typeof CS.keepInjected !== 'function') return;
     document.addEventListener('click', onSiteSwapOrReset, true);
+    setInterval(watchDefenderCat, 300);
     CS.keepInjected(rowSpec('attacker', 0));
     CS.keepInjected(rowSpec('defender', 1));
     resultCopyInj = CS.keepInjected({

@@ -4,7 +4,7 @@
  * Phase 2.A (2026-05-09): 스마트누오 Nuxt 3 — Vue 인스턴스 대신 `window.__NUXT__.state` 의
  * useState payload 에 attacker/defender 를 직접 쓴다.
  *
- * 격리: isolated world 의 calcFill.js 가 postMessage 로 NUO_APPLY_CALC_V32 { side, payload, page, moveOnly } 보내면
+ * 격리: isolated world 의 calcFill.js 가 postMessage 로 NUO_APPLY_CALC_V33 { side, payload, page, moveOnly, force } 보내면
  * 본 파일이 NUO_CALC_RESULT 로 응답한다. 한 번에 한쪽만.
  *
  * 칸 선택 규칙 (CALC_SIDE_PLAN, 2026-11-10) — 어느 칸(공격/특공·방어/특방)에 넣고 그 칸의 성격 배율을 쓸지는
@@ -13,12 +13,13 @@
  * 두 번 있었음 (bc2352f 수비 성격 배율, 8061f1a 사이코쇼크).
  * 포톤가이저: 사이트 계산기는 특례 없이 항상 특공 기준 (실측 2026-11-10: 한카리아스 실수치 132 = 사이코키네시스와 같음)
  * → 페이로드 분류(special) 그대로 특공 칸. 결정력 표시(높은 쪽)는 simpleMovePower 의 별도 결정.
- * 메시지 타입 V32 (moveOnly 추가, 2026-12-12): 확장 새로고침 후 페이지에 남은 옛 bridge(V30 수신)가 새 모양을 먼저 해석하지 않게.
+ * 메시지 타입 V33 (2026-12-12 — V32 moveOnly 에 수비측·force 추가): 확장 새로고침 후 페이지에 남은 옛 bridge 가 수비측 moveOnly 를
+ * 통째 채우기로 해석하지 않게.
  * 읽기 NUO_READ_CALC_V1 → NUO_CALC_READ_RESULT { attacker, defender } (F3 결과 한 줄 복사): 계산기 칸 값만, 쓰기 없음.
  */
 (function () {
-  if (window.__NUO_CALC_BRIDGE_V50__) return;
-  window.__NUO_CALC_BRIDGE_V50__ = true;
+  if (window.__NUO_CALC_BRIDGE_V51__) return;
+  window.__NUO_CALC_BRIDGE_V51__ = true;
 
   // 2026-11-30 사이트 챔피언스/9세대 모드 분리 — 키에 모드 접미 (`/calculator-gen9` 등 9세대 라우트는 확장 대상 아님).
   var KEY_POKE_LIST = '$spokemon_list.champions';
@@ -381,14 +382,21 @@
     return inferIncomingPhysicalFromAttacker(state[KEY_ATT]) === false ? 4 : 2;
   }
 
+  // 수비측에 마지막으로 쓴 칸 (2 방어 · 4 특방). 사이트 수비 노력치·성격은 칸 하나라 공격 기술 분류가 바뀌어도
+  // 처음 넣은 값이 반대 내구에 그대로 쓰임 (실측 2026-12-12) → 칸이 바뀔 때만 다시 씀.
+  var lastDefIx = 0;
+
   /**
-   * @param {boolean=} moveOnly F1 기술 칩 (사용자 2026-12-12 B안) — 공격측 기술 + 그 분류의 능력치·개체값·성격 칸만 쓰고
+   * @param {boolean=} moveOnly 분류 칸만 (사용자 2026-12-12 B안) — 그 분류의 능력치·개체값·성격 칸만 쓰고
    *   종·레벨·특성·도구·상태이상·체력%·날씨/필드는 사용자가 계산기에서 바꾼 값 그대로 (손으로 기술만 바꾼 것처럼).
-   *   능력치 칸까지 쓰는 이유: 사이트 드롭다운으로 물리→특수를 바꾸면 능력치 칸이 공격 SP 그대로 남아 특공에 적용됨 (실측 2026-12-12).
+   *   공격측 = F1 기술 칩 (기술도 씀). 능력치 칸까지 쓰는 이유: 사이트 드롭다운으로 물리→특수를 바꾸면 능력치 칸이
+   *   공격 SP 그대로 남아 특공에 적용됨 (실측 2026-12-12).
+   *   수비측 = 공격 기술 분류가 바뀐 뒤 (calcFill 이 보냄) — 칸이 lastDefIx 와 같으면 안 씀 (손댄 SP 유지).
+   * @param {boolean=} force 수비측 moveOnly 에서 칸이 같아도 씀 — 교체 뒤 (새 수비 칸엔 옛 공격측 SP 가 들어 있음).
    */
-  function applySideFromPayload(state, side, pl, page, moveOnly) {
+  function applySideFromPayload(state, side, pl, page, moveOnly, force) {
     var isAtk = side === 'attacker';
-    var chipOnly = !!moveOnly && isAtk && page !== 'speed';
+    var chipOnly = !!moveOnly && page !== 'speed';
     var target = state[page === 'speed' ? (isAtk ? KEY_SPEED_ATT : KEY_SPEED_DEF) : (isAtk ? KEY_ATT : KEY_DEF)];
     var entry = findPokemonEntry(state, isAtk ? speciesKoForAttacker(pl.speciesKo) : pl.speciesKo);
     if (!entry) {
@@ -401,8 +409,12 @@
     if (!chipOnly) target.name = entry;
 
     var ix = cellIndex(state, side, pl, page);
-    var ei = defaultEvsIvs(pl.sp, pl.ivs);
     if (!isAtk && page !== 'speed') {
+      if (chipOnly && !force && ix === lastDefIx) return { ok: true };
+      lastDefIx = ix;
+    }
+    var ei = defaultEvsIvs(pl.sp, pl.ivs);
+    if (!isAtk && page !== 'speed' && !chipOnly) {
       target.hp_effort = clampSp(ei.evs[0]);
       target.hp_individual_value = ei.ivs[0] | 0;
     }
@@ -454,7 +466,7 @@
       return;
     }
     try {
-      var r = applySideFromPayload(state, job.side, job.payload, job.page, job.moveOnly);
+      var r = applySideFromPayload(state, job.side, job.payload, job.page, job.moveOnly, job.force);
       if (r.ok && !job.moveOnly) {
         // 날씨·필드는 공격측 칸에 — 공격측을 채울 땐 항상, 수비측을 채울 땐 비어 있을 때만.
         applyWeatherAndTerrain(state[job.page === 'speed' ? KEY_SPEED_ATT : KEY_ATT], job.payload, job.side === 'defender');
@@ -566,13 +578,14 @@
     // 같은 window(우리 콘텐츠 스크립트)에서 온 것만 — 사이트 안 다른 출처 iframe 이 계산기 칸을 쓰지 못하게 (teamBuilderBridge 와 같은 가드).
     if (ev.source !== window) return;
     var d = ev.data;
-    if (!d || d.source !== 'nuo-calc-ext' || d.type !== 'NUO_APPLY_CALC_V32') return;
+    if (!d || d.source !== 'nuo-calc-ext' || d.type !== 'NUO_APPLY_CALC_V33') return;
     applyQueue.push({
       side: d.side === 'defender' ? 'defender' : 'attacker',
       payload: d.payload,
       requestId: d.requestId != null ? d.requestId : '',
       page: d.page === 'speed' ? 'speed' : 'calc',
       moveOnly: d.moveOnly === true,
+      force: d.force === true,
     });
     pumpQueue();
   });

@@ -73,7 +73,7 @@ async function fill(slotData, side, page, atkMove, prevState, moveIndex, moveOnl
   if (!bg.payload) return { err: 'no_valid_payload' };
   const state = prevState || freshState(page, atkMove);
   const r = mountBridge(state, page === 'speed' ? '/speed' : '/')({
-    source: 'nuo-calc-ext', type: 'NUO_APPLY_CALC_V32', requestId: 'r', side, payload: bg.payload, page, moveOnly,
+    source: 'nuo-calc-ext', type: 'NUO_APPLY_CALC_V33', requestId: 'r', side, payload: bg.payload, page, moveOnly,
   });
   const key = page === 'speed' ? '$sspeed.champions.' + side : '$scalculator.champions.' + side;
   return { ok: !!(r && r.ok), error: r && r.error, side: state[key] };
@@ -188,6 +188,31 @@ async function run() {
   assert(r.ok && r.side.move.name.id === 'psychic' && r.side.effort === 2 && r.side.personality === 0.9, 'moveOnly switches cell: ' + JSON.stringify([r.side.move.name.id, r.side.effort, r.side.personality]));
   assert(r.side.name === nameBefore && r.side.level === 77 && r.side.hp_percent === 40 && r.side.cc.kr === '마비' && r.side.rankup === 2 &&
     r.side.ability.kr === '필터' && r.side.equipment.kr === '먹다남은음식' && r.side.weather.kr === '비', 'moveOnly keeps hand edits: ' + JSON.stringify(r.side));
+  // 수비측 다시 채우기 (사용자 2026-12-12): 공격 기술 분류가 바뀌면 수비 내구 칸(SP·개체값·성격)만 슬롯 값, 같은 칸이면 손댄 값 그대로.
+  {
+    const st = freshState('calc', ATK_MOVES.physical);
+    const post = mountBridge(st);
+    const dpl = (await sw.send({ type: 'GET_CALC_PAYLOADS_FROM_SLOT', slot: hippo, side: 'defender', page: 'calc' })).payload;
+    const send = (extra) => post(Object.assign({ source: 'nuo-calc-ext', type: 'NUO_APPLY_CALC_V33', requestId: 'r', side: 'defender', payload: dpl, page: 'calc' }, extra));
+    const att = st['$scalculator.champions.attacker'];
+    const def = st['$scalculator.champions.defender'];
+    send({});
+    assert(def.effort === 2 && def.personality === 1.1, 'def fill physical: ' + JSON.stringify([def.effort, def.personality]));
+    Object.assign(def, { hp_effort: 5, level: 60, ability: { en: 'Filter', kr: '필터' }, effort: 10 });
+    const defName = def.name;
+    r = send({ moveOnly: true });
+    assert(r.ok && def.effort === 10, 'def same cell keeps hand SP: ' + def.effort);
+    att.move = ATK_MOVES.special;
+    r = send({ moveOnly: true });
+    assert(r.ok && def.effort === 32 && def.personality === 1, 'def follows special: ' + JSON.stringify([def.effort, def.personality]));
+    assert(def.name === defName && def.hp_effort === 5 && def.level === 60 && def.ability.kr === '필터', 'def refill keeps hand edits: ' + JSON.stringify(def));
+    att.move = ATK_MOVES.psyshock;
+    send({ moveOnly: true });
+    assert(def.effort === 2 && def.personality === 1.1, 'def follows psyshock: ' + JSON.stringify([def.effort, def.personality]));
+    def.effort = 10;
+    send({ moveOnly: true, force: true });
+    assert(def.effort === 2, 'def force rewrites same cell: ' + def.effort);
+  }
   // 영문 slug 문자열 이름 + 분류·위력 있음 → 골라짐, id 풀림
   const slugName = JSON.parse(JSON.stringify(F.text_only));
   slugName.pokemon.moves[0] = { name: 'play-rough', name_kr: '', type: '페어리', power: 90, damage_class: 'Physical' };
@@ -197,10 +222,10 @@ async function run() {
 
   // bridge 단독 오류 코드 — 매퍼(mapCalcFillError)가 아는 코드
   const bg = await sw.send({ type: 'GET_CALC_PAYLOADS_FROM_SLOT', slot: hippo, side: 'defender', page: 'calc' });
-  const msg = { source: 'nuo-calc-ext', type: 'NUO_APPLY_CALC_V32', requestId: 'r', side: 'defender', payload: bg.payload, page: 'calc' };
-  // 옛 타입 V31 은 무시 (페이지에 남은 옛 bridge 와 섞이지 않게)
-  r = mountBridge(freshState('calc', ATK_MOVES.physical))(Object.assign({}, msg, { type: 'NUO_APPLY_CALC_V31' }));
-  assert(r === undefined, 'V31 must be ignored: ' + JSON.stringify(r));
+  const msg = { source: 'nuo-calc-ext', type: 'NUO_APPLY_CALC_V33', requestId: 'r', side: 'defender', payload: bg.payload, page: 'calc' };
+  // 옛 타입 V32 은 무시 (페이지에 남은 옛 bridge 와 섞이지 않게)
+  r = mountBridge(freshState('calc', ATK_MOVES.physical))(Object.assign({}, msg, { type: 'NUO_APPLY_CALC_V32' }));
+  assert(r === undefined, 'V32 must be ignored: ' + JSON.stringify(r));
   // 빈 칸 = SW 응답 실패 (화면 문구는 calcFill 의 mapCalcFillError)
   const empty = await sw.send({ type: 'GET_CALC_PAYLOADS_FROM_SLOT', slot: F.meta_only, side: 'defender', page: 'calc' });
   assert(empty && !empty.ok && empty.error === 'empty_slot', 'empty slot code: ' + JSON.stringify(empty));
