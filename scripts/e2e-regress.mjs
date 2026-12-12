@@ -20,6 +20,10 @@ const EXPECT = {
   // 계산기 #1 칩 자동입력 뒤 공격 측 칸
   // item '' = 사이트 계산기 공격 쪽 도구 목록(cal_att)에 화염구슬이 없어 bridge 가 비움 (calcFillBridge lookupEquipmentObj, BACKLOG). cc 화상 = 구슬 규칙, hp 100 = 칩이 HP% 복원
   calcFill: { name: '헤라크로스', ability: '근성', item: '', cc: '화상', hp: 100 },
+  // F1 기술 칩 = 1번 칸 공격 기술 (파티 장면에서 넣은 객기, 인파이트)
+  moveChips: ['객기', '인파이트'],
+  // 둘째 칩 클릭 뒤 — 기술만 바뀌고 손으로 바꾼 랭크업·상태이상은 그대로 (moveOnly, 사용자 2026-12-12 B안)
+  afterChip: { move: '인파이트', rankup: 2, cc: '맹독' },
 };
 
 // 전역 chrome-devtools-mcp 의 bin (새 의존성 없음 — claude mcp get chrome-devtools 와 같은 설치본)
@@ -52,7 +56,14 @@ async function call(name, args) {
 }
 // evaluate_script 결과 = 본문 안 ```json 블록
 async function ev(pageId, fn) {
-  const txt = await call('evaluate_script', { pageId, function: fn });
+  let txt;
+  // 새 프로필 첫 /party 로드 직후 페이지가 한 번 더 이동해 문맥이 사라짐 (2026-12-12, HEAD 에서도 재현) — 그때만 다시 시도.
+  for (let k = 0; ; k++) {
+    try { txt = await call('evaluate_script', { pageId, function: fn }); break; } catch (e) {
+      if (k >= 3 || !/Execution context was destroyed/.test(e.message)) throw e;
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+  }
   const m = /```json\n([\s\S]*?)\n```/.exec(txt);
   return m ? JSON.parse(m[1]) : undefined;
 }
@@ -151,6 +162,28 @@ const SCENES = [
     check('자동입력 = 헤라크로스', a, a);
     checkEq('자동입력 칸 값', a, EXPECT.calcFill);
     await siteSettings(pid, '계산기');
+  }],
+  ['계산기: 기술 칩 (F1)', async (pid) => {
+    await call('navigate_page', { pageId: pid, type: 'url', url: 'https://smartnuo.com/' });
+    await dismissOnboarding(pid);
+    await until(pid, "() => document.querySelectorAll('[data-nuo-inject^=\"calc-party-\"]').length === 2");
+    check('#1 칩 클릭', await clickLine(pid, /button "#1 슬롯"/));
+    const chipTexts = "() => { const h = document.querySelector('[data-nuo-inject=\"calc-move-chips\"]'); const r = h && h.shadowRoot; return r && r.querySelector('.wrap.open') && [...r.querySelectorAll('.chip')].map((b) => b.textContent); }";
+    const chips = await until(pid, chipTexts, 8000);
+    check('기술 칩 줄 열림', chips, chips);
+    checkEq('기술 칩 = 슬롯 공격 기술', chips, EXPECT.moveChips);
+    await ev(pid, "() => { const a = window.__NUXT__.state['$scalculator.champions.attacker']; a.rankup = 2; a.cc = { en: 'Toxic', kr: '맹독' }; return true; }");
+    check('둘째 칩 클릭', await clickLine(pid, new RegExp('button "' + (chips && chips[1]) + '"')));
+    const after = await until(pid, "() => { const a = window.__NUXT__.state['$scalculator.champions.attacker']; return a.move && a.move.name && a.move.name.kr === " + JSON.stringify(chips && chips[1]) + " && { move: a.move.name.kr, rankup: a.rankup, cc: a.cc && a.cc.kr }; }", 8000);
+    check('칩 = 기술만 바뀜', after, after);
+    checkEq('칩 클릭 뒤 칸 값', after, EXPECT.afterChip);
+    // 교체 두 번 = 처음 칩 (양쪽 기억 맞바꿈). 수비측이 비면 사이트가 교체를 alert 로 막음 → 사이트에서 직접 고른 것처럼 종만 넣음.
+    await ev(pid, "() => { const s = window.__NUXT__.state; s['$scalculator.champions.defender'].name = s['$spokemon_list.champions'].find((x) => x.kr === '갸라도스'); return true; }");
+    check('교체 1', await clickLine(pid, /button "교체"/));
+    await until(pid, "() => window.__NUXT__.state['$scalculator.champions.attacker'].name.kr !== '헤라크로스' || null", 3000);
+    check('교체 2', await clickLine(pid, /button "교체"/));
+    await until(pid, "() => window.__NUXT__.state['$scalculator.champions.attacker'].name.kr === '헤라크로스'", 3000);
+    checkEq('교체 두 번 뒤 칩', await until(pid, chipTexts, 3000), EXPECT.moveChips);
   }],
   ['스피드: 내 파티 줄, 설정 칸', async (pid) => {
     await call('navigate_page', { pageId: pid, type: 'url', url: 'https://smartnuo.com/speed' });

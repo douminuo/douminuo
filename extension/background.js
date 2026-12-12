@@ -649,13 +649,15 @@ importScripts('showdownImport.js');
       }
       var slotIn = msg.slot;
       var sideIn = msg.side === 'defender' ? 'defender' : 'attacker';
+      // F1 기술 칩: 페이지에서 온 값 (신뢰 경계) — 0~3 정수만, 그 밖은 없는 것처럼.
+      var moveIdxIn = typeof msg.moveIndex === 'number' && msg.moveIndex % 1 === 0 && msg.moveIndex >= 0 && msg.moveIndex <= 3 ? msg.moveIndex : undefined;
       if (!slotIn || typeof slotIn !== 'object' || SL.isEmpty(slotIn)) {
         sendResponse({ ok: false, error: mapShareError(new Error('empty_slot')) });
         return true;
       }
       loadCalcPayloadDocs()
         .then(function (docs) {
-          return CPs.buildSidePayloadFromSlot(slotIn, sideIn, docs, msg.page);
+          return CPs.buildSidePayloadFromSlot(slotIn, sideIn, docs, msg.page, moveIdxIn);
         })
         .then(function (payload) {
           sendResponse({ ok: true, payload: payload });

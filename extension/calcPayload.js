@@ -157,15 +157,19 @@
    *   (Showdown moves.ts)을 넣으면 번들로 풀 수 있음, 그때 PokéAPI 와 챔피언스 위력이 다른 기술 주의.
    * 사이트가 슬롯 기술의 power·damage_class 를 빼면 전부 몸통박치기 (인라인 결정력도 같이 사라져 바로 보임) — 고칠 곳 = slotRead.moveRow.
    * 영문 slug 문자열만 있는 옛 공유 슬롯은 기술은 골라지지만 사이트 기술 칸 한글 이름이 빌 수 있음.
+   * @param {number=} moveIndex F1 기술 칩 (0~3) — 그 칸이 공격 기술이면 그 칸만, 아니면 위 순서. "공격 기술" 정의 = slotRead.attackMoves 와 같음 (dc).
    */
-  function firstDamagingMoveFromSlot(slot, names, typeKoDoc) {
+  function firstDamagingMoveFromSlot(slot, names, typeKoDoc, moveIndex) {
     var rows = [0, 1, 2, 3].map(function (i) {
       return SL.moveRow(slot, i);
     });
+    var only = moveIndex >= 0 && moveIndex <= 3 && moveIndex % 1 === 0 ? rows[moveIndex] : null;
+    if (only && only.dc !== 'physical' && only.dc !== 'special') only = null;
     function pick(fixedPower) {
       var i;
       for (i = 0; i < 4; i++) {
         var r = rows[i];
+        if (only && r !== only) continue;
         if (!r || (r.dc !== 'physical' && r.dc !== 'special') || r.power > 0 !== fixedPower) continue;
         var byKo = typeKoDoc && typeKoDoc.byKo;
         var typeEn = r.typeEn || (byKo && Object.prototype.hasOwnProperty.call(byKo, r.typeKo) ? String(byKo[r.typeKo] || '').toLowerCase() : '');
@@ -269,10 +273,11 @@
    * @param {object} docs natureKoDoc / natureStatMulDoc / typeKoDoc / koNames / moveSlugToEnDoc / moveTagsDoc
    * @param {'attacker'|'defender'} role
    * @param {'calc'|'speed'=} page — 기술은 계산기 공격측에만 붙음.
+   * @param {number=} moveIndex 공격 기술 칸 (F1 칩) — firstDamagingMoveFromSlot.
    * @returns {Promise<{ speciesKo, sp: number[], ivs: number[], nature: number[], level, abilityKo, itemKo,
    *   abilityWeatherKey, abilityTerrainKey, statusCc, attackerMove? }>} 빈 슬롯·종 없음 = reject (empty_slot / no_species)
    */
-  function buildOneSideFromFlatSlot(slot, docs, role, page) {
+  function buildOneSideFromFlatSlot(slot, docs, role, page, moveIndex) {
     if (SL.isEmpty(slot)) return Promise.reject(new Error('empty_slot'));
     var speciesKo = SL.speciesKo(slot);
     if (!speciesKo) return Promise.reject(new Error('no_species'));
@@ -296,7 +301,7 @@
     };
     if (page === 'speed' || role !== 'attacker') return Promise.resolve(out);
 
-    var movePack = firstDamagingMoveFromSlot(slot, docs.koNames, docs.typeKoDoc);
+    var movePack = firstDamagingMoveFromSlot(slot, docs.koNames, docs.typeKoDoc, moveIndex);
     // F40 (2026-05-23): moveTagsDoc 는 docs 묶음에 미리 들어 있음 — SW 가 1회 로드.
     var moveTagsDoc = (docs && docs.moveTagsDoc) || { moves: {} };
     out.attackerMove =
@@ -310,10 +315,11 @@
    * @param {object} slot 팀빌더 bridge 가 준 single slot (slotRead.js 모양)
    * @param {'attacker'|'defender'} side 어느 패널에 적용할지
    * @param {object} docs background.js loadCalcPayloadDocs() 의 doc 묶음
+   * @param {number=} moveIndex 공격측 기술 칸 0~3 (F1 칩) — 없으면 첫 공격 기술
    * @returns {Promise<object>} buildOneSideFromFlatSlot 의 페이로드 하나
    */
-  function buildSidePayloadFromSlot(slot, side, docs, page) {
-    return buildOneSideFromFlatSlot(slot, docs || {}, side === 'defender' ? 'defender' : 'attacker', page === 'speed' ? 'speed' : 'calc');
+  function buildSidePayloadFromSlot(slot, side, docs, page, moveIndex) {
+    return buildOneSideFromFlatSlot(slot, docs || {}, side === 'defender' ? 'defender' : 'attacker', page === 'speed' ? 'speed' : 'calc', moveIndex);
   }
 
   globalThis.nuoCalcPayload = {

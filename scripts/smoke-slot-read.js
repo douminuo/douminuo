@@ -68,6 +68,13 @@ eq(SL.moveRow(mvs, 1), { id: 'gyroball', ko: '자이로볼', dc: 'physical', pow
 eq(SL.moveRow(mvs, 2), { id: 'grassknot', ko: '풀묶기', dc: 'special', power: 0, typeEn: 'grass', typeKo: '풀' }, 'moveRow name_kr 비면 name.kr');
 eq(SL.moveRow(mvs, 3), { id: '사이코쇼크', ko: '사이코쇼크', dc: '', power: 0, typeEn: '', typeKo: '' }, 'moveRow 글자만 침');
 eq([SL.moveRow(slot, 2), SL.moveRow(slot, 3), SL.moveRow({}, 0)], [null, null, null], 'moveRow 빈 칸');
+// F1 기술 칩: 공격 기술(dc 물리/특수)만 칸 순서대로 — 글자만 친 기술·변화기·빈 칸 빠짐.
+eq(SL.attackMoves(mvs), [{ i: 0, ko: '막치기' }, { i: 1, ko: '자이로볼' }, { i: 2, ko: '풀묶기' }], 'attackMoves 글자만 침 빠짐');
+const withStatus = JSON.parse(JSON.stringify(mvs));
+withStatus.pokemon.moves[0] = { name: { id: 'calmmind', kr: '명상' }, name_kr: '명상', type: '에스퍼', power: 0, damage_class: 'Status' };
+eq(SL.attackMoves(withStatus), [{ i: 1, ko: '자이로볼' }, { i: 2, ko: '풀묶기' }], 'attackMoves 변화기 빠짐');
+eq(SL.attackMoves(slot), [{ i: 0, ko: '섀도볼' }], 'attackMoves 빈 칸 빠짐');
+eq([SL.attackMoves(null), SL.attackMoves({})], [[], []], 'attackMoves 빈 슬롯');
 
 eq(SL.stat(slot, 1), { sp: 0, real: 70, iv: 0 }, 'stat attack');
 eq(SL.stat(slot, 3), { sp: 0, real: 0, iv: 31 }, 'stat 없음');
