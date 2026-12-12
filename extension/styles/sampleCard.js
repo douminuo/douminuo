@@ -32,8 +32,8 @@
     '.list > .card:last-child { margin-bottom: 0; }',
     '.sb { position: absolute; top: 0; bottom: 0; right: 1px; width: 6px; opacity: 0; transition: opacity .35s ease; pointer-events: none; z-index: 20; }',
     '.sb.show { opacity: 1; pointer-events: auto; }',
-    '.thumb { position: absolute; left: 1px; right: 1px; border-radius: 3px; background: rgba(148, 163, 184, 0.55); cursor: pointer; }',
-    '.thumb:hover { background: rgba(148, 163, 184, 0.8); }',
+    '.thumb { position: absolute; left: 1px; right: 1px; border-radius: 3px; background: var(--nuo-scroll-thumb); cursor: pointer; }',
+    '.thumb:hover { background: var(--nuo-scroll-thumb-hover); }',
     '.head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; font-size: 12px; color: var(--nuo-text-strong); }',
     '.head .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
     '.head .acts { flex: none; display: flex; align-items: center; gap: 6px; }',
@@ -49,7 +49,7 @@
     '.del:hover { color: var(--nuo-primary); }',
     '.del svg { width: 12px; height: 12px; fill: currentColor; }',
     '.card { position: relative; display: flex; align-items: center; height: 120px; padding: 10px; margin-bottom: 10px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; user-select: none; }',
-    '.card:hover, .card:focus-visible { border-color: #E4007F; outline: none; }',
+    '.card:hover, .card:focus-visible { border-color: var(--nuo-primary); outline: none; }',
     // 다크 = 타입 파스텔 대신 물들인 색 (사이트 파티 카드와 같은 규칙 — themePalette.cardTint). 라이트 인라인 background 는 그대로 두고
     // sampleLibrary cardBgStyle 이 같이 넣는 --nuo-card-dk 로 덮음 (!important = 인라인 이김) — 창이 열린 채 테마를 바꿔도 따라감.
     ':host-context(html[data-nuo-theme="dark"]) [style*="--nuo-card-dk"] { background: var(--nuo-card-dk) !important; }',
@@ -97,7 +97,7 @@
     // 스탯 아이콘 = 검정 PNG → 다크에선 글자색(DARK.text #e8ecf0 ≈ 밝기 0.92) 쪽으로. 샘플 카드 .st 도 같은 아이콘 (사용자 2026-12-11).
     ':host-context(html[data-nuo-theme="dark"]) .tl .sv img, :host-context(html[data-nuo-theme="dark"]) .st img { filter: brightness(0) invert(0.92); }',
     // 빈 칸 = 연회색 + 가운데 슬롯 번호 (사용자 선택). 번호 색 = 박스 비활성 탭과 같은 --nuo-text-muted, 노말 타입(#E3E3E3)보다 옅은 배경.
-    '.tl.e { display: flex; align-items: center; justify-content: center; background: var(--nuo-tile-empty); }',
+    '.tl.e { display: flex; align-items: center; justify-content: center; background: var(--nuo-surface-2); }',
     '.tl .no { font-size: 14px; font-weight: 500; color: var(--nuo-text-muted); }'
   ].join('\n');
 
@@ -118,7 +118,7 @@
     // 박스 높이 고정 (사용자 요청 2026-09-26) — 탭 전환·빈 목록에도 창이 안 움직이게. 머리 19 + 6 + 목록 최대 395 (2026-09-26 실측).
     '.box.list-box .lib { height: 420px; }',
     '.hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }',
-    '.ttl { display: flex; align-items: center; font-size: 15px; font-weight: 500; color: #E4007F; }',
+    '.ttl { display: flex; align-items: center; font-size: 15px; font-weight: 500; color: var(--nuo-primary); }',
     '.ttl img { width: 24px; height: 24px; margin-right: 6px; }',
     '.x { width: 18px; height: 18px; padding: 0; border: 0; background: none; color: var(--nuo-text); cursor: pointer; line-height: 0; }',
     '.hacts { display: flex; align-items: center; gap: 10px; }',
@@ -157,7 +157,7 @@
     '.imp .head .nm:empty::before { content: "\\00a0"; }',
     '.wide { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 32px; padding: 0; border: 0; border-radius: 8px; font: 400 14px var(--nuo-font); cursor: pointer; transition: opacity 0.15s; }', // 비활성 ↔ 활성 페이드 (사용자 2026-11-20)
     '.wide.ok { background: var(--nuo-gold); color: var(--nuo-on-fill); }',
-    '.wide.back { background: var(--nuo-btn-ghost); color: var(--nuo-text-strong); }',
+    '.wide.back { background: var(--nuo-fill-muted); color: var(--nuo-text-strong); }',
     // 비활성 = 같은 금색을 흐리게 ("white out") — 회색이면 옆 `수정` 버튼과 헷갈림 (사용자 2026-11-20)
     '.wide.ok:disabled { opacity: 0.45; cursor: default; }',
     '.wide svg { width: 16px; height: 16px; fill: currentColor; }',
@@ -171,7 +171,7 @@
     '.sub { margin: 0 0 12px; font-size: 11px; line-height: 16.5px; color: var(--nuo-text-slate); word-break: keep-all; }',
     '.acts { display: flex; justify-content: center; gap: 6px; }',
     '.btn { width: 50px; height: 20px; padding: 0; border: 0; border-radius: 5px; font: 300 10px var(--nuo-font); cursor: pointer; }',
-    '.btn.ghost { background: var(--nuo-btn-ghost); color: var(--nuo-text-strong); }',
+    '.btn.ghost { background: var(--nuo-fill-muted); color: var(--nuo-text-strong); }',
     '.btn.ok { background: var(--nuo-gold); color: var(--nuo-on-fill); }',
     '.x:focus-visible, .btn:focus-visible, .side:focus-visible, .wide:focus-visible, .imp-btn:focus-visible { outline: 2px solid var(--nuo-primary-focus); outline-offset: 1px; }',
     '@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }'

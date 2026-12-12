@@ -87,14 +87,14 @@
   /** 스탯 포인트 색 — 사이트 Se(): 0 파랑, 32 이상 핑크, 그 외 검정. */
   function spColor(v) {
     var n = Number(v) || 0;
-    return n === 0 ? '#4184F3' : n >= 32 ? '#E4007F' : 'var(--nuo-text-strong)'; // 그 외 = 라이트 #272727 (토큰 — 다크 따라감)
+    return n === 0 ? 'var(--nuo-blue)' : n >= 32 ? 'var(--nuo-primary)' : 'var(--nuo-text-strong)'; // 그 외 = 라이트 #272727 (토큰 — 다크 따라감)
   }
 
   /** 성격 점 — 사이트 ve(): 상승 스탯 핑크, 하락 스탯 파랑. object 가 아니면 점 없음. */
   function natureDot(personality, key) {
     if (!personality || typeof personality !== 'object' || !personality.up || !personality.down) return 'transparent';
-    if (NATURE_KEY[personality.up] === key) return '#E4007F';
-    if (NATURE_KEY[personality.down] === key) return '#4184F3';
+    if (NATURE_KEY[personality.up] === key) return 'var(--nuo-primary)';
+    if (NATURE_KEY[personality.down] === key) return 'var(--nuo-blue)';
     return 'transparent';
   }
 

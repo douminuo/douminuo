@@ -206,28 +206,26 @@ const parseDecl = (s) => {
 };
 const TOKEN_BASELINE = {
   // 기존 토큰 (값 그대로)
-  '--nuo-primary': 'var(--primary, #e4007f)', '--nuo-primary-hover': 'var(--p-primary-hover-color, #c70070)',
-  '--nuo-primary-focus': 'var(--primary-focus, #e4007fb3)', '--nuo-gold': '#e9c46a', '--nuo-green': '#66a945',
+  '--nuo-primary': 'var(--primary, #e4007f)',
+  '--nuo-primary-focus': 'var(--primary-focus, #e4007fb3)', '--nuo-gold': '#e9c46a',
   '--nuo-neutral-btn': 'var(--center-button-bg, #a1a4ba)', '--nuo-border': 'var(--panel-border, #ddd)',
   '--nuo-field-border': '#d8d8d8', '--nuo-shadow': '0 0 6px var(--panel-shadow, #e1e1e1)',
-  '--nuo-pill-bg': '#f2f3f7', '--nuo-pill-border': '#e5e8ee', '--nuo-pill-text': '#657084', '--nuo-ink': '#10213a',
   '--nuo-chip-track': '#f4f4f4', '--nuo-chip-off': '#d9d9d9', '--nuo-text': '#000', '--nuo-text-strong': '#272727',
   '--nuo-text-muted': 'var(--menu-inactive, #626262)', '--nuo-error': '#d93025',
   '--nuo-font': 'SCDream, "Noto Sans KR", sans-serif',
   // 새 토큰 — 출처 = 옛 고정값
   '--nuo-surface': '#fff',                 // calcPartyRow .fld/.ttl · speedPanel 패널·화살표·말풍선 · sampleCard 창·입력 · prefsModal .box · updateToast · matchup .c2
   '--nuo-surface-2': '#f4f4f4',            // matchup span.sp
-  '--nuo-tile-empty': '#f5f5f5',           // sampleCard .tl.e
   '--nuo-text-2': '#434343',               // sampleCard .line span · teamBuilderInlineAnnot 결정력·내구력
   '--nuo-text-slate': '#334155',           // sampleCard 확인창 .q/.sub
-  '--nuo-text-faint': '#94a3b8',           // speedOutspeedCalc .table-note
   '--nuo-text-off': '#d9d9d9',             // speedPanel 추월 불가 이름 (옛 --nuo-chip-off 공용)
   '--nuo-placeholder': '#9e9e9e',          // sampleCard ::placeholder
   '--nuo-icon': '#808080',                 // teamCopyIcons .ic.slot · sampleCard .cp/.del
   '--nuo-divider': '#d0d0d0',              // sampleCard .tabs i
-  '--nuo-grid': '#d9d9d9',                 // matchup 표 선
   '--nuo-grid-head': '#d9d9d9',            // matchup thead 바탕
-  '--nuo-btn-ghost': '#EBEBED',            // sampleCard .btn.ghost/.wide.back
+  '--nuo-fill-muted': '#ececec',           // sampleCard .btn.ghost/.wide.back · matchup .g-immune (2026-12-12 합침)
+  '--nuo-blue': '#4184f3',                 // sampleLibrary 노력치 0·성격 하락
+  '--nuo-scroll-thumb': 'rgba(148, 163, 184, 0.55)', '--nuo-scroll-thumb-hover': 'rgba(148, 163, 184, 0.8)', // sampleCard·speedPanel 스크롤바
   '--nuo-slot-tint': '#ececec',            // teamBuilderFill SLOT_TINT
   '--nuo-party-tint': 'rgba(255, 255, 255, 0.28)', // teamBuilderFill PARTY_TINT
   '--nuo-tip-bg': '#333',                  // 말풍선 (teamCopyIcons·sampleCard·matchup)
@@ -238,7 +236,6 @@ const TOKEN_BASELINE = {
   '--nuo-on-fill': '#fff',                 // 분홍·금색·초록·회색 채움 위 흰 글자
   '--nuo-def': '#8FC31F',                  // sampleCard .side.def (사이트 계산 결과창 수비측)
   '--nuo-dialog-border': 'var(--p-surface-200, #e2e8f0)', // prefsModal·sampleCard .box
-  '--nuo-mu-immune-bg': '#ececec',         // matchup .g-immune
   '--nuo-mu-total': '#707070',             // matchup 총계 열
   '--nuo-mu-p1-bg': '#FDEEF6', '--nuo-mu-p1': '#D60077',
   '--nuo-mu-p2-bg': '#F9CDE4', '--nuo-mu-p2': '#B90067',
@@ -256,16 +253,15 @@ eq(darkCss.trim(), ctx.nuoTokensDarkDecl, 'nuoTokensDarkDecl = 다크 블록');
 const D5 = P.DARK;
 const TOKEN_DARK = {
   'color-scheme': 'dark',
-  '--nuo-neutral-btn': D5.button, '--nuo-gold': P.tint('#e9c46a', 0.85), '--nuo-def': P.tint('#8fc31f', 0.85), '--nuo-green': P.tint('#66a945', 0.85), '--nuo-error': D5.error, '--nuo-primary-focus': D5.focus, '--nuo-border': D5.border, '--nuo-field-border': D5.border, '--nuo-shadow': 'none',
-  '--nuo-pill-bg': D5.surface2, '--nuo-pill-border': D5.border, '--nuo-pill-text': D5.textMuted, '--nuo-ink': D5.text,
+  '--nuo-neutral-btn': D5.button, '--nuo-gold': P.tint('#e9c46a', 0.85), '--nuo-def': P.tint('#8fc31f', 0.85), '--nuo-error': D5.error, '--nuo-primary-focus': D5.focus, '--nuo-border': D5.border, '--nuo-field-border': D5.border, '--nuo-shadow': 'none',
   '--nuo-chip-track': D5.surface2, '--nuo-text-off': D5.textDisabled, '--nuo-text': D5.text, '--nuo-text-strong': D5.text,
   '--nuo-text-muted': D5.textMuted,
-  '--nuo-surface': D5.surface1, '--nuo-surface-2': D5.surface2, '--nuo-tile-empty': D5.surface2,
-  '--nuo-text-2': D5.text2, '--nuo-text-slate': D5.text2, '--nuo-text-faint': D5.textMuted,
+  '--nuo-surface': D5.surface1, '--nuo-surface-2': D5.surface2,
+  '--nuo-text-2': D5.text2, '--nuo-text-slate': D5.text2,
   '--nuo-placeholder': D5.textDisabled, '--nuo-icon': D5.textMuted, '--nuo-divider': D5.borderStrong,
-  '--nuo-grid': D5.border, '--nuo-grid-head': D5.surface3, '--nuo-btn-ghost': D5.surface3,
+  '--nuo-grid-head': D5.surface3, '--nuo-fill-muted': D5.surface3,
   '--nuo-slot-tint': D5.borderStrong, '--nuo-party-tint': 'rgba(255, 255, 255, 0.2)', '--nuo-tip-bg': D5.tipBg, '--nuo-tip-text': D5.text, '--nuo-tip-muted': D5.text2, '--nuo-hl-ring': D5.text,
-  '--nuo-dialog-border': D5.surface3, '--nuo-mu-immune-bg': D5.surface3, '--nuo-mu-total': D5.textDisabled,
+  '--nuo-dialog-border': D5.surface3, '--nuo-mu-total': D5.textDisabled,
 };
 const MS = P.MATCHUP_SCALE;
 ['p', 'b'].forEach((k) => [0, 1, 2].forEach((i) => {

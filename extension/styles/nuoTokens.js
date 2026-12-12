@@ -14,18 +14,12 @@
   var P = g.nuoThemePalette;
   var DECL = [
     '--nuo-primary: var(--primary, #e4007f);',
-    '--nuo-primary-hover: var(--p-primary-hover-color, #c70070);',
     '--nuo-primary-focus: var(--primary-focus, #e4007fb3);',
     '--nuo-gold: #e9c46a;',
-    '--nuo-green: #66a945;',
     '--nuo-neutral-btn: var(--center-button-bg, #a1a4ba);',
     '--nuo-border: var(--panel-border, #ddd);',
     '--nuo-field-border: #d8d8d8;',
     '--nuo-shadow: 0 0 6px var(--panel-shadow, #e1e1e1);',
-    '--nuo-pill-bg: #f2f3f7;',
-    '--nuo-pill-border: #e5e8ee;',
-    '--nuo-pill-text: #657084;',
-    '--nuo-ink: #10213a;',
     '--nuo-chip-track: #f4f4f4;',
     '--nuo-chip-off: #d9d9d9;',
     '--nuo-text: #000;',
@@ -37,18 +31,21 @@
     // ↓ 다크 테마 때 각 파일 고정 색을 옮긴 것 (2026-12-09). 출처 = smoke-theme TOKEN_BASELINE 주석.
     '--nuo-surface: #fff;',
     '--nuo-surface-2: #f4f4f4;',
-    '--nuo-tile-empty: #f5f5f5;',
     '--nuo-text-2: #434343;',
     '--nuo-text-slate: #334155;',
-    '--nuo-text-faint: #94a3b8;',
     // 가장 흐린 글자 (스피드표 추월 불가 이름) — popup 의 --nuo-chip-off(꺼진 토글 바탕)와 라이트 값만 같고 역할이 달라 나눔 (2026-12-10)
     '--nuo-text-off: #d9d9d9;',
     '--nuo-placeholder: #9e9e9e;',
     '--nuo-icon: #808080;',
     '--nuo-divider: #d0d0d0;',
-    '--nuo-grid: #d9d9d9;',
     '--nuo-grid-head: #d9d9d9;',
-    '--nuo-btn-ghost: #EBEBED;',
+    // 회색 채움 (박스 창 취소/뒤로 버튼, 상성표 무효 칸) — 옛 btn-ghost #EBEBED 와 mu-immune-bg #ececec 를 합침 (2026-12-12 사용자, 대비 차 0.01)
+    '--nuo-fill-muted: #ececec;',
+    // 사이트 파랑 (노력치 0, 성격 하락) — 분홍처럼 다크도 그대로 (themePalette KEEP)
+    '--nuo-blue: #4184f3;',
+    // 박스 창, 스피드 패널 오버레이 스크롤바 손잡이 — 다크도 같은 값
+    '--nuo-scroll-thumb: rgba(148, 163, 184, 0.55);',
+    '--nuo-scroll-thumb-hover: rgba(148, 163, 184, 0.8);',
     '--nuo-slot-tint: #ececec;',
     // 파티 리스트 초록 그룹 안 우리 아이콘 칸 (teamBuilderFill PARTY_TINT) — 초록 위 흰 덧칠
     '--nuo-party-tint: rgba(255, 255, 255, 0.28);',
@@ -63,7 +60,6 @@
     '--nuo-def: #8FC31F;',
     '--nuo-dialog-border: var(--p-surface-200, #e2e8f0);',
     // 상성표 칸 (styles/partyMatchup.js) — 분홍·파랑 1~3단계 바탕/글자 짝
-    '--nuo-mu-immune-bg: #ececec;',
     '--nuo-mu-total: #707070;',
     '--nuo-mu-p1-bg: #FDEEF6;',
     '--nuo-mu-p1: #D60077;',
@@ -87,16 +83,11 @@
       ['--nuo-neutral-btn', D.button],
       ['--nuo-gold', P.tint(P.FILL.gold, P.FILL_DIM)], // 채움 줄임 — 사이트 재매핑(themePalette DIM_FILLS)과 같은 색
       ['--nuo-def', P.tint(P.FILL.def, P.FILL_DIM)],
-      ['--nuo-green', P.tint(P.FILL.green, P.FILL_DIM)],
       ['--nuo-error', D.error],
       ['--nuo-primary-focus', D.focus],
       ['--nuo-border', D.border],
       ['--nuo-field-border', D.border],
       ['--nuo-shadow', 'none'], // Q18 — 다크는 그림자 대신 테두리
-      ['--nuo-pill-bg', D.surface2],
-      ['--nuo-pill-border', D.border],
-      ['--nuo-pill-text', D.textMuted],
-      ['--nuo-ink', D.text],
       ['--nuo-chip-track', D.surface2],
       ['--nuo-text-off', D.textDisabled],
       ['--nuo-text', D.text],
@@ -104,16 +95,13 @@
       ['--nuo-text-muted', D.textMuted],
       ['--nuo-surface', D.surface1],
       ['--nuo-surface-2', D.surface2],
-      ['--nuo-tile-empty', D.surface2],
       ['--nuo-text-2', D.text2],
       ['--nuo-text-slate', D.text2],
-      ['--nuo-text-faint', D.textMuted],
       ['--nuo-placeholder', D.textDisabled],
       ['--nuo-icon', D.textMuted],
       ['--nuo-divider', D.borderStrong],
-      ['--nuo-grid', D.border],
       ['--nuo-grid-head', D.surface3],
-      ['--nuo-btn-ghost', D.surface3],
+      ['--nuo-fill-muted', D.surface3],
       // 물들인 파티 카드(밝기 ~#50) 위 칩 — 카드와 밝기가 비슷한 쪽 (라이트 #ececec 가 파스텔 카드 위인 것처럼)
       ['--nuo-slot-tint', D.borderStrong],
       // 15% 줄인 초록 위에 .28 그대로면 칸만 튐 (2026-12-10 사용자) — 바탕 대비 라이트 1.38 에 맞춘 .2 (1.34)
@@ -123,7 +111,6 @@
       ['--nuo-tip-muted', D.text2], // tip 바탕 #333 위 ≥7 (textMuted 는 4.5 미달일 수 있어 text2 유지)
       ['--nuo-hl-ring', D.text],
       ['--nuo-dialog-border', D.surface3], // 사이트 --p-surface-200 다크 값과 같음 (SITE_VARS)
-      ['--nuo-mu-immune-bg', D.surface3],
       ['--nuo-mu-total', D.textDisabled]
     ];
     // 상성표 분홍·파랑 1~3단계 — 단계가 오를수록 밝고 진하게 (값·근거 = themePalette MATCHUP_SCALE)

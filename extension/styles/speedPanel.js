@@ -309,8 +309,8 @@
     /* 커스텀 오버레이 스크롤바 (네이티브 숨김 → fade) */
     '.inline-sb { position: absolute; top: 0; bottom: 0; right: 1px; width: 6px; opacity: 0; transition: opacity .35s ease; pointer-events: none; z-index: 5; }',
     '.inline-sb.show { opacity: 1; pointer-events: auto; }',
-    '.inline-sb-thumb { position: absolute; left: 1px; right: 1px; border-radius: 3px; background: rgba(148, 163, 184, 0.55); cursor: pointer; }',
-    '.inline-sb-thumb:hover { background: rgba(148, 163, 184, 0.8); }',
+    '.inline-sb-thumb { position: absolute; left: 1px; right: 1px; border-radius: 3px; background: var(--nuo-scroll-thumb); cursor: pointer; }',
+    '.inline-sb-thumb:hover { background: var(--nuo-scroll-thumb-hover); }',
     /* 펼친 표 상단 고정 제목 (스크롤해도 유지) */
     '.inline-table-title {',
     '  position: sticky; top: 0; z-index: 3; background: var(--nuo-surface);',
