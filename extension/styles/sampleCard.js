@@ -77,17 +77,28 @@
     // 여백 0 = hover 핑크 테두리가 타일 바깥에 딱 붙음 (사용자 요청). radius 7 = 테두리 1 + 타일 6 → 모서리 곡선 일치.
     // 한 장 카드 (사용자 선택 2026-09-26) — 칸 사이 여백 0·칸 모서리 0, 바깥 모서리는 카드 overflow 로 둥글게. 칸 구분 = 배경색.
     '.card.pt { display: grid; grid-template-columns: repeat(3, 1fr); height: auto; padding: 0; gap: 0; border-radius: 7px; overflow: hidden; }',
-    '.tl { min-width: 0; height: 74px; padding: 5px 6px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }',
-    // 이름 = 샘플 카드 종 이름(.line b 14px/500 #000)을 타일 폭(≈106px)에 맞춰 11px — "메가한카리아스Z" 가 한 줄에 들어가는 크기.
-    // 왼쪽 정렬 = 샘플 카드 최소화판 (사용자 요청 2026-09-26). 일러는 가운데 유지.
-    '.tl .pn { align-self: flex-start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 500; line-height: 14px; color: var(--nuo-text); }',
+    // 칸 = 오른쪽 큰 일러(위 고정, 오른쪽·아래로 넘친 부분 잘림, 90%) + 이름 옆 물건 + 왼쪽 아래 세로 노력치 (사용자 결정 2026-12-11, 크롬 시안 4회).
+    '.tl { position: relative; overflow: hidden; min-width: 0; height: 74px; padding: 0; display: block; }',
+    // 이름 = 샘플 카드 종 이름(.line b 14px/500 #000)을 타일 폭(≈106px)에 맞춰 11px — 긴 이름은 말줄임, 물건 아이콘은 안 잘림.
+    '.tl .nm { position: absolute; left: 6px; top: 5px; right: 4px; z-index: 2; display: flex; align-items: center; gap: 3px; }',
+    '.tl .pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; font-weight: 500; line-height: 14px; color: var(--nuo-text); }',
+    '.tl .nm .it { flex: none; width: 15px; height: 15px; }',
+    '.tl .ab { position: absolute; right: -22px; top: 0; z-index: 1; width: 100px; height: 100px; }',
+    '.tl .a { display: block; width: 100px; height: 100px; object-fit: contain; object-position: top; opacity: 0.9; }',
+    // 저장된 일러 없음 = 작은 스프라이트 — 키워 자르면 흐려서 이름 줄을 안 침범하는 최대 48 로 오른쪽 아래 (74 − 이름 줄 약 20 − 여백).
+    '.tl.spr .ab { right: 4px; top: auto; bottom: 3px; width: 48px; height: 48px; }',
+    '.tl.spr .a { width: 48px; height: 48px; object-position: right bottom; }',
+    // 노력치 = 사이트 스탯 아이콘 + 숫자, 0 은 뺌. 5줄(45px)이 한 열에 들어가 이름 줄과 안 겹치는 크기 — 8px/9px.
+    '.tl .ev { position: absolute; left: 6px; bottom: 5px; z-index: 2; display: flex; gap: 4px; align-items: flex-end; }',
+    '.tl .col { display: flex; flex-direction: column; }',
+    '.tl .sv { display: flex; align-items: center; gap: 1px; font-size: 8px; line-height: 9px; font-weight: 500; color: var(--nuo-text-strong); }',
+    '.tl .sv img { width: 8px; height: 7px; }',
+    '.tl .sv b { font-weight: 500; }',
+    // 스탯 아이콘 = 검정 PNG → 다크에선 글자색(DARK.text #e8ecf0 ≈ 밝기 0.92) 쪽으로. 샘플 카드 .st 도 같은 아이콘 (사용자 2026-12-11).
+    ':host-context(html[data-nuo-theme="dark"]) .tl .sv img, :host-context(html[data-nuo-theme="dark"]) .st img { filter: brightness(0) invert(0.92); }',
     // 빈 칸 = 연회색 + 가운데 슬롯 번호 (사용자 선택). 번호 색 = 박스 비활성 탭과 같은 --nuo-text-muted, 노말 타입(#E3E3E3)보다 옅은 배경.
-    '.tl.e { justify-content: center; padding: 0; background: var(--nuo-tile-empty); }',
-    '.tl .no { font-size: 14px; font-weight: 500; color: var(--nuo-text-muted); }',
-    // 물건 = 일러 상자 오른쪽 아래 겹침 — 사이트 카드(일러 75 · 물건 30)와 같은 0.4 비율·위치.
-    '.tl .ab { position: relative; flex: none; width: 50px; height: 50px; }',
-    '.tl .a { display: block; width: 50px; height: 50px; object-fit: contain; }',
-    '.tl .it { position: absolute; right: 0; bottom: 0; width: 20px; height: 20px; }'
+    '.tl.e { display: flex; align-items: center; justify-content: center; background: var(--nuo-tile-empty); }',
+    '.tl .no { font-size: 14px; font-weight: 500; color: var(--nuo-text-muted); }'
   ].join('\n');
 
   // 사이트 PrimeVue Dialog 복제 — 모션·마스크는 styles/prefsModalCss.js 실측값 계승.

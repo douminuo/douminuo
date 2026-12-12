@@ -105,4 +105,25 @@ assert(partyHtml.indexOf('evil.example') === -1 && partyHtml.indexOf('/data/poke
 eq(SL.label('a\nhttps://evil.example/#ps=1'), 'a https://evil.example/#ps=1', 'label 줄바꿈');
 eq(SL.label({ kr: ' a\r\n\tb\u0000 ' }), 'a b', 'label 제어문자 연속');
 
+// 박스 파티 카드 칸 = 큰 일러 + 이름 옆 물건 + 왼쪽 아래 세로 노력치 (2026-12-11).
+const C = LIBP.spColumns;
+eq(C([2, 32, 0, 0, 0, 32]).map((c) => c.map((x) => x.i)), [[0, 1, 5]], 'spColumns 3개 = 한 열');
+eq(C([10, 0, 6, 32, 2, 16]).map((c) => c.length), [5], 'spColumns 5개 = 한 열');
+eq(C([2, 32, 1, 9, 6, 16]).map((c) => c.map((x) => x.i)), [[0, 1, 2], [3, 4, 5]], 'spColumns 6개 = 3+3');
+eq(C([0, 0, 0, 0, 0, 0]), [], 'spColumns 전부 0');
+eq(C([2, 32, 0, 0, 0, 32])[0][1], { i: 1, v: 32 }, 'spColumns 값');
+const slotSp = { pokemon: { name: { kr: 'a' }, sprite: '/data/pokeapi-sprites/front/1.png', equipment: '약점보험',
+  stats: { hp: { value: 2 }, attack: { value: 32 }, speed: { value: 32 } } } };
+const art = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png';
+const withArt = LIBP.renderPartyCard({ name: 'p', slots: [slotSp], arts: [art] });
+const noArt = LIBP.renderPartyCard({ name: 'p', slots: [slotSp], arts: [''] });
+assert(withArt.indexOf('class="tl"') !== -1 && withArt.indexOf(' spr') === -1, 'renderPartyCard 일러스트 칸 = spr 아님');
+assert(noArt.indexOf('class="tl spr"') !== -1, 'renderPartyCard 스프라이트 폴백 = spr');
+assert(withArt.indexOf('class="nm"') < withArt.indexOf('class="it"') && withArt.indexOf('class="it"') < withArt.indexOf('class="ev"'), 'renderPartyCard 물건 아이콘 = 이름 줄 안');
+assert((withArt.match(/class="sv"/g) || []).length === 3 && (withArt.match(/class="col"/g) || []).length === 1, 'renderPartyCard 노력치 3개 한 열');
+assert(withArt.indexOf('title=') === -1, 'renderPartyCard 말풍선 없음');
+assert(withArt.indexOf('class="ev" aria-hidden="true"') !== -1, 'renderPartyCard 노력치 = 카드 버튼 이름에서 뺌');
+const old = LIBP.renderPartyCard({ name: 'p', slots: [{ pokemon: { name: { kr: 'a' } } }], arts: [art] });
+assert(old.indexOf('class="sv"') === -1 && old.indexOf('class="ev"') !== -1, 'renderPartyCard 노력치 없는 옛 슬롯 = 빈 블록');
+
 console.log('smoke-slot-read: ok');

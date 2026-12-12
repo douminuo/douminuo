@@ -165,10 +165,23 @@
   }
 
   /**
+   * 노력치 6개(HABCDS) → 표시 열. 0 은 뺌. 5개까지 한 열, 6개만 3+3 (사용자 2026-12-11 — 4개 2+2·5개 3+2 시안은 버림).
+   * @param {number[]} sp
+   * @returns {Array<Array<{ i: number, v: number }>>}
+   */
+  function spColumns(sp) {
+    var on = [];
+    for (var i = 0; i < 6; i++) { if (sp[i]) on.push({ i: i, v: sp[i] }); }
+    if (!on.length) return [];
+    return on.length === 6 ? [on.slice(0, 3), on.slice(3)] : [on];
+  }
+
+  /**
    * 파티 항목 → 카드 마크업 (PARTY_PRESET_PLAN §4.4, 목업 3안 → 3×2 + 이름, 사용자 요청 2026-09-26.
    * 옛 1열 6칸은 git 태그 party-card-1row). 머리 줄은 샘플 카드와 같은 부품.
-   * 타일 = 타입색 + 이름 + 일러 50 + 지닌 물건 20 (사이트 카드 75/30 비율·위치), 빈 칸 = 연회색 + 슬롯 번호.
-   * 여섯 칸 사이 여백 없음 — 한 장 카드, 칸 구분은 배경색 (사용자 선택 2026-09-26).
+   * 칸 = 타입색 + 오른쪽 큰 일러 + 이름 옆 물건 아이콘 + 왼쪽 아래 세로 노력치 (사용자 결정 2026-12-11, 크롬 시안 4회).
+   * 저장된 일러가 없으면 작은 스프라이트를 자르지 않게 `spr` (48×48 오른쪽 아래). 말풍선 없음 (사용자 결정).
+   * 빈 칸 = 연회색 + 슬롯 번호. 여섯 칸 사이 여백 없음 — 한 장 카드, 칸 구분은 배경색 (사용자 선택 2026-09-26).
    * @param {{ id: string, name: string, slots: Array, arts: Array }} item
    * @returns {string}
    */
@@ -185,12 +198,24 @@
       var p = SL.mon(slots[k]);
       if (!p) { h += '<div class="tl e"><span class="no">' + (k + 1) + '</span></div>'; continue; }
       var equip = SL.item(slots[k]);
-      var art = safeUrl(arts[k]) || SL.sprite(slots[k]);
-      h += '<div class="tl" style="' + cardBgStyle(p.first_type) + '">' +
-        '<span class="pn">' + esc(SL.speciesKo(slots[k])) + '</span><span class="ab">' +
-        (art ? '<img class="a" src="' + esc(art) + '" alt="">' : '') +
+      var big = safeUrl(arts[k]);
+      var art = big || SL.sprite(slots[k]);
+      var cols = spColumns(SL.spSix(slots[k]));
+      h += '<div class="tl' + (big ? '' : ' spr') + '" style="' + cardBgStyle(p.first_type) + '">' +
+        (art ? '<span class="ab"><img class="a" src="' + esc(art) + '" alt=""></span>' : '') +
+        '<div class="nm"><span class="pn">' + esc(SL.speciesKo(slots[k])) + '</span>' +
         (equip ? '<img class="it" src="/data/party/equipment/' + encodeURIComponent(equip) + '.png" alt="">' : '') +
-        '</span></div>';
+        '</div><div class="ev" aria-hidden="true">'; // 스탯 이름 없는 숫자만 읽혀서 카드 버튼 이름에서 뺌 (디자인 리뷰 2026-12-11)
+      for (var c = 0; c < cols.length; c++) {
+        h += '<div class="col">';
+        for (var j = 0; j < cols[c].length; j++) {
+          var e = cols[c][j];
+          h += '<span class="sv">' + (A.stat[e.i] ? '<img src="' + A.stat[e.i] + '" alt="">' : '') +
+            '<b style="color:' + spColor(e.v) + '">' + esc(e.v) + '</b></span>';
+        }
+        h += '</div>';
+      }
+      h += '</div></div>';
     }
     return h + '</div>';
   }
@@ -892,7 +917,7 @@
     _pure: {
       normName: normName, findByName: findByName, withSaved: withSaved, withoutId: withoutId,
       isLoadable: isLoadable, isPartyLoadable: isPartyLoadable, spColor: spColor, natureDot: natureDot, typeBg: typeBg,
-      esc: esc, renderCard: renderCard, renderPartyCard: renderPartyCard,
+      esc: esc, renderCard: renderCard, renderPartyCard: renderPartyCard, spColumns: spColumns,
       renderList: renderList, canAdd: canAdd, LIMIT: LIMIT, headHtml: headHtml, KINDS: KINDS, padSix: padSix
     }
   };
