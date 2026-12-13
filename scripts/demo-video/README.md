@@ -90,3 +90,23 @@
 | 마지막 클릭 반응 → 커서 빠지기 | 0.3~0.5초 | 누른 결과를 커서 자리에서 먼저 보여 줌. 빠지는 곳 = 화면 가운데 근처 빈 곳 (가장자리 X) |
 | **끝 화면** | 2.5~3초 (모자라면 `endHold`) | 기능의 결과를 볼 여유 — 긴 정지는 여기만 |
 - 원본 해상도가 낮으니 확대는 1.8배(`w` 540) 정도까지.
+
+## README 정지 사진 / 다크 모드 움짤 (2026-12-13, 2.2.0)
+
+DevTools MCP 크롬(2배 `emulate`)으로 찍고 ffmpeg 로 편집. 녹화·`render.js` 는 안 씀.
+
+**`overview.png` / `10-dark-mode.webp`** (파티 페이지)
+- 화면 1600×1000 ×2, 스크롤바 숨김. 확장 박스 가져오기로 넣은 파티, #2 누리레느 선택 (편집 칸 스프라이트가 이전 슬롯으로 남으면 새로고침).
+- 자르기 = 3200×2000 원본에서 `crop=2740:1606:230:0`: 리스트 왼쪽 끝~편집 카드 오른쪽 끝의 가운데를 이미지 가운데에 (좌우 배경 대칭), 아래 = #4 카드 끝.
+- 움짤 = 같은 자르기 라이트/다크 두 장, 1370폭, 30fps, 5.5초 반복: 라이트 1.2초 → 세로선 왼→오 1초 (easeInOutCubic) → 다크 1.8초 → 오→왼 1초 → 라이트 0.5초. 선 = `#e4007f` 6px, 움직일 때만.
+- **webp 는 무손실** (`-lossless 1`). 손실이면 부분 갱신 프레임 경계에 분홍 선 잔상이 남음.
+
+**`09-settings.png`** (환경설정, 사이트 모달 모양)
+- 사이트 안 모달을 그대로 찍으면 DevTools 크롬에서 iframe 안이 좁게 깨짐 (사용자 크롬은 정상) → `popup.html?embed=1` 를 화면 382×591 ×2 로 열고 [`settings-shot.js`](./settings-shot.js) 를 `evaluate_script` 로 실행: `styles/prefsModalCss.js` 값으로 테두리 1px(라이트 `#e2e8f0`, 다크 `DARK.surface3`)·반경 10px·X(top 14, right 12)·높이 589(= 내용 587 + 2)를 입힘.
+- 테마는 SW 에서 `nuo_fmt_siteTheme` 를 바꾸고 새로고침.
+- 모서리 = ffmpeg `geq` 알파로 반경 20px(10px ×2) 바깥을 투명하게 (canvas 배경이 몸통 색이라 브라우저 둥근 모서리만으로는 바깥이 안 비워짐). 두 장 사이 48px 투명, 결과 1576×1182 RGBA.
+
+```bash
+R=20; A="255*clip($R+0.5-hypot(max(max($R-X-0.5,X+0.5-W+$R),0),max(max($R-Y-0.5,Y+0.5-H+$R),0)),0,1)"
+ffmpeg -i light.png -i dark.png -filter_complex "[0]format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='$A'[a];[1]format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='$A'[b];[a][b]xstack=inputs=2:layout=0_0|w0+48_0:fill=0x00000000" -frames:v 1 09-settings.png
+```

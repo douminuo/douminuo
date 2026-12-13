@@ -1,4 +1,4 @@
-# Douminuo (Chrome extension v2.1.0)
+# Douminuo (Chrome extension v2.2.0)
 
 [한국어](README.md) | **English**
 
@@ -13,16 +13,6 @@
 > 도우미 (doumi) means "helper" and is also the Korean name of the move Helping Hand. 누오 (Nuo) is the Korean name for Quagsire, smartnuo's mascot.
 >
 > </details>
-<br>
-
-- Power and bulk for each team member, updated as you edit
-- Your Pokémon's speed tier: which base Speed values it outspeeds
-- Save sets and teams to the Box and load them later
-- Auto-fill your Pokémon into the damage calculator
-- Copy a damage calc result as one line of text
-- Type matchup charts for your team, defensive and offensive
-- Copy your team or a single set as text to post elsewhere
-- Copy and import Showdown text
 
 ---
 
@@ -51,17 +41,18 @@ To update, repeat these steps with the new release zip. You can also unzip it ov
 
 ## Features and usage
 
-| Feature |
-|---|
-| [Team Power and bulk](#team-power-and-bulk) |
-| [Saving and loading sets and teams](#saving-and-loading-sets-and-teams) |
-| [Damage calculator auto-fill](#damage-calculator-auto-fill) |
-| [Speed tiers](#speed-tiers) |
-| [Team type matchups](#team-type-matchups) |
-| [Copying a calc result](#copying-a-calc-result) |
-| [Showdown text import](#showdown-text-import) |
-| [Set text export](#set-text-export) |
-| [Settings](#settings) |
+| Feature | What it does |
+|---|---|
+| [Team Power and bulk](#team-power-and-bulk) | Show your Pokémon's Power and bulk |
+| [Saving and loading sets and teams](#saving-and-loading-sets-and-teams) | Keep sets and teams in the Box |
+| [Damage calculator auto-fill](#damage-calculator-auto-fill) | Fill your Pokémon into the calculator in one click |
+| [Speed tiers](#speed-tiers) | See which base Speed values your Pokémon outspeeds |
+| [Team type matchups](#team-type-matchups) | Your team's defensive weaknesses and offensive coverage in a table |
+| [Copying a calc result](#copying-a-calc-result) | Copy a damage calc result as one line of text |
+| [Showdown text import](#showdown-text-import) | Save Showdown text to the Box as a set or a team |
+| [Set text export](#set-text-export) | Copy a set or team as text ready to post |
+| [Dark mode](#dark-mode) | View smartnuo in a dark theme |
+| [Settings](#settings) | Theme, feature switches, what goes into copied text |
 
 ### Team Power and bulk
 
@@ -172,6 +163,12 @@ Choose what goes in the text in [Settings](#settings):
 - **Power (결정력):** adds Power for each move, with held item and Ability effects applied.
 - **Bulk (내구력):** adds physical and special bulk, with held item and Ability effects applied.
 - **Showdown:** converts the text to Pokémon Showdown format.
+
+### Dark mode
+
+<img src="assets/readme/10-dark-mode.webp" alt="Dark mode" style="max-width: 100%; height: auto;" />
+
+Switches all of smartnuo to a dark theme. You can change it in Settings below.
 
 ### Settings
 
